@@ -525,6 +525,18 @@
       render();
     }
 
+    function splitTen(unit) {
+      const prevUnit = unit / 10;
+      if (state.cargo[unit] < 1 || state.cargo[prevUnit] === undefined) return;
+      state.cargo[unit] -= 1;
+      state.cargo[prevUnit] += 10;
+
+      beep(660, 0.1, 'sine', 440);
+      setTimeout(() => beep(440, 0.14, 'triangle', 330), 80);
+      setBotReaction('✨', `${unit.toLocaleString()} 해체! → ${prevUnit.toLocaleString()} × 10!`);
+      render();
+    }
+
     function animateBoxThrow(unit, sourceEl) {
       const layer = document.getElementById('flying-layer');
       const targetRow = document.getElementById(`cargo-row-${unit}`);
@@ -714,6 +726,7 @@
       cargoRowsEl.innerHTML = BOX_TYPES.map(b => {
         const count = state.cargo[b.unit];
         const canMerge = b.unit < 10000 && count >= 10;
+        const canSplit = b.unit > 1 && count >= 1;
 
         let boxesHtml = '';
         const visibleCount = Math.min(count, 10);
@@ -754,7 +767,19 @@
                   ? `<button onclick="mergeTen(${b.unit})" class="merge-btn-pulse px-2 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-xs shadow">
                       ✨10합체!
                     </button>`
-                  : `<span class="text-xs font-black text-slate-400 tabular-nums">${count > 0 ? `×${count}` : ''}</span>`
+                  : ''
+              }
+              ${
+                canSplit
+                  ? `<button onclick="splitTen(${b.unit})" title="${b.label} 상자 1개를 ${(b.unit / 10).toLocaleString()} 상자 10개로 해체" class="px-2 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 active:scale-95 border border-indigo-300 text-indigo-800 font-black text-xs shadow-xs transition">
+                      🔓해체
+                    </button>`
+                  : ''
+              }
+              ${
+                !canMerge && count > 0
+                  ? `<span class="text-xs font-black text-slate-400 tabular-nums">×${count}</span>`
+                  : ''
               }
             </div>
           </div>
