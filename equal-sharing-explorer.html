@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>똑같이 나눠볼까? | 물건을 하나씩 옮겨서 상자에 담아보자!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #fcf9f2;
+      --ink-dark: #1e293b;
+      --ink-muted: #5a6d7c;
+      --card-white: #ffffff;
+      --border-soft: #d6c7b2;
+      --collection-bg: #fffdf7;
+      --collection-border: #eab308;
+      --box-bg: #f8fafc;
+      --box-border: #94a3b8;
+      --box-hover-border: #3b82f6;
+      --box-hover-bg: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      color: var(--ink-dark);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(254, 240, 138, 0.4) 0%, transparent 42%),
+        radial-gradient(circle at 88% 16%, rgba(186, 230, 253, 0.45) 0%, transparent 46%),
+        radial-gradient(circle at 50% 92%, rgba(187, 247, 208, 0.4) 0%, transparent 55%),
+        var(--bg-cream);
+      padding-bottom: 3.5rem;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    /* 1. HEADER & CONTROLS BAR */
+    .top-header-card {
+      background: rgba(255, 253, 249, 0.96);
+      border: 3px solid var(--border-soft);
+      border-radius: 26px;
+      padding: 0.95rem 1.3rem;
+      box-shadow: 0 8px 22px rgba(92, 64, 51, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .title-icon-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 2.5px solid #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+      font-weight: 400;
+      color: #1e3a5f;
+    }
+
+    .app-subtitle {
+      margin: 0.12rem 0 0 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .setup-controls-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 0.65rem 0.95rem;
+    }
+
+    .control-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #1e293b;
+      margin-right: 0.15rem;
+    }
+
+    .object-type-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .obj-type-btn {
+      padding: 0.4rem 0.72rem;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+
+    .obj-type-btn:hover {
+      border-color: #93c5fd;
+      background: #f0f9ff;
+    }
+
+    .obj-type-btn.active {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 0.25rem 0.45rem;
+    }
+
+    .stepper-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: none;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .stepper-btn:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    .stepper-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .stepper-select {
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #0f172a;
+      border: none;
+      background: transparent;
+      padding: 0.2rem 0.35rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    /* 2. ACTION TOOLBAR */
+    .manipulative-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left-actions,
+    .toolbar-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      padding: 0.58rem 1.05rem;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+      user-select: none;
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-undo {
+      background: #ffffff;
+      color: #334155;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 #94a3b8;
+    }
+
+    .btn-gather-all {
+      background: #fff1f2;
+      color: #be123c;
+      border: 2px solid #fda4af;
+      box-shadow: 0 3px 0 #e11d48;
+    }
+
+    .btn-observe {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 2px solid #93c5fd;
+      box-shadow: 0 3px 0 #2563eb;
+    }
+
+    .btn-record-snapshot {
+      background: #ecfdf5;
+      color: #047857;
+      border: 2px solid #6ee7b7;
+      box-shadow: 0 3px 0 #059669;
+    }
+
+    .observation-summary-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 2.5px solid #60a5fa;
+      border-radius: 20px;
+      padding: 0.85rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      line-height: 1.5;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
+    }
+
+    .observation-close-btn {
+      background: #ffffff;
+      border: 1.5px solid #93c5fd;
+      color: #1e40af;
+      border-radius: 10px;
+      padding: 0.3rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 3. MAIN WORKSPACE (A. 물건 모음 + B. 상자들) */
+    .workspace-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+
+    .collection-zone-card {
+      background: var(--collection-bg);
+      border: 3.5px solid var(--collection-border);
+      border-radius: 26px;
+      padding: 1rem 1.2rem 1.15rem;
+      box-shadow: 0 10px 24px rgba(234, 179, 8, 0.1), inset 0 2px 0 #ffffff;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .collection-zone-card.drop-target-active {
+      border-color: #2563eb;
+      background: #f0f9ff;
+      box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.22);
+    }
+
+    .zone-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .zone-title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.22rem;
+      color: #78350f;
+    }
+
+    .zone-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.28rem 0.8rem;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #92400e;
+    }
+
+    .collection-items-tray {
+      min-height: 112px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 2.5px dashed #fcd34d;
+      border-radius: 20px;
+      padding: 0.8rem 0.95rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      align-content: flex-start;
+      gap: 0.65rem;
+    }
+
+    .tray-empty-hint {
+      width: 100%;
+      text-align: center;
+      color: #a16207;
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 1.4rem 0.5rem;
+      pointer-events: none;
+    }
+
+    .boxes-zone-card {
+      background: rgba(255, 253, 249, 0.96);
+      border: 3.5px solid var(--border-soft);
+      border-radius: 26px;
+      padding: 1rem 1.2rem 1.25rem;
+      box-shadow: 0 12px 28px rgba(92, 64, 51, 0.08), inset 0 2px 0 #ffffff;
+    }
+
+    .boxes-grid {
+      display: grid;
+      gap: 0.9rem;
+      width: 100%;
+    }
+
+    .boxes-grid.cols-1 {
+      grid-template-columns: minmax(240px, 460px);
+      justify-content: center;
+    }
+    .boxes-grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+    }
+    .boxes-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(200px, 1fr));
+    }
+    .boxes-grid.cols-4 {
+      grid-template-columns: repeat(4, minmax(185px, 1fr));
+    }
+
+    .sharing-box-container {
+      background: var(--box-bg);
+      border: 3px solid var(--box-border);
+      border-radius: 22px;
+      padding: 0.75rem 0.85rem 0.9rem;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+      position: relative;
+    }
+
+    .sharing-box-container.drop-target-active {
+      border-color: var(--box-hover-border);
+      background: var(--box-hover-bg);
+      box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.24);
+    }
+
+    .box-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      margin-bottom: 0.55rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px dashed #cbd5e1;
+      pointer-events: none;
+    }
+
+    .box-title-label {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.05rem;
+      color: #1e3a5f;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .box-count-badge {
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+
+    .box-items-area {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      align-content: flex-start;
+      gap: 0.5rem;
+      min-height: 105px;
+      padding: 0.25rem;
+    }
+
+    /* 4. INDIVIDUAL DRAGGABLE OBJECT TOKEN */
+    .draggable-object-token {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      box-shadow: 0 4px 8px rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      line-height: 1;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, border-color 0.14s ease;
+      position: relative;
+    }
+
+    .draggable-object-token:hover {
+      transform: translateY(-3px) scale(1.05);
+      border-color: #60a5fa;
+      box-shadow: 0 7px 14px rgba(37, 99, 235, 0.16);
+    }
+
+    .draggable-object-token.is-dragging-source {
+      opacity: 0.28;
+      transform: scale(0.92);
+      border-style: dashed;
+      border-color: #3b82f6;
+    }
+
+    .floating-drag-preview {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 3px solid #2563eb;
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.28), 0 0 0 6px rgba(59, 130, 246, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.35rem;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    /* 5. COLLAPSIBLE PANELS */
+    .collapsible-panel-card {
+      background: rgba(255, 253, 249, 0.96);
+      border: 2.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 0.85rem 1.15rem;
+      box-shadow: 0 6px 18px rgba(92, 64, 51, 0.05);
+    }
+
+    .panel-toggle-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.2rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .panel-header-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.15rem;
+      color: #1e3a5f;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .panel-toggle-indicator {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .panel-body-content {
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 2px dashed #e2e8f0;
+    }
+
+    .history-snapshots-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .snapshot-row-item {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 0.7rem 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .snapshot-row-item.is-equal-boxes {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .snapshot-tag {
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .snapshot-tag.equal-tag {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .prompts-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .reflection-prompt-item {
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      padding: 0.75rem 0.95rem;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #78350f;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .researcher-panel-card {
+      background: #0f172a;
+      border: 2.5px solid #334155;
+      color: #f8fafc;
+    }
+
+    .researcher-panel-card .panel-header-title {
+      color: #f8fafc;
+    }
+
+    .researcher-panel-card .panel-toggle-indicator {
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+
+    .researcher-settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .res-toggle-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 0.7rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .res-checkbox {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .res-log-preview-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 0.75rem;
+      max-height: 220px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 0.76rem;
+      color: #93c5fd;
+    }
+
+    @media (max-width: 960px) {
+      .boxes-grid.cols-4 {
+        grid-template-columns: repeat(3, minmax(165px, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .boxes-grid.cols-3,
+      .boxes-grid.cols-4 {
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+      }
+      .draggable-object-token {
+        width: 50px;
+        height: 50px;
+        font-size: 1.75rem;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .boxes-grid.cols-2,
+      .boxes-grid.cols-3,
+      .boxes-grid.cols-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. HEADER & OBJECT / QUANTITY / BOX SELECTORS -->
+    <header class="top-header-card">
+      <div class="header-top-row">
+        <div class="brand-title-group">
+          <div class="title-icon-circle" id="header-main-icon" aria-hidden="true">🍎</div>
+          <div>
+            <h1 class="app-title">똑같이 나눠볼까?</h1>
+            <p class="app-subtitle">물건을 하나씩 옮겨서 상자에 담아보자!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-controls-strip" aria-label="탐색 조건 설정">
+        <div class="control-cluster">
+          <span class="control-label">무엇을 나눌까?</span>
+          <div class="object-type-pills" id="object-type-selector" role="radiogroup" aria-label="물건 종류 선택"></div>
+        </div>
+
+        <div class="control-cluster">
+          <label class="control-label" for="select-total-quantity">물건은 몇 개?</label>
+          <div class="stepper-group">
+            <button
+              type="button"
+              id="btn-qty-minus"
+              class="stepper-btn"
+              aria-label="물건 개수 1개 줄이기"
+              onclick="changeTotalQuantity(appState.totalQuantity - 1)"
+            >
+              −
+            </button>
+            <select
+              id="select-total-quantity"
+              class="stepper-select"
+              onchange="changeTotalQuantity(Number(this.value))"
+            ></select>
+            <button
+              type="button"
+              id="btn-qty-plus"
+              class="stepper-btn"
+              aria-label="물건 개수 1개 늘리기"
+              onclick="changeTotalQuantity(appState.totalQuantity + 1)"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <div class="control-cluster">
+          <label class="control-label" for="select-box-count">상자는 몇 개?</label>
+          <div class="stepper-group">
+            <button
+              type="button"
+              id="btn-box-minus"
+              class="stepper-btn"
+              aria-label="상자 개수 1개 줄이기"
+              onclick="changeBoxCount(appState.boxCount - 1)"
+            >
+              −
+            </button>
+            <select
+              id="select-box-count"
+              class="stepper-select"
+              onchange="changeBoxCount(Number(this.value))"
+            ></select>
+            <button
+              type="button"
+              id="btn-box-plus"
+              class="stepper-btn"
+              aria-label="상자 개수 1개 늘리기"
+              onclick="changeBoxCount(appState.boxCount + 1)"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. MANIPULATIVE ACTION TOOLBAR -->
+    <div class="manipulative-toolbar">
+      <div class="toolbar-left-actions">
+        <button
+          type="button"
+          id="btn-undo-move"
+          class="action-btn btn-undo"
+          onclick="undoLastMove()"
+          disabled
+        >
+          <span>↩️</span>
+          <span>한 단계 되돌리기</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-reset-collection"
+          class="action-btn btn-gather-all"
+          onclick="resetAllObjectsToCollection('USER_BUTTON')"
+        >
+          <span>🔄</span>
+          <span>모두 다시 모으기</span>
+        </button>
+      </div>
+
+      <div class="toolbar-right-actions">
+        <button
+          type="button"
+          id="btn-observe-arrangement"
+          class="action-btn btn-observe"
+          onclick="toggleObservationSummary()"
+        >
+          <span>🔍</span>
+          <span>내가 나눈 모습 살펴보기</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-record-snapshot"
+          class="action-btn btn-record-snapshot"
+          onclick="recordCurrentSnapshot()"
+        >
+          <span>📌</span>
+          <span>이 모습 기록하기</span>
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="observation-banner"
+      class="observation-summary-banner"
+      style="display: none;"
+      role="status"
+      aria-live="polite"
+    >
+      <span id="observation-banner-text"></span>
+      <button type="button" class="observation-close-btn" onclick="hideObservationSummary()">닫기</button>
+    </div>
+
+    <!-- 3. MAIN WORKSPACE: A. 물건 모음 & B. 상자들 -->
+    <main class="workspace-container" aria-label="물건 나누기 활동판">
+      <section
+        id="dropzone-collection"
+        class="collection-zone-card"
+        data-drop-location="COLLECTION"
+        aria-label="물건 모음"
+      >
+        <div class="zone-header-bar">
+          <span class="zone-title-badge">
+            <span id="collection-header-emoji">🍎</span>
+            <span>물건 모음</span>
+          </span>
+          <span id="collection-count-pill" class="zone-count-pill">남은 사과: 8개</span>
+        </div>
+
+        <div id="collection-items-tray" class="collection-items-tray"></div>
+      </section>
+
+      <section class="boxes-zone-card" aria-label="상자들">
+        <div class="zone-header-bar">
+          <span class="zone-title-badge" style="color: #1e3a5f;">
+            <span>📦</span>
+            <span>상자들</span>
+          </span>
+          <span id="boxes-summary-pill" class="zone-count-pill" style="background:#eff6ff; border-color:#93c5fd; color:#1d4ed8;">
+            상자 3개
+          </span>
+        </div>
+
+        <div id="boxes-grid-container" class="boxes-grid cols-3"></div>
+      </section>
+    </main>
+
+    <!-- 4. COLLAPSIBLE SECTION: 내가 해본 나누기 -->
+    <section id="section-exploration-history" class="collapsible-panel-card" aria-label="내가 해본 나누기">
+      <button type="button" class="panel-toggle-header" onclick="toggleCollapsiblePanel('history')">
+        <span class="panel-header-title">
+          <span>📒 내가 해본 나누기</span>
+          <span
+            id="history-count-badge"
+            style="font-family:sans-serif; font-size:0.82rem; font-weight:900; background:#dcfce7; color:#166534; padding:0.15rem 0.6rem; border-radius:999px;"
+          >
+            0건 기록됨
+          </span>
+        </span>
+        <span id="history-toggle-label" class="panel-toggle-indicator">접기 ▲</span>
+      </button>
+
+      <div id="panel-body-history" class="panel-body-content">
+        <div id="history-snapshots-list" class="history-snapshots-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. COLLAPSIBLE SECTION: 생각 이야기하기 -->
+    <section id="section-reflection-prompts" class="collapsible-panel-card" aria-label="생각 이야기하기">
+      <button type="button" class="panel-toggle-header" onclick="toggleCollapsiblePanel('prompts')">
+        <span class="panel-header-title">
+          <span>💬 생각 이야기하기</span>
+        </span>
+        <span id="prompts-toggle-label" class="panel-toggle-indicator">펼치기 ▼</span>
+      </button>
+
+      <div id="panel-body-prompts" class="panel-body-content" style="display: none;">
+        <div class="prompts-cards-grid">
+          <div class="reflection-prompt-item">💡 "왜 이렇게 담아봤어?"</div>
+          <div class="reflection-prompt-item">💡 "상자 수가 달라지면 어떻게 될까?"</div>
+          <div class="reflection-prompt-item">💡 "어떤 방법으로 담으면 똑같아질까?"</div>
+          <div class="reflection-prompt-item">💡 "남은 물건은 어떻게 할 수 있을까?"</div>
+          <div class="reflection-prompt-item">💡 "다시 모두 꺼내면 몇 개일까?"</div>
+          <div class="reflection-prompt-item">💡 "다른 방법으로도 나눌 수 있을까?"</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. COLLAPSIBLE SECTION: 진행자 설정 -->
+    <section id="section-researcher-settings" class="collapsible-panel-card researcher-panel-card" aria-label="진행자 설정">
+      <button type="button" class="panel-toggle-header" onclick="toggleCollapsiblePanel('researcher')">
+        <span class="panel-header-title">
+          <span>🔬 진행자 설정</span>
+        </span>
+        <span id="researcher-toggle-label" class="panel-toggle-indicator">펼치기 ▼</span>
+      </button>
+
+      <div id="panel-body-researcher" class="panel-body-content" style="display: none; border-top-color: #334155;">
+        <div class="researcher-settings-grid">
+          <label class="res-toggle-box">
+            <span>숫자 개수 표시 보이기</span>
+            <input type="checkbox" id="chk-show-counts" class="res-checkbox" checked onchange="updateResearcherSettings()" />
+          </label>
+          <label class="res-toggle-box">
+            <span>[내가 나눈 모습 살펴보기] 버튼 보이기</span>
+            <input type="checkbox" id="chk-show-observe" class="res-checkbox" checked onchange="updateResearcherSettings()" />
+          </label>
+          <label class="res-toggle-box">
+            <span>[내가 해본 나누기] 기록창 보이기</span>
+            <input type="checkbox" id="chk-show-history" class="res-checkbox" checked onchange="updateResearcherSettings()" />
+          </label>
+          <label class="res-toggle-box">
+            <span>[생각 이야기하기] 질문창 보이기</span>
+            <input type="checkbox" id="chk-show-prompts" class="res-checkbox" checked onchange="updateResearcherSettings()" />
+          </label>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+          <div style="font-size:0.84rem; font-weight:800; color:#cbd5e1;">
+            📊 상호작용 이벤트 로그 (<span id="res-log-count">0</span>건) · 보존성 검증: <strong id="res-conservation-status" style="color:#4ade80;">정상 (OK)</strong>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button
+              type="button"
+              id="btn-run-self-tests"
+              class="action-btn"
+              style="background:#38bdf8; color:#082f49; border:none; padding:0.45rem 0.9rem; font-size:0.8rem;"
+              onclick="runAllTwelveVerificationTests()"
+            >
+              ✅ 12개 필수 검증 테스트 실행
+            </button>
+            <button
+              type="button"
+              id="btn-export-session-json"
+              class="action-btn"
+              style="background:#10b981; color:#052e16; border:none; padding:0.45rem 0.9rem; font-size:0.8rem;"
+              onclick="exportInteractionLogJson()"
+            >
+              📥 세션 로그 JSON 내보내기
+            </button>
+            <button
+              type="button"
+              id="btn-clear-session-log"
+              class="action-btn"
+              style="background:#ef4444; color:#ffffff; border:none; padding:0.45rem 0.9rem; font-size:0.8rem;"
+              onclick="clearInteractionLog()"
+            >
+              🗑️ 로그 비우기
+            </button>
+          </div>
+        </div>
+
+        <div id="res-self-test-report" style="display:none; background:#064e3b; border:1px solid #10b981; color:#ecfdf5; border-radius:12px; padding:0.65rem 0.85rem; margin-bottom:0.65rem; font-size:0.8rem; font-weight:800; line-height:1.5;"></div>
+
+        <div id="res-log-preview" class="res-log-preview-box">
+          아직 기록된 이동 이벤트가 없습니다.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const OBJECT_TYPES = [
+      { id: 'apple', nameKo: '사과', emoji: '🍎' },
+      { id: 'cookie', nameKo: '쿠키', emoji: '🍪' },
+      { id: 'strawberry', nameKo: '딸기', emoji: '🍓' },
+      { id: 'star', nameKo: '별', emoji: '⭐' },
+      { id: 'bear', nameKo: '곰인형', emoji: '🧸' }
+    ];
+
+    const ORDINAL_BOX_NAMES = [
+      '첫 번째', '두 번째', '세 번째', '네 번째', '다섯 번째', '여섯 번째',
+      '일곱 번째', '여덟 번째', '아홉 번째', '열 번째', '열한 번째', '열두 번째'
+    ];
+
+    const appState = {
+      sessionStartTimeMs: Date.now(),
+      objectType: 'apple',
+      totalQuantity: 8,
+      boxCount: 3,
+      objects: [],
+      undoStack: [],
+      snapshots: [],
+      interactionLogs: [],
+      observationVisible: false,
+      panelsOpen: {
+        history: true,
+        prompts: false,
+        researcher: false
+      },
+      researcherSettings: {
+        showCounts: true,
+        showObserveButton: true,
+        showHistorySection: true,
+        showPromptsSection: true
+      }
+    };
+
+    function getObjectMeta(typeId) {
+      return OBJECT_TYPES.find((t) => t.id === typeId) || OBJECT_TYPES[0];
+    }
+
+    function getRelativeTimestampSec() {
+      return Number(((Date.now() - appState.sessionStartTimeMs) / 1000).toFixed(2));
+    }
+
+    // Mathematical State & Object Conservation Validator
+    function validateMathematicalState() {
+      const validBoxIds = new Set();
+      for (let i = 1; i <= appState.boxCount; i++) {
+        validBoxIds.add(`BOX_${i}`);
+      }
+
+      const seenIds = new Set();
+      let collectionCount = 0;
+      const boxCounts = Array(appState.boxCount).fill(0);
+
+      for (const obj of appState.objects) {
+        if (!obj || !obj.id || seenIds.has(obj.id)) {
+          throw new Error(`Object conservation violation: duplicate or missing object ID (${obj?.id})`);
+        }
+        seenIds.add(obj.id);
+
+        if (obj.location === 'COLLECTION') {
+          collectionCount += 1;
+        } else if (validBoxIds.has(obj.location)) {
+          const boxIdx = Number(obj.location.replace('BOX_', '')) - 1;
+          boxCounts[boxIdx] += 1;
+        } else {
+          throw new Error(`Object conservation violation: invalid location ${obj.location}`);
+        }
+      }
+
+      const sumInBoxes = boxCounts.reduce((acc, c) => acc + c, 0);
+      const totalAccounted = collectionCount + sumInBoxes;
+
+      if (totalAccounted !== appState.totalQuantity || appState.objects.length !== appState.totalQuantity) {
+        throw new Error(
+          `Object conservation invariant failed! Expected ${appState.totalQuantity}, found ${totalAccounted}`
+        );
+      }
+
+      const allBoxesEqual =
+        appState.boxCount > 0 && boxCounts.every((c) => c === boxCounts[0]);
+
+      return {
+        valid: true,
+        totalQuantity: appState.totalQuantity,
+        boxCount: appState.boxCount,
+        collectionCount,
+        boxCounts,
+        sumInBoxes,
+        allBoxesEqual
+      };
+    }
+
+    function createObjectsInCollection(quantity, typeId) {
+      const list = [];
+      for (let i = 1; i <= quantity; i++) {
+        list.push({
+          id: `obj-${i}`,
+          index: i,
+          type: typeId,
+          location: 'COLLECTION'
+        });
+      }
+      return list;
+    }
+
+    function cloneObjectsArray(objectsArr) {
+      return objectsArr.map((o) => ({ ...o }));
+    }
+
+    function recordInteractionEvent(eventType, details = {}) {
+      const verification = validateMathematicalState();
+      const entry = {
+        eventNumber: appState.interactionLogs.length + 1,
+        relativeTimestampSec: getRelativeTimestampSec(),
+        isoTimestamp: new Date().toISOString(),
+        eventType,
+        ...details,
+        totalQuantity: appState.totalQuantity,
+        currentBoxCount: appState.boxCount,
+        configurationAfter: {
+          collectionCount: verification.collectionCount,
+          boxCounts: [...verification.boxCounts],
+          allBoxesEqual: verification.allBoxesEqual
+        }
+      };
+      appState.interactionLogs.push(entry);
+      renderResearcherLogPreview();
+      return entry;
+    }
+
+    function changeObjectType(newTypeId) {
+      if (!OBJECT_TYPES.some((t) => t.id === newTypeId)) return;
+      appState.objectType = newTypeId;
+      appState.objects = createObjectsInCollection(appState.totalQuantity, appState.objectType);
+      appState.undoStack = [];
+      appState.observationVisible = false;
+
+      recordInteractionEvent('CHANGE_OBJECT_TYPE', { objectType: newTypeId });
+      renderAll();
+    }
+
+    function changeTotalQuantity(newQty) {
+      const clamped = Math.max(1, Math.min(36, Math.round(Number(newQty) || 8)));
+      appState.totalQuantity = clamped;
+      appState.objects = createObjectsInCollection(appState.totalQuantity, appState.objectType);
+      appState.undoStack = [];
+      appState.observationVisible = false;
+
+      recordInteractionEvent('CHANGE_TOTAL_QUANTITY', { newTotalQuantity: clamped });
+      renderAll();
+    }
+
+    function changeBoxCount(newBoxCount) {
+      const clamped = Math.max(1, Math.min(12, Math.round(Number(newBoxCount) || 3)));
+      appState.boxCount = clamped;
+      appState.objects = appState.objects
+        .map((o) => ({ ...o, location: 'COLLECTION' }))
+        .sort((a, b) => a.index - b.index);
+      appState.undoStack = [];
+      appState.observationVisible = false;
+
+      recordInteractionEvent('CHANGE_BOX_COUNT', { newBoxCount: clamped });
+      renderAll();
+    }
+
+    function moveSingleObject(objectId, destinationLocation) {
+      const targetIndex = appState.objects.findIndex((o) => o.id === objectId);
+      if (targetIndex === -1) return false;
+
+      const validDestinations = new Set(['COLLECTION']);
+      for (let i = 1; i <= appState.boxCount; i++) {
+        validDestinations.add(`BOX_${i}`);
+      }
+      if (!validDestinations.has(destinationLocation)) return false;
+
+      const currentObj = appState.objects[targetIndex];
+      const sourceLocation = currentObj.location;
+      if (sourceLocation === destinationLocation) return false;
+
+      appState.undoStack.push(cloneObjectsArray(appState.objects));
+
+      const updatedObj = { ...currentObj, location: destinationLocation };
+      const nextObjects = appState.objects.filter((o) => o.id !== objectId);
+      nextObjects.push(updatedObj);
+      appState.objects = nextObjects;
+
+      validateMathematicalState();
+      recordInteractionEvent('DRAG_MOVE_OBJECT', {
+        objectId,
+        sourceLocation,
+        destinationLocation
+      });
+
+      renderAll();
+      return true;
+    }
+
+    function undoLastMove() {
+      if (appState.undoStack.length === 0) return false;
+      appState.objects = appState.undoStack.pop();
+      validateMathematicalState();
+      recordInteractionEvent('UNDO_MOVE');
+      renderAll();
+      return true;
+    }
+
+    function resetAllObjectsToCollection(triggerSource = 'USER_BUTTON') {
+      const anyInBox = appState.objects.some((o) => o.location !== 'COLLECTION');
+      if (anyInBox) {
+        appState.undoStack.push(cloneObjectsArray(appState.objects));
+      }
+      appState.objects = appState.objects
+        .map((o) => ({ ...o, location: 'COLLECTION' }))
+        .sort((a, b) => a.index - b.index);
+
+      validateMathematicalState();
+      recordInteractionEvent('RESET_TO_COLLECTION', { triggerSource });
+      renderAll();
+    }
+
+    function buildNeutralObservationText() {
+      const v = validateMathematicalState();
+      const meta = getObjectMeta(appState.objectType);
+
+      const boxPhrases = v.boxCounts.map((count, idx) => {
+        const ordinal = ORDINAL_BOX_NAMES[idx] || `${idx + 1}번째`;
+        return `${ordinal} 상자에는 ${count}개`;
+      });
+
+      let sentence = '';
+      if (boxPhrases.length === 1) {
+        sentence = `${boxPhrases[0]}가 들어 있어.`;
+      } else {
+        const lastPhrase = boxPhrases[boxPhrases.length - 1];
+        const earlierPhrases = boxPhrases.slice(0, -1).join(', ');
+        sentence = `${earlierPhrases}, ${lastPhrase}가 있어.`;
+      }
+
+      if (v.collectionCount > 0) {
+        sentence += ` 밖에는 ${v.collectionCount}개가 남아 있어.`;
+      } else {
+        sentence += ` 밖에 남은 ${meta.nameKo}는 없어.`;
+      }
+
+      if (v.allBoxesEqual && v.boxCounts[0] > 0) {
+        sentence += ` 모든 상자에 똑같이 ${v.boxCounts[0]}개씩 들어 있네!`;
+      }
+
+      return sentence;
+    }
+
+    function toggleObservationSummary() {
+      appState.observationVisible = !appState.observationVisible;
+      if (appState.observationVisible) {
+        recordInteractionEvent('VIEW_OBSERVATION_SUMMARY');
+      }
+      renderAll();
+    }
+
+    function hideObservationSummary() {
+      appState.observationVisible = false;
+      renderAll();
+    }
+
+    function recordCurrentSnapshot() {
+      const v = validateMathematicalState();
+      const meta = getObjectMeta(appState.objectType);
+
+      const snapshot = {
+        id: `snap-${Date.now()}-${appState.snapshots.length + 1}`,
+        index: appState.snapshots.length + 1,
+        relativeTimestampSec: getRelativeTimestampSec(),
+        objectType: appState.objectType,
+        objectNameKo: meta.nameKo,
+        objectEmoji: meta.emoji,
+        totalQuantity: v.totalQuantity,
+        boxCount: v.boxCount,
+        boxCounts: [...v.boxCounts],
+        ungroupedCount: v.collectionCount,
+        allBoxesEqual: v.allBoxesEqual,
+        formattedSummary: `${meta.nameKo} ${v.totalQuantity}개 | 상자 ${v.boxCount}개 | [${v.boxCounts.join(', ')}] | 남은 ${meta.nameKo} ${v.collectionCount}개`
+      };
+
+      appState.snapshots.unshift(snapshot);
+      appState.panelsOpen.history = true;
+
+      recordInteractionEvent('SAVE_ARRANGEMENT_SNAPSHOT', {
+        snapshotSummary: snapshot.formattedSummary
+      });
+
+      renderAll();
+      return snapshot;
+    }
+
+    // Pointer Events Drag-and-Drop
+    let activeDrag = null;
+
+    function handleObjectPointerDown(event, objectId) {
+      if (event.button !== undefined && event.button !== 0) return;
+      const obj = appState.objects.find((o) => o.id === objectId);
+      if (!obj) return;
+
+      event.preventDefault();
+      const sourceEl = event.currentTarget;
+      const meta = getObjectMeta(obj.type);
+
+      const previewEl = document.createElement('div');
+      previewEl.className = 'floating-drag-preview';
+      previewEl.textContent = meta.emoji;
+      previewEl.style.left = `${event.clientX}px`;
+      previewEl.style.top = `${event.clientY}px`;
+      document.body.appendChild(previewEl);
+
+      sourceEl.classList.add('is-dragging-source');
+      if (sourceEl.setPointerCapture) {
+        try {
+          sourceEl.setPointerCapture(event.pointerId);
+        } catch {}
+      }
+
+      activeDrag = {
+        pointerId: event.pointerId,
+        objectId,
+        sourceLocation: obj.location,
+        sourceEl,
+        previewEl,
+        hoveredDropZoneEl: null
+      };
+    }
+
+    function findDropZoneAtPoint(clientX, clientY) {
+      const elements = document.elementsFromPoint(clientX, clientY);
+      for (const el of elements) {
+        const zone = el.closest('[data-drop-location]');
+        if (zone) return zone;
+      }
+      return null;
+    }
+
+    function clearDropZoneHighlights() {
+      document
+        .querySelectorAll('.drop-target-active')
+        .forEach((el) => el.classList.remove('drop-target-active'));
+    }
+
+    window.addEventListener('pointermove', (event) => {
+      if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
+      event.preventDefault();
+
+      activeDrag.previewEl.style.left = `${event.clientX}px`;
+      activeDrag.previewEl.style.top = `${event.clientY}px`;
+
+      const dropZone = findDropZoneAtPoint(event.clientX, event.clientY);
+      if (activeDrag.hoveredDropZoneEl !== dropZone) {
+        clearDropZoneHighlights();
+        if (dropZone) dropZone.classList.add('drop-target-active');
+        activeDrag.hoveredDropZoneEl = dropZone;
+      }
+    });
+
+    function finishActiveDrag(event, isCancel = false) {
+      if (!activeDrag || (event && event.pointerId !== activeDrag.pointerId)) return;
+
+      const { objectId, sourceEl, previewEl } = activeDrag;
+      clearDropZoneHighlights();
+
+      if (previewEl && previewEl.parentNode) previewEl.parentNode.removeChild(previewEl);
+      if (sourceEl) sourceEl.classList.remove('is-dragging-source');
+
+      let droppedLocation = null;
+      if (!isCancel && event) {
+        const dropZone = findDropZoneAtPoint(event.clientX, event.clientY);
+        if (dropZone) droppedLocation = dropZone.getAttribute('data-drop-location');
+      }
+
+      activeDrag = null;
+
+      if (droppedLocation) {
+        moveSingleObject(objectId, droppedLocation);
+      } else {
+        validateMathematicalState();
+        renderAll();
+      }
+    }
+
+    window.addEventListener('pointerup', (event) => finishActiveDrag(event, false));
+    window.addEventListener('pointercancel', (event) => finishActiveDrag(event, true));
+
+    function toggleCollapsiblePanel(panelKey) {
+      appState.panelsOpen[panelKey] = !appState.panelsOpen[panelKey];
+      renderAll();
+    }
+
+    function updateResearcherSettings() {
+      appState.researcherSettings.showCounts = document.getElementById('chk-show-counts').checked;
+      appState.researcherSettings.showObserveButton = document.getElementById('chk-show-observe').checked;
+      appState.researcherSettings.showHistorySection = document.getElementById('chk-show-history').checked;
+      appState.researcherSettings.showPromptsSection = document.getElementById('chk-show-prompts').checked;
+      renderAll();
+    }
+
+    function buildExportableSessionData() {
+      const verification = validateMathematicalState();
+      return {
+        applicationTitle: '똑같이 나눠볼까? (Equal Sharing Explorer)',
+        exportedAt: new Date().toISOString(),
+        currentSettings: {
+          objectType: appState.objectType,
+          totalQuantity: appState.totalQuantity,
+          boxCount: appState.boxCount
+        },
+        currentMathematicalState: verification,
+        savedExplorationSnapshots: appState.snapshots,
+        interactionEvents: appState.interactionLogs
+      };
+    }
+
+    function exportInteractionLogJson() {
+      const payload = buildExportableSessionData();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `equal-sharing-session-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearInteractionLog() {
+      appState.interactionLogs = [];
+      renderResearcherLogPreview();
+    }
+
+    function renderResearcherLogPreview() {
+      const countEl = document.getElementById('res-log-count');
+      const previewEl = document.getElementById('res-log-preview');
+      if (!countEl || !previewEl) return;
+
+      countEl.textContent = String(appState.interactionLogs.length);
+      if (appState.interactionLogs.length === 0) {
+        previewEl.textContent = '아직 기록된 이동 이벤트가 없습니다.';
+        return;
+      }
+
+      const recent = appState.interactionLogs.slice(-15).reverse();
+      previewEl.innerHTML = recent
+        .map(
+          (evt) =>
+            `<div style="margin-bottom:4px; border-bottom:1px solid #334155; padding-bottom:3px;">` +
+            `[+${evt.relativeTimestampSec}s] <strong>${evt.eventType}</strong> ` +
+            (evt.objectId ? `(${evt.objectId}: ${evt.sourceLocation} → ${evt.destinationLocation}) ` : '') +
+            `| 모음:${evt.configurationAfter.collectionCount}, 상자:[${evt.configurationAfter.boxCounts.join(',')}]` +
+            `</div>`
+        )
+        .join('');
+    }
+
+    function createDraggableTokenElement(obj) {
+      const meta = getObjectMeta(obj.type);
+      const token = document.createElement('div');
+      token.id = `token-${obj.id}`;
+      token.className = 'draggable-object-token';
+      token.setAttribute('data-object-id', obj.id);
+      token.setAttribute('data-location', obj.location);
+      token.setAttribute('role', 'button');
+      token.setAttribute('tabindex', '0');
+      token.setAttribute('aria-label', `${meta.nameKo} ${obj.index}번 (${obj.location === 'COLLECTION' ? '물건 모음' : obj.location})`);
+      token.textContent = meta.emoji;
+
+      token.addEventListener('pointerdown', (e) => handleObjectPointerDown(e, obj.id));
+      return token;
+    }
+
+    function getResponsiveGridColumnsClass(boxCount) {
+      if (boxCount === 1) return 'cols-1';
+      if (boxCount === 2) return 'cols-2';
+      if (boxCount === 3 || boxCount === 5 || boxCount === 6 || boxCount === 9) return 'cols-3';
+      return 'cols-4';
+    }
+
+    function renderSelectors() {
+      const currentMeta = getObjectMeta(appState.objectType);
+      const headerIconEl = document.getElementById('header-main-icon');
+      if (headerIconEl) headerIconEl.textContent = currentMeta.emoji;
+
+      const typeContainer = document.getElementById('object-type-selector');
+      typeContainer.innerHTML = '';
+      OBJECT_TYPES.forEach((t) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `btn-obj-type-${t.id}`;
+        btn.className = `obj-type-btn ${appState.objectType === t.id ? 'active' : ''}`;
+        btn.innerHTML = `<span>${t.emoji}</span><span>${t.nameKo}</span>`;
+        btn.onclick = () => changeObjectType(t.id);
+        typeContainer.appendChild(btn);
+      });
+
+      const qtySelect = document.getElementById('select-total-quantity');
+      if (qtySelect.options.length !== 36) {
+        qtySelect.innerHTML = '';
+        for (let n = 1; n <= 36; n++) {
+          const opt = document.createElement('option');
+          opt.value = String(n);
+          opt.textContent = `${n}개`;
+          qtySelect.appendChild(opt);
+        }
+      }
+      qtySelect.value = String(appState.totalQuantity);
+      document.getElementById('btn-qty-minus').disabled = appState.totalQuantity <= 1;
+      document.getElementById('btn-qty-plus').disabled = appState.totalQuantity >= 36;
+
+      const boxSelect = document.getElementById('select-box-count');
+      if (boxSelect.options.length !== 12) {
+        boxSelect.innerHTML = '';
+        for (let m = 1; m <= 12; m++) {
+          const opt = document.createElement('option');
+          opt.value = String(m);
+          opt.textContent = `${m}개`;
+          boxSelect.appendChild(opt);
+        }
+      }
+      boxSelect.value = String(appState.boxCount);
+      document.getElementById('btn-box-minus').disabled = appState.boxCount <= 1;
+      document.getElementById('btn-box-plus').disabled = appState.boxCount >= 12;
+    }
+
+    function renderWorkspace() {
+      const verification = validateMathematicalState();
+      const meta = getObjectMeta(appState.objectType);
+      const showCounts = appState.researcherSettings.showCounts;
+
+      const statusEl = document.getElementById('res-conservation-status');
+      if (statusEl) statusEl.textContent = `정상 (총 ${verification.totalQuantity}개 보존됨)`;
+
+      document.getElementById('btn-undo-move').disabled = appState.undoStack.length === 0;
+      document.getElementById('btn-observe-arrangement').style.display =
+        appState.researcherSettings.showObserveButton ? 'inline-flex' : 'none';
+
+      const obsBanner = document.getElementById('observation-banner');
+      if (appState.observationVisible && appState.researcherSettings.showObserveButton) {
+        obsBanner.style.display = 'flex';
+        document.getElementById('observation-banner-text').textContent = `💬 ${buildNeutralObservationText()}`;
+      } else {
+        obsBanner.style.display = 'none';
+      }
+
+      document.getElementById('collection-header-emoji').textContent = meta.emoji;
+      const collectionCountPill = document.getElementById('collection-count-pill');
+      collectionCountPill.style.display = showCounts ? 'inline-flex' : 'none';
+      collectionCountPill.textContent = `남은 ${meta.nameKo}: ${verification.collectionCount}개`;
+
+      const trayEl = document.getElementById('collection-items-tray');
+      trayEl.innerHTML = '';
+      const collectionObjects = appState.objects.filter((o) => o.location === 'COLLECTION');
+
+      if (collectionObjects.length === 0) {
+        const emptyHint = document.createElement('div');
+        emptyHint.className = 'tray-empty-hint';
+        emptyHint.textContent = `물건 모음이 비어 있어요. 상자에서 ${meta.nameKo}를 다시 이쪽으로 옮길 수도 있어요!`;
+        trayEl.appendChild(emptyHint);
+      } else {
+        collectionObjects.forEach((obj) => trayEl.appendChild(createDraggableTokenElement(obj)));
+      }
+
+      const boxesSummaryPill = document.getElementById('boxes-summary-pill');
+      boxesSummaryPill.style.display = showCounts ? 'inline-flex' : 'none';
+      boxesSummaryPill.textContent = `상자 ${appState.boxCount}개`;
+
+      const boxesGrid = document.getElementById('boxes-grid-container');
+      boxesGrid.className = `boxes-grid ${getResponsiveGridColumnsClass(appState.boxCount)}`;
+      boxesGrid.innerHTML = '';
+
+      for (let i = 1; i <= appState.boxCount; i++) {
+        const boxLocationId = `BOX_${i}`;
+        const objectsInThisBox = appState.objects.filter((o) => o.location === boxLocationId);
+
+        const boxCard = document.createElement('div');
+        boxCard.id = `dropzone-box-${i}`;
+        boxCard.className = 'sharing-box-container';
+        boxCard.setAttribute('data-drop-location', boxLocationId);
+        boxCard.setAttribute('aria-label', `${i}번 상자`);
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'box-header-row';
+        headerRow.innerHTML = `
+          <span class="box-title-label">📦 상자 ${i}</span>
+          ${showCounts ? `<span class="box-count-badge" id="box-count-${i}">${objectsInThisBox.length}개</span>` : ''}
+        `;
+        boxCard.appendChild(headerRow);
+
+        const itemsArea = document.createElement('div');
+        itemsArea.className = 'box-items-area';
+        objectsInThisBox.forEach((obj) => itemsArea.appendChild(createDraggableTokenElement(obj)));
+
+        boxCard.appendChild(itemsArea);
+        boxesGrid.appendChild(boxCard);
+      }
+    }
+
+    function renderCollapsiblePanels() {
+      const historySection = document.getElementById('section-exploration-history');
+      historySection.style.display = appState.researcherSettings.showHistorySection ? 'block' : 'none';
+      document.getElementById('panel-body-history').style.display =
+        appState.panelsOpen.history ? 'block' : 'none';
+      document.getElementById('history-toggle-label').textContent =
+        appState.panelsOpen.history ? '접기 ▲' : '펼치기 ▼';
+      document.getElementById('history-count-badge').textContent = `${appState.snapshots.length}건 기록됨`;
+
+      const historyListEl = document.getElementById('history-snapshots-list');
+      if (appState.snapshots.length === 0) {
+        historyListEl.innerHTML = `
+          <div style="text-align:center; color:#64748b; font-size:0.88rem; font-weight:700; padding:0.75rem;">
+            물건을 상자에 나눠 담은 뒤 위의 <strong>[📌 이 모습 기록하기]</strong> 버튼을 누르면 여기에 기록이 남아요!
+          </div>
+        `;
+      } else {
+        historyListEl.innerHTML = '';
+        appState.snapshots.forEach((snap) => {
+          const row = document.createElement('div');
+          row.className = `snapshot-row-item ${snap.allBoxesEqual ? 'is-equal-boxes' : ''}`;
+          row.innerHTML = `
+            <div>
+              <span style="margin-right:0.4rem;">${snap.objectEmoji}</span>
+              <span>${snap.formattedSummary}</span>
+            </div>
+            <span class="snapshot-tag ${snap.allBoxesEqual ? 'equal-tag' : ''}">
+              ${snap.allBoxesEqual ? '상자마다 같은 수' : '상자마다 다른 수'}
+            </span>
+          `;
+          historyListEl.appendChild(row);
+        });
+      }
+
+      const promptsSection = document.getElementById('section-reflection-prompts');
+      promptsSection.style.display = appState.researcherSettings.showPromptsSection ? 'block' : 'none';
+      document.getElementById('panel-body-prompts').style.display =
+        appState.panelsOpen.prompts ? 'block' : 'none';
+      document.getElementById('prompts-toggle-label').textContent =
+        appState.panelsOpen.prompts ? '접기 ▲' : '펼치기 ▼';
+
+      document.getElementById('panel-body-researcher').style.display =
+        appState.panelsOpen.researcher ? 'block' : 'none';
+      document.getElementById('researcher-toggle-label').textContent =
+        appState.panelsOpen.researcher ? '접기 ▲' : '펼치기 ▼';
+    }
+
+    function renderAll() {
+      renderSelectors();
+      renderWorkspace();
+      renderCollapsiblePanels();
+    }
+
+    function runAllTwelveVerificationTests() {
+      const results = [];
+      function assert(condition, testName) {
+        if (!condition) throw new Error(`FAILED: ${testName}`);
+        results.push(`✔ ${testName}`);
+      }
+
+      changeObjectType('apple');
+      changeTotalQuantity(8);
+      changeBoxCount(3);
+      appState.snapshots = [];
+      appState.interactionLogs = [];
+
+      // Test 1
+      moveSingleObject('obj-1', 'BOX_1');
+      moveSingleObject('obj-2', 'BOX_2');
+      let v = validateMathematicalState();
+      assert(v.boxCounts[0] === 1 && v.boxCounts[1] === 1 && v.boxCounts[2] === 0 && v.collectionCount === 6, 'Test 1: Basic dragging (1 object moved at a time)');
+
+      // Test 2
+      moveSingleObject('obj-3', 'BOX_1');
+      moveSingleObject('obj-4', 'BOX_1');
+      moveSingleObject('obj-5', 'BOX_2');
+      moveSingleObject('obj-6', 'BOX_2');
+      moveSingleObject('obj-7', 'BOX_3');
+      moveSingleObject('obj-8', 'BOX_3');
+      v = validateMathematicalState();
+      assert(v.boxCounts[0] === 3 && v.boxCounts[1] === 3 && v.boxCounts[2] === 2 && v.collectionCount === 0 && !v.allBoxesEqual, 'Test 2: Unequal arrangement (3, 3, 2 permitted without error)');
+
+      // Test 3
+      moveSingleObject('obj-4', 'COLLECTION');
+      moveSingleObject('obj-6', 'COLLECTION');
+      v = validateMathematicalState();
+      assert(v.boxCounts[0] === 2 && v.boxCounts[1] === 2 && v.boxCounts[2] === 2 && v.collectionCount === 2 && v.allBoxesEqual, 'Test 3: Equal arrangement with leftovers ([2, 2, 2] + 2 remaining)');
+
+      // Test 4
+      moveSingleObject('obj-1', 'BOX_3');
+      v = validateMathematicalState();
+      assert(v.boxCounts[0] === 1 && v.boxCounts[1] === 2 && v.boxCounts[2] === 3 && v.collectionCount === 2, 'Test 4: Move objects between boxes (Box 1 -> Box 3)');
+
+      // Test 5
+      moveSingleObject('obj-2', 'COLLECTION');
+      v = validateMathematicalState();
+      assert(v.boxCounts[0] === 1 && v.boxCounts[1] === 1 && v.boxCounts[2] === 3 && v.collectionCount === 3 && v.totalQuantity === 8, 'Test 5: Move object from Box 2 back to Collection');
+
+      // Test 6
+      undoLastMove();
+      undoLastMove();
+      v = validateMathematicalState();
+      assert(v.boxCounts[0] === 2 && v.boxCounts[1] === 2 && v.boxCounts[2] === 2 && v.collectionCount === 2, 'Test 6: Multi-step Undo restores exact earlier configurations');
+
+      // Test 7
+      resetAllObjectsToCollection('TEST_7');
+      v = validateMathematicalState();
+      assert(v.collectionCount === 8 && v.sumInBoxes === 0, 'Test 7: Reset ("모두 다시 모으기") returns all 8 apples to collection');
+
+      // Test 8
+      moveSingleObject('obj-1', 'BOX_1');
+      changeBoxCount(4);
+      v = validateMathematicalState();
+      assert(v.boxCount === 4 && v.collectionCount === 8 && v.sumInBoxes === 0, 'Test 8: Changing box count (3 -> 4) displays 4 empty boxes and returns all 8 apples');
+
+      // Test 9
+      changeTotalQuantity(36);
+      changeBoxCount(12);
+      v = validateMathematicalState();
+      const renderedTokensCount = document.querySelectorAll('.draggable-object-token').length;
+      const renderedBoxesCount = document.querySelectorAll('.sharing-box-container').length;
+      assert(v.totalQuantity === 36 && v.boxCount === 12 && renderedTokensCount === 36 && renderedBoxesCount === 12, 'Test 9: Maximum quantity (36 objects and 12 boxes rendered and visible)');
+
+      // Test 10
+      const firstToken = document.querySelector('.draggable-object-token');
+      const tokenTouchAction = window.getComputedStyle(firstToken).touchAction;
+      const bodyTouchAction = window.getComputedStyle(document.body).touchAction;
+      assert(tokenTouchAction === 'none' && bodyTouchAction !== 'none', 'Test 10: Touchscreen behavior (touch-action: none on tokens, page scrolling preserved)');
+
+      // Test 11
+      changeTotalQuantity(8);
+      changeBoxCount(3);
+      moveSingleObject('obj-1', 'BOX_1');
+      moveSingleObject('obj-2', 'BOX_1');
+      moveSingleObject('obj-3', 'BOX_2');
+      moveSingleObject('obj-4', 'BOX_2');
+      moveSingleObject('obj-5', 'BOX_3');
+      moveSingleObject('obj-6', 'BOX_3');
+      v = validateMathematicalState();
+      assert(v.collectionCount + v.sumInBoxes === v.totalQuantity && v.totalQuantity === 8, 'Test 11: Mathematical integrity (Collection + Boxes === Total Quantity)');
+
+      // Test 12
+      const snap1 = recordCurrentSnapshot();
+      changeBoxCount(4);
+      moveSingleObject('obj-1', 'BOX_1');
+      moveSingleObject('obj-2', 'BOX_2');
+      moveSingleObject('obj-3', 'BOX_3');
+      moveSingleObject('obj-4', 'BOX_4');
+      const snap2 = recordCurrentSnapshot();
+      const exported = buildExportableSessionData();
+      assert(
+        exported.savedExplorationSnapshots.length === 2 &&
+          exported.interactionEvents.length >= 10 &&
+          snap1.formattedSummary.includes('[2, 2, 2]') &&
+          snap2.formattedSummary.includes('[1, 1, 1, 1]'),
+        'Test 12: Research log & 2 saved snapshots accurately recorded in JSON export'
+      );
+
+      appState.snapshots = [];
+      appState.interactionLogs = [];
+      changeObjectType('apple');
+      changeTotalQuantity(8);
+      changeBoxCount(3);
+
+      const reportEl = document.getElementById('res-self-test-report');
+      if (reportEl) {
+        reportEl.style.display = 'block';
+        reportEl.innerHTML = `<strong>모든 12개 필수 테스트 통과 완료!</strong><br/>` + results.join('<br/>');
+      }
+
+      return { passed: true, results };
+    }
+
+    function initEqualSharingApp() {
+      appState.objects = createObjectsInCollection(appState.totalQuantity, appState.objectType);
+      appState.undoStack = [];
+      validateMathematicalState();
+      recordInteractionEvent('SESSION_START');
+      renderAll();
+    }
+
+    window.EqualSharingApp = {
+      appState,
+      initEqualSharingApp,
+      changeObjectType,
+      changeTotalQuantity,
+      changeBoxCount,
+      moveSingleObject,
+      undoLastMove,
+      resetAllObjectsToCollection,
+      recordCurrentSnapshot,
+      buildNeutralObservationText,
+      validateMathematicalState,
+      buildExportableSessionData,
+      runAllTwelveVerificationTests
+    };
+
+    window.addEventListener('DOMContentLoaded', initEqualSharingApp);
+  </script>
+</body>
+</html>
