@@ -1,0 +1,3150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="심이의 탐험 (1탄): 심이의 집짓기 — 숲에서 재료를 구해요! 초등 2~3학년을 위한 수학 탐색 그림책과 활동." />
+  <title>심이의 탐험 (1탄) | 심이의 집짓기 — 숲에서 재료를 구해요!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper-bg: #faf4e6;
+      --paper-card: #fffdf8;
+      --paper-warm: #f6eedb;
+      --border-warm: #d9c8aa;
+      --border-soft: #e6dac4;
+      --ink-main: #2e3830;
+      --ink-heading: #3b2f24;
+      --ink-muted: #655b4e;
+      --scarf-blue: #4f79a8;
+      --scarf-blue-dark: #385a82;
+      --scarf-blue-soft: #e9f2fa;
+      --meadow-green: #5b8c5a;
+      --meadow-green-dark: #416b40;
+      --meadow-soft: #edf6ea;
+      --honey-gold: #d99b38;
+      --honey-soft: #fdf4df;
+      --clay-accent: #c96e4b;
+      --shadow-paper: 0 12px 30px rgba(84, 63, 39, 0.10);
+      --shadow-soft: 0 5px 14px rgba(84, 63, 39, 0.08);
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 15px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      color: var(--ink-main);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(254, 241, 198, 0.72) 0%, transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(210, 234, 248, 0.65) 0%, transparent 45%),
+        radial-gradient(circle at 50% 94%, rgba(216, 238, 203, 0.65) 0%, transparent 52%),
+        var(--paper-bg);
+      line-height: 1.65;
+      overflow-x: hidden;
+      padding-bottom: 2.5rem;
+    }
+
+    button, a {
+      font-family: inherit;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 1rem 1rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* TOP BAR */
+    .storybook-header {
+      background: rgba(255, 253, 248, 0.94);
+      border: 2px solid var(--border-warm);
+      border-radius: 22px;
+      padding: 0.75rem 1.2rem;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .header-simmy-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #fdf3d8 0%, #e9f3e4 100%);
+      border: 2px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 3px;
+    }
+
+    .header-simmy-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .header-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+      font-weight: 400;
+      color: var(--ink-heading);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .header-subtitle {
+      margin: 0.1rem 0 0;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .header-stage-pill {
+      padding: 0.36rem 0.85rem;
+      border-radius: 999px;
+      background: var(--meadow-soft);
+      border: 1.5px solid #b8d6b4;
+      color: var(--meadow-green-dark);
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* COMMON CARD */
+    .paper-card {
+      background: var(--paper-card);
+      border: 2.5px solid var(--border-warm);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-paper);
+      position: relative;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.35rem;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.16s ease, opacity 0.16s ease;
+      user-select: none;
+      text-decoration: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+      box-shadow: none !important;
+    }
+
+    .btn-primary {
+      background: var(--meadow-green);
+      color: #ffffff;
+      border-color: var(--meadow-green-dark);
+      box-shadow: 0 4px 0 var(--meadow-green-dark);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #4e7e4d;
+    }
+
+    .btn-blue {
+      background: var(--scarf-blue);
+      color: #ffffff;
+      border-color: var(--scarf-blue-dark);
+      box-shadow: 0 4px 0 var(--scarf-blue-dark);
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      background: #436a96;
+    }
+
+    .btn-warm {
+      background: #fff7e2;
+      color: #5b4022;
+      border-color: #d6b67d;
+      box-shadow: 0 3px 0 #c7a262;
+    }
+
+    .btn-warm:hover:not(:disabled) {
+      background: #fceecd;
+    }
+
+    .btn-soft {
+      background: #f5f1e8;
+      color: var(--ink-heading);
+      border-color: var(--border-warm);
+      box-shadow: 0 3px 0 #c6b394;
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: #ede5d4;
+    }
+
+    .btn-sm {
+      padding: 0.5rem 0.95rem;
+      font-size: 0.92rem;
+      border-radius: 13px;
+    }
+
+    /* ==========================================
+       PART A: STORYBOOK INTERFACE
+       ========================================== */
+    .story-shell {
+      padding: clamp(1rem, 2.5vw, 1.75rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.15rem;
+    }
+
+    .story-page-stage {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      animation: pageFadeIn 0.42s ease;
+    }
+
+    @keyframes pageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .story-illustration-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #f6efe0;
+      border: 3px solid var(--border-warm);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(92, 68, 41, 0.13);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .story-illustration-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .story-page-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 253, 248, 0.92);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 999px;
+      padding: 0.2rem 0.72rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-heading);
+    }
+
+    .story-text-box {
+      background: #fdf9ef;
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: clamp(1.05rem, 2.4vw, 1.45rem) clamp(1.1rem, 3vw, 1.8rem);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .story-line {
+      margin: 0;
+      font-size: clamp(1.08rem, 2.2vw, 1.32rem);
+      color: var(--ink-heading);
+      line-height: 1.7;
+      word-break: keep-all;
+    }
+
+    .story-quote {
+      color: #2f557f;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.18rem, 2.4vw, 1.45rem);
+      font-weight: 400;
+    }
+
+    .story-nav-bar {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      padding-top: 0.25rem;
+    }
+
+    .story-nav-spacer {
+      min-width: 96px;
+      display: flex;
+    }
+
+    .story-nav-spacer.right {
+      justify-content: flex-end;
+    }
+
+    .story-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .story-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #dfd1b8;
+      transition: all 0.22s ease;
+    }
+
+    .story-dot.active {
+      width: 26px;
+      background: var(--meadow-green);
+    }
+
+    /* ==========================================
+       PART B: INTERACTIVE ACTIVITY LAYOUT
+       ========================================== */
+    .activity-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    /* Info Strip Card */
+    .info-card-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+      padding: 0.85rem 1rem;
+    }
+
+    .info-stat-tile {
+      background: var(--paper-warm);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 0.6rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .info-stat-tile.highlight-material {
+      background: #fdf5df;
+      border-color: #e4c98d;
+    }
+
+    .info-stat-tile.highlight-trips {
+      background: var(--scarf-blue-soft);
+      border-color: #bfd5ea;
+    }
+
+    .info-stat-label {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .info-stat-value {
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.02rem, 2vw, 1.24rem);
+      color: var(--ink-heading);
+      line-height: 1.3;
+    }
+
+    /* Simmy Dialogue Banner */
+    .simmy-dialogue-bar {
+      padding: 0.85rem 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+      background: linear-gradient(135deg, #fffdf7 0%, #f4f9ef 100%);
+    }
+
+    .dialogue-avatar {
+      width: 62px;
+      height: 62px;
+      flex-shrink: 0;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #fef5dc 0%, #e7f3e4 100%);
+      border: 2px solid var(--border-warm);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dialogue-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .dialogue-bubble-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+
+    .dialogue-line {
+      margin: 0;
+      font-size: clamp(0.96rem, 1.9vw, 1.08rem);
+      color: var(--ink-heading);
+      word-break: keep-all;
+    }
+
+    .dialogue-line strong {
+      color: #2f557f;
+    }
+
+    /* Scenic Map Stage (House <-> Path <-> Forest + Animated Simmy) */
+    .scene-stage-card {
+      padding: 0.85rem 1rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .scene-panorama {
+      position: relative;
+      width: 100%;
+      height: clamp(220px, 30vw, 285px);
+      border-radius: 20px;
+      border: 2.5px solid var(--border-warm);
+      overflow: hidden;
+      background: linear-gradient(180deg, #cfe8fa 0%, #eaf6fc 42%, #d7e9b5 42%, #c3df98 76%, #b2d282 100%);
+      box-shadow: inset 0 2px 12px rgba(255, 255, 255, 0.5);
+    }
+
+    .scene-backdrop-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .scene-location-tag {
+      position: absolute;
+      top: 10px;
+      padding: 0.25rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(255, 253, 248, 0.92);
+      border: 1.5px solid var(--border-warm);
+      font-family: 'Jua', sans-serif;
+      font-size: 0.9rem;
+      color: var(--ink-heading);
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: 0 3px 8px rgba(84, 63, 39, 0.08);
+    }
+
+    .scene-location-tag.house-tag {
+      left: 12px;
+    }
+
+    .scene-location-tag.forest-tag {
+      right: 12px;
+    }
+
+    .scene-count-badge {
+      background: var(--honey-soft);
+      border: 1px solid #dfb96f;
+      color: #6f4915;
+      border-radius: 999px;
+      padding: 0.05rem 0.5rem;
+      font-family: 'Gowun Dodum', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Delivered pile on House site (left) & Remaining preview in Forest (right) */
+    .scene-house-pile {
+      position: absolute;
+      left: 3%;
+      bottom: 12px;
+      width: 24%;
+      max-height: 92px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-end;
+      gap: 3px;
+      padding: 5px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .scene-forest-pile {
+      position: absolute;
+      right: 3%;
+      bottom: 12px;
+      width: 24%;
+      max-height: 92px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-content: flex-end;
+      gap: 3px;
+      padding: 5px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .mini-material-chip {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(255, 253, 248, 0.9);
+      border: 1.5px solid rgba(133, 102, 66, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(59, 47, 36, 0.14);
+      animation: popSoft 0.25s ease;
+    }
+
+    .mini-material-chip svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    @keyframes popSoft {
+      from { transform: scale(0.6); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* FOREGROUND ANIMATED SIMMY LAYER (using simmy-character.png) */
+    .simmy-actor {
+      position: absolute;
+      bottom: 24px;
+      left: 16%;
+      transform: translateX(-50%);
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      will-change: left, transform;
+    }
+
+    .simmy-actor-inner {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .simmy-sprite-img {
+      width: clamp(84px, 11vw, 114px);
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 6px 8px rgba(59, 47, 36, 0.22));
+      transition: transform 0.22s ease;
+      transform-origin: center bottom;
+    }
+
+    .simmy-actor.facing-left .simmy-sprite-img {
+      transform: scaleX(-1);
+    }
+
+    .simmy-actor.is-walking .simmy-actor-inner {
+      animation: simmyWalkBounce 0.36s ease-in-out infinite;
+    }
+
+    .simmy-actor.is-celebrating .simmy-actor-inner {
+      animation: simmyCelebrateHop 0.72s ease-in-out infinite;
+    }
+
+    @keyframes simmyWalkBounce {
+      0%, 100% {
+        transform: translateY(0px) rotate(-3deg);
+      }
+      50% {
+        transform: translateY(-10px) rotate(3deg);
+      }
+    }
+
+    @keyframes simmyCelebrateHop {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+      }
+      50% {
+        transform: translateY(-11px) scale(1.04);
+      }
+    }
+
+    .simmy-carried-bag-tag {
+      position: absolute;
+      top: -12px;
+      right: -24px;
+      background: rgba(255, 253, 248, 0.96);
+      border: 2px solid var(--scarf-blue);
+      border-radius: 999px;
+      padding: 0.16rem 0.58rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.78rem;
+      color: var(--scarf-blue-dark);
+      box-shadow: 0 4px 10px rgba(56, 90, 130, 0.18);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .simmy-shadow {
+      width: 64px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(58, 72, 42, 0.24);
+      margin-top: -6px;
+    }
+
+    /* Scene footer strip: delivered / remaining / current trip history */
+    .scene-status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      background: var(--paper-warm);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 15px;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.88rem;
+    }
+
+    .scene-counts-group {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      font-weight: 700;
+    }
+
+    .trip-sequence-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      font-weight: 700;
+      color: var(--scarf-blue-dark);
+    }
+
+    .trip-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      background: #ffffff;
+      border: 1.5px solid #bfd5ea;
+      border-radius: 999px;
+      padding: 0.1rem 0.55rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.86rem;
+      color: var(--scarf-blue-dark);
+    }
+
+    /* ==========================================
+       INTERACTION PANEL (varies by stage)
+       ========================================== */
+    .interaction-panel {
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.22rem;
+      font-weight: 400;
+      color: var(--ink-heading);
+    }
+
+    /* BAG SELECTION GRID */
+    .bags-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .bag-card {
+      text-align: left;
+      background: #fffdf9;
+      border: 2.5px solid var(--border-warm);
+      border-radius: 20px;
+      padding: 0.95rem 1rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+      position: relative;
+    }
+
+    .bag-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: var(--scarf-blue);
+      box-shadow: 0 8px 18px rgba(79, 121, 168, 0.14);
+    }
+
+    .bag-card.selected {
+      background: #f0f7ff;
+      border-color: var(--scarf-blue);
+      box-shadow: 0 0 0 4px rgba(79, 121, 168, 0.22), 0 8px 18px rgba(79, 121, 168, 0.15);
+    }
+
+    .bag-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .bag-visual-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .bag-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: #fdf5e4;
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bag-icon-box svg {
+      width: 38px;
+      height: 38px;
+      display: block;
+    }
+
+    .bag-name {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.12rem;
+      color: var(--ink-heading);
+      line-height: 1.2;
+    }
+
+    .bag-cap-badge {
+      display: inline-block;
+      margin-top: 0.18rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--scarf-blue-dark);
+      background: var(--scarf-blue-soft);
+      border-radius: 999px;
+      padding: 0.08rem 0.55rem;
+    }
+
+    .bag-selected-check {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--scarf-blue);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: all 0.16s ease;
+    }
+
+    .bag-card.selected .bag-selected-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .bag-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      word-break: keep-all;
+      flex: 1;
+    }
+
+    .bag-slot-preview {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding-top: 0.25rem;
+    }
+
+    .bag-slot-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px dashed #b9a483;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .bag-card.selected .bag-slot-dot {
+      border-color: var(--scarf-blue);
+      background: #ffffff;
+    }
+
+    .action-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding-top: 0.2rem;
+    }
+
+    .secondary-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================
+       FOREST LOADING WORKSPACE (DRAG & DROP)
+       ========================================== */
+    .forest-workspace-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .drop-zone-box {
+      border-radius: 22px;
+      padding: 0.95rem 1rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .drop-zone-forest {
+      background: #f3f9ee;
+      border: 3px solid #9dc395;
+    }
+
+    .drop-zone-bag {
+      background: #f3f8fe;
+      border: 3px solid #8eb1d6;
+    }
+
+    .drop-zone-box.drop-valid-hover {
+      border-color: #2f7d4d;
+      background: #e7f6e2;
+      box-shadow: 0 0 0 5px rgba(91, 140, 90, 0.24);
+    }
+
+    .drop-zone-bag.drop-valid-hover {
+      border-color: #3569a4;
+      background: #e4f0fd;
+      box-shadow: 0 0 0 5px rgba(79, 121, 168, 0.25);
+    }
+
+    .drop-zone-box.drop-full-warning {
+      border-color: #d99b38;
+      box-shadow: 0 0 0 4px rgba(217, 155, 56, 0.25);
+    }
+
+    .zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .zone-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.12rem;
+      color: var(--ink-heading);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .zone-pill {
+      padding: 0.22rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid var(--border-warm);
+      color: var(--ink-heading);
+    }
+
+    .forest-tray {
+      flex: 1;
+      min-height: 158px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 2px dashed #adc9a5;
+      border-radius: 16px;
+      padding: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 0.55rem;
+    }
+
+    .bag-slots-grid {
+      flex: 1;
+      min-height: 158px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 2px dashed #9cb9d8;
+      border-radius: 16px;
+      padding: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 0.7rem;
+    }
+
+    .bag-slot-cell {
+      width: 68px;
+      height: 68px;
+      border-radius: 17px;
+      border: 2.5px dashed #a8bfd8;
+      background: #f8fbff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .bag-slot-cell.filled {
+      border-style: solid;
+      border-color: #7ea3ca;
+      background: #ffffff;
+    }
+
+    .bag-slot-num {
+      font-size: 0.76rem;
+      color: #96aec7;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .empty-zone-note {
+      width: 100%;
+      text-align: center;
+      padding: 1.4rem 0.5rem;
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+    }
+
+    .bag-status-hint {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      min-height: 1.4em;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .bag-status-hint.full-note {
+      color: #9e6514;
+    }
+
+    /* INDIVIDUAL DRAGGABLE MATERIAL TOKEN */
+    .material-token {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: #fffdf8;
+      border: 2.5px solid #cbb692;
+      box-shadow: 0 4px 8px rgba(84, 63, 39, 0.11);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .material-token svg {
+      width: 40px;
+      height: 40px;
+      pointer-events: none;
+      display: block;
+    }
+
+    .material-token:hover {
+      transform: translateY(-3px) scale(1.05);
+      border-color: var(--scarf-blue);
+      box-shadow: 0 7px 14px rgba(79, 121, 168, 0.2);
+    }
+
+    .material-token.is-dragging {
+      opacity: 0.28;
+      transform: scale(0.92);
+      border-style: dashed;
+      border-color: var(--scarf-blue);
+    }
+
+    .floating-material-ghost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 68px;
+      height: 68px;
+      border-radius: 19px;
+      background: #fffdf8;
+      border: 3px solid var(--scarf-blue);
+      box-shadow: 0 16px 32px rgba(46, 56, 48, 0.26), 0 0 0 6px rgba(79, 121, 168, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    .floating-material-ghost svg {
+      width: 46px;
+      height: 46px;
+    }
+
+    /* WALKING STATUS PANEL */
+    .walking-status-box {
+      text-align: center;
+      padding: 1.15rem 1rem;
+      background: #f9f5ea;
+      border: 2px dashed var(--border-warm);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .walking-status-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.2rem;
+      color: var(--ink-heading);
+    }
+
+    .walking-status-sub {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    /* TRIP LIMIT REACHED & ROUND COMPLETE CARDS */
+    .outcome-card {
+      background: linear-gradient(145deg, #fffdf7 0%, #f4f9ef 100%);
+      border: 2.5px solid #b8d5b3;
+      border-radius: 22px;
+      padding: 1.3rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1rem;
+    }
+
+    .outcome-card.limit-reached {
+      background: linear-gradient(145deg, #fffdf7 0%, #fdf5e4 100%);
+      border-color: #dfbe84;
+    }
+
+    .outcome-simmy-wrap {
+      width: 112px;
+      height: 108px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .outcome-simmy-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(84, 63, 39, 0.16));
+    }
+
+    .outcome-simmy-wrap.celebrating img {
+      animation: simmyCelebrateHop 0.8s ease-in-out infinite;
+    }
+
+    .outcome-headline {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+      font-weight: 400;
+      color: var(--ink-heading);
+    }
+
+    .outcome-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 1.02rem;
+      color: var(--ink-main);
+    }
+
+    .outcome-messages p {
+      margin: 0;
+    }
+
+    .summary-metrics-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .summary-metric-pill {
+      background: #ffffff;
+      border: 1.5px solid var(--border-warm);
+      border-radius: 14px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.92rem;
+      color: var(--ink-heading);
+      font-weight: 700;
+    }
+
+    .outcome-history-box {
+      background: #ffffff;
+      border: 2px solid #c9dec6;
+      border-radius: 16px;
+      padding: 0.75rem 1.1rem;
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .outcome-history-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .outcome-history-seq {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.25rem;
+      color: var(--scarf-blue-dark);
+      word-break: break-word;
+    }
+
+    .outcome-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-top: 0.25rem;
+    }
+
+    /* ==========================================
+       PART I: COLLAPSIBLE SESSION HISTORY
+       ========================================== */
+    .history-panel {
+      padding: 0.85rem 1.15rem;
+    }
+
+    .history-toggle-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.2rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .history-toggle-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.1rem;
+      color: var(--ink-heading);
+    }
+
+    .history-count-tag {
+      font-family: 'Gowun Dodum', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.14rem 0.6rem;
+      border-radius: 999px;
+      background: var(--meadow-soft);
+      border: 1px solid #b8d6b4;
+      color: var(--meadow-green-dark);
+    }
+
+    .history-toggle-indicator {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: var(--paper-warm);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+    }
+
+    .history-body {
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 2px dashed var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .history-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .history-note {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .history-rounds-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .history-round-row {
+      background: var(--paper-warm);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 15px;
+      padding: 0.7rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.9rem;
+    }
+
+    .history-round-row.completed {
+      background: #f2f9ef;
+      border-color: #bfd9ba;
+    }
+
+    .history-round-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-weight: 700;
+      color: var(--ink-heading);
+    }
+
+    .history-round-details {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 820px) {
+      .info-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .bags-grid {
+        grid-template-columns: 1fr;
+      }
+      .forest-workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .app-container {
+        padding: 0.65rem 0.65rem 1.75rem;
+      }
+      .storybook-header {
+        padding: 0.65rem 0.85rem;
+      }
+      .simmy-dialogue-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.55rem;
+      }
+      .dialogue-avatar {
+        width: 52px;
+        height: 52px;
+      }
+      .scene-panorama {
+        height: 205px;
+      }
+      .material-token {
+        width: 52px;
+        height: 52px;
+      }
+      .material-token svg {
+        width: 34px;
+        height: 34px;
+      }
+      .bag-slot-cell {
+        width: 60px;
+        height: 60px;
+      }
+      .btn {
+        width: 100%;
+      }
+      .story-nav-bar .btn {
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- HEADER -->
+    <header class="storybook-header">
+      <div class="header-brand">
+        <div class="header-simmy-badge" aria-hidden="true">
+          <img src="./simmy-character.png" data-simmy-char alt="" />
+        </div>
+        <div>
+          <h1 class="header-title">심이의 탐험 (1탄)</h1>
+          <p class="header-subtitle">심이의 집짓기 — 숲에서 재료를 구해요!</p>
+        </div>
+      </div>
+      <div id="header-stage-pill" class="header-stage-pill">그림책 1 / 3</div>
+    </header>
+
+    <!-- PART A: 3-PAGE STORYBOOK VIEW -->
+    <main id="storybook-view" class="paper-card story-shell" aria-label="심이의 집짓기 그림책">
+      <div id="story-page-stage" class="story-page-stage">
+        <div class="story-illustration-frame">
+          <img id="story-image" src="./Simmy_House_001.png" alt="심이 그림책 삽화" />
+          <span id="story-page-badge" class="story-page-badge">1 / 3</span>
+        </div>
+        <div id="story-text-box" class="story-text-box"></div>
+      </div>
+
+      <nav class="story-nav-bar" aria-label="그림책 페이지 이동">
+        <div class="story-nav-spacer">
+          <button type="button" id="btn-story-prev" class="btn btn-soft hidden">이전</button>
+        </div>
+        <div id="story-dots" class="story-dots" aria-hidden="true">
+          <span class="story-dot active"></span>
+          <span class="story-dot"></span>
+          <span class="story-dot"></span>
+        </div>
+        <div class="story-nav-spacer right">
+          <button type="button" id="btn-story-next" class="btn btn-primary">다음</button>
+        </div>
+      </nav>
+    </main>
+
+    <!-- PART B–I: INTERACTIVE ACTIVITY VIEW -->
+    <div id="activity-view" class="activity-wrapper hidden">
+      <!-- INFO CARD -->
+      <section class="paper-card info-card-grid" aria-label="현재 활동 정보">
+        <div class="info-stat-tile highlight-material">
+          <span class="info-stat-label">필요한 재료</span>
+          <span id="info-required-material" class="info-stat-value">나무 12개</span>
+        </div>
+        <div class="info-stat-tile highlight-trips">
+          <span class="info-stat-label">최대 왕복 횟수</span>
+          <span id="info-max-trips" class="info-stat-value">5번</span>
+        </div>
+        <div class="info-stat-tile">
+          <span class="info-stat-label">다녀온 횟수</span>
+          <span id="info-completed-trips" class="info-stat-value">0번</span>
+        </div>
+        <div class="info-stat-tile">
+          <span class="info-stat-label">남은 왕복</span>
+          <span id="info-remaining-trips" class="info-stat-value">5번</span>
+        </div>
+      </section>
+
+      <!-- SIMMY DIALOGUE -->
+      <section class="paper-card simmy-dialogue-bar" aria-live="polite">
+        <div class="dialogue-avatar" aria-hidden="true">
+          <img src="./simmy-character.png" data-simmy-char alt="" />
+        </div>
+        <div id="simmy-dialogue-lines" class="dialogue-bubble-text"></div>
+      </section>
+
+      <!-- SCENIC HOUSE <-> PATH <-> FOREST STAGE -->
+      <section class="paper-card scene-stage-card" aria-label="집터와 숲 사이의 길">
+        <div id="scene-panorama" class="scene-panorama">
+          <!-- Watercolor-inspired scenic backdrop SVG -->
+          <svg class="scene-backdrop-svg" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c3e3f8" />
+                <stop offset="100%" stop-color="#eef7fc" />
+              </linearGradient>
+              <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#b9d9a4" />
+                <stop offset="100%" stop-color="#9ec58b" />
+              </linearGradient>
+              <linearGradient id="meadowGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d8eaad" />
+                <stop offset="55%" stop-color="#c3dd8e" />
+                <stop offset="100%" stop-color="#adc974" />
+              </linearGradient>
+              <linearGradient id="pathGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#e9d2a2" />
+                <stop offset="50%" stop-color="#f2dfb8" />
+                <stop offset="100%" stop-color="#e3c894" />
+              </linearGradient>
+            </defs>
+
+            <!-- Sky -->
+            <rect x="0" y="0" width="1000" height="145" fill="url(#skyGrad)" />
+            <!-- Soft sun & clouds -->
+            <circle cx="885" cy="52" r="28" fill="#fef0b5" opacity="0.9" />
+            <g fill="#ffffff" opacity="0.82">
+              <ellipse cx="220" cy="48" rx="48" ry="18" />
+              <ellipse cx="252" cy="42" rx="34" ry="16" />
+              <ellipse cx="520" cy="60" rx="58" ry="19" />
+              <ellipse cx="560" cy="52" rx="36" ry="16" />
+            </g>
+
+            <!-- Distant hills -->
+            <path d="M0 142 Q180 96 370 130 T740 124 T1000 138 L1000 175 L0 175 Z" fill="url(#hillFar)" opacity="0.72" />
+
+            <!-- Meadow ground -->
+            <path d="M0 136 Q260 120 520 138 T1000 132 L1000 300 L0 300 Z" fill="url(#meadowGrad)" />
+
+            <!-- Winding dirt path connecting House site (left) to Forest (right) -->
+            <path d="M135 232 Q345 198 510 226 T855 218 L865 258 Q680 278 498 258 T135 270 Z" fill="url(#pathGrad)" stroke="#d3b482" stroke-width="2.5" />
+
+            <!-- LEFT: Simmy's House Construction Site (stone foundation + stakes + rope) -->
+            <g transform="translate(24, 152)">
+              <!-- Cleared earth -->
+              <polygon points="18,46 150,36 184,74 42,88" fill="#e1bf8a" stroke="#c39d66" stroke-width="2" />
+              <!-- Foundation stones -->
+              <g fill="#c9c4b8" stroke="#8d877a" stroke-width="1.5">
+                <rect x="20" y="42" width="24" height="11" rx="4" />
+                <rect x="48" y="39" width="25" height="11" rx="4" />
+                <rect x="77" y="37" width="25" height="11" rx="4" />
+                <rect x="106" y="35" width="25" height="11" rx="4" />
+                <rect x="134" y="34" width="22" height="11" rx="4" />
+                <rect x="42" y="80" width="26" height="11" rx="4" />
+                <rect x="72" y="77" width="26" height="11" rx="4" />
+                <rect x="102" y="74" width="26" height="11" rx="4" />
+                <rect x="132" y="71" width="26" height="11" rx="4" />
+                <rect x="160" y="67" width="24" height="11" rx="4" />
+              </g>
+              <!-- Wooden corner stakes -->
+              <g fill="#9e6d40" stroke="#6c4726" stroke-width="1.6">
+                <rect x="16" y="18" width="9" height="34" rx="3" />
+                <rect x="148" y="10" width="9" height="32" rx="3" />
+                <rect x="38" y="54" width="9" height="35" rx="3" />
+                <rect x="176" y="42" width="9" height="35" rx="3" />
+              </g>
+              <!-- Rope lines -->
+              <path d="M21 26 L152 18 L180 50 L43 62 Z" fill="none" stroke="#efe2c4" stroke-width="2.6" stroke-dasharray="5 2" />
+            </g>
+
+            <!-- Left warm tree framing -->
+            <g opacity="0.92">
+              <path d="M0 165 Q28 110 22 45 L46 45 Q54 115 36 168 Z" fill="#8b613c" />
+              <circle cx="24" cy="36" r="46" fill="#7fae59" />
+              <circle cx="64" cy="24" r="36" fill="#9bc269" />
+              <circle cx="5" cy="68" r="32" fill="#8bb961" />
+            </g>
+
+            <!-- RIGHT: Lush Watercolor Forest -->
+            <g transform="translate(765, 22)">
+              <!-- Back trees -->
+              <rect x="45" y="112" width="15" height="65" rx="4" fill="#855e3b" />
+              <circle cx="52" cy="90" r="42" fill="#6f9e5a" />
+              <circle cx="32" cy="108" r="28" fill="#84b368" />
+              <circle cx="76" cy="104" r="30" fill="#8bc06a" />
+
+              <rect x="122" y="104" width="18" height="78" rx="5" fill="#7c5635" />
+              <circle cx="130" cy="76" r="48" fill="#5e914e" />
+              <circle cx="102" cy="96" r="34" fill="#7db062" />
+              <circle cx="160" cy="94" r="36" fill="#8fc26d" />
+
+              <rect x="184" y="116" width="18" height="72" rx="5" fill="#754f2f" />
+              <circle cx="192" cy="92" r="45" fill="#699b56" />
+              <circle cx="170" cy="112" r="30" fill="#95c56f" />
+            </g>
+
+            <!-- Wildflowers along the meadow -->
+            <g opacity="0.9">
+              <circle cx="275" cy="272" r="4.5" fill="#fffdf6" />
+              <circle cx="275" cy="272" r="2" fill="#f2be42" />
+              <circle cx="315" cy="196" r="4" fill="#f7d154" />
+              <circle cx="430" cy="276" r="4.5" fill="#b79de0" />
+              <circle cx="605" cy="198" r="4" fill="#fffdf6" />
+              <circle cx="605" cy="198" r="1.8" fill="#f2be42" />
+              <circle cx="690" cy="278" r="4.5" fill="#f7d154" />
+              <circle cx="745" cy="264" r="4" fill="#e6a6c9" />
+            </g>
+          </svg>
+
+          <!-- Location labels -->
+          <div class="scene-location-tag house-tag">
+            <span>심이의 집터</span>
+            <span id="scene-delivered-badge" class="scene-count-badge">0개 도착</span>
+          </div>
+          <div class="scene-location-tag forest-tag">
+            <span>재료의 숲</span>
+            <span id="scene-forest-badge" class="scene-count-badge">12개 남음</span>
+          </div>
+
+          <!-- Visual piles at House & Forest -->
+          <div id="scene-house-pile" class="scene-house-pile" aria-hidden="true"></div>
+          <div id="scene-forest-pile" class="scene-forest-pile" aria-hidden="true"></div>
+
+          <!-- ANIMATED SIMMY CHARACTER LAYER (uses simmy-character.png) -->
+          <div id="simmy-actor" class="simmy-actor">
+            <div class="simmy-actor-inner">
+              <img
+                id="simmy-sprite-img"
+                src="./simmy-character.png"
+                data-simmy-char
+                alt="심이"
+                class="simmy-sprite-img"
+              />
+              <div id="simmy-carried-bag-tag" class="simmy-carried-bag-tag hidden"></div>
+            </div>
+            <div class="simmy-shadow"></div>
+          </div>
+        </div>
+
+        <!-- Delivered / Remaining / Trip History Strip -->
+        <div class="scene-status-strip">
+          <div class="scene-counts-group">
+            <span>집에 옮긴 재료: <strong id="strip-delivered-count">0개</strong></span>
+            <span>숲에 남은 재료: <strong id="strip-forest-count">12개</strong></span>
+          </div>
+          <div class="trip-sequence-strip">
+            <span>이번 라운드 운반 기록:</span>
+            <span id="strip-trip-history">아직 출발 전이에요</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- DYNAMIC INTERACTION PANEL -->
+      <section id="interaction-panel" class="paper-card interaction-panel" aria-label="탐험 조작 영역">
+        <!-- HOME: BAG SELECTION -->
+        <div id="stage-home-panel">
+          <div class="panel-heading-row" style="margin-bottom: 0.75rem;">
+            <h2 class="panel-title">가방을 골라 숲으로 출발해 볼까요?</h2>
+            <span style="font-size: 0.86rem; color: var(--ink-muted); font-weight: 700;">매번 원하는 가방을 자유롭게 고를 수 있어요</span>
+          </div>
+
+          <div id="bags-grid" class="bags-grid" role="radiogroup" aria-label="가방 선택"></div>
+
+          <div class="action-footer-row" style="margin-top: 1rem;">
+            <div class="secondary-actions">
+              <button type="button" id="btn-home-undo" class="btn btn-soft btn-sm hidden">마지막 운반 되돌리기</button>
+              <button type="button" id="btn-home-restart" class="btn btn-warm btn-sm hidden">처음부터 다시 해보기</button>
+            </div>
+            <button type="button" id="btn-go-forest" class="btn btn-primary" disabled>
+              가방을 선택하고 재료 구하러 가기
+            </button>
+          </div>
+        </div>
+
+        <!-- WALKING STATUS (TO FOREST / HOME) -->
+        <div id="stage-walking-panel" class="hidden">
+          <div class="walking-status-box">
+            <div id="walking-status-title" class="walking-status-title">심이가 숲으로 걸어가고 있어요...</div>
+            <div id="walking-status-sub" class="walking-status-sub">잠시만 기다려 주세요!</div>
+          </div>
+        </div>
+
+        <!-- FOREST LOADING (DRAG & DROP) -->
+        <div id="stage-forest-panel" class="hidden">
+          <div class="panel-heading-row" style="margin-bottom: 0.75rem;">
+            <h2 class="panel-title">숲에서 재료를 하나씩 가방으로 끌어다 담아보세요!</h2>
+            <span id="forest-bag-label" style="font-size: 0.9rem; font-weight: 700; color: var(--scarf-blue-dark);"></span>
+          </div>
+
+          <div class="forest-workspace-grid">
+            <!-- FOREST ZONE -->
+            <div id="dropzone-forest" class="drop-zone-box drop-zone-forest" data-drop-zone="FOREST" aria-label="숲에 있는 재료">
+              <div class="zone-header">
+                <span class="zone-title">숲에 남은 재료</span>
+                <span id="forest-zone-count" class="zone-pill">0개</span>
+              </div>
+              <div id="forest-items-tray" class="forest-tray"></div>
+            </div>
+
+            <!-- BAG ZONE -->
+            <div id="dropzone-bag" class="drop-zone-box drop-zone-bag" data-drop-zone="BAG" aria-label="선택한 가방">
+              <div class="zone-header">
+                <span id="bag-zone-title" class="zone-title">선택한 가방</span>
+                <span id="bag-zone-count" class="zone-pill">0 / 2개</span>
+              </div>
+              <div id="bag-slots-grid" class="bag-slots-grid"></div>
+              <div id="bag-status-hint" class="bag-status-hint">재료를 1개 이상 담아야 집으로 돌아갈 수 있어요.</div>
+            </div>
+          </div>
+
+          <div class="action-footer-row" style="margin-top: 1rem; justify-content: flex-end;">
+            <button type="button" id="btn-return-home" class="btn btn-blue" disabled>
+              집으로 돌아가기
+            </button>
+          </div>
+        </div>
+
+        <!-- TRIP LIMIT REACHED -->
+        <div id="stage-limit-panel" class="hidden">
+          <div class="outcome-card limit-reached">
+            <div class="outcome-simmy-wrap">
+              <img src="./simmy-character.png" data-simmy-char alt="심이" />
+            </div>
+            <h2 class="outcome-headline">아직 가져와야 할 재료가 남아 있네.</h2>
+            <div class="outcome-messages">
+              <p>다른 방법으로 다시 해볼까?</p>
+            </div>
+            <div id="limit-metrics-row" class="summary-metrics-row"></div>
+            <div class="outcome-history-box" style="border-color: #e4c98d;">
+              <span class="outcome-history-label">지금까지 옮긴 기록</span>
+              <div id="limit-history-seq" class="outcome-history-seq"></div>
+            </div>
+            <div class="outcome-actions">
+              <button type="button" id="btn-limit-restart" class="btn btn-warm">처음부터 다시 해보기</button>
+              <button type="button" id="btn-limit-undo" class="btn btn-blue">마지막 운반 되돌리기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROUND COMPLETE -->
+        <div id="stage-complete-panel" class="hidden">
+          <div class="outcome-card">
+            <div class="outcome-simmy-wrap celebrating">
+              <img src="./simmy-character.png" data-simmy-char alt="기뻐하는 심이" />
+            </div>
+            <h2 id="complete-headline" class="outcome-headline">우와! 나무를 모두 가져왔어!</h2>
+            <div class="outcome-messages">
+              <p>덕분에 집을 지을 준비가 조금 더 되었네!</p>
+              <p>정말 고마워!</p>
+            </div>
+            <div id="complete-metrics-row" class="summary-metrics-row"></div>
+            <div class="outcome-history-box">
+              <span class="outcome-history-label">내가 재료를 옮긴 기록</span>
+              <div id="complete-history-seq" class="outcome-history-seq"></div>
+            </div>
+            <div class="outcome-actions">
+              <button type="button" id="btn-next-material" class="btn btn-primary">다른 재료도 같이 구해줄래?</button>
+              <button type="button" id="btn-finish-today" class="btn btn-soft">오늘은 여기까지</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PART I: COLLAPSIBLE SESSION HISTORY -->
+      <section class="paper-card history-panel" aria-label="활동 기록">
+        <button type="button" id="btn-toggle-history" class="history-toggle-btn" aria-expanded="false">
+          <span class="history-toggle-left">
+            <span>활동 기록</span>
+            <span id="history-rounds-badge" class="history-count-tag">0라운드 완료</span>
+          </span>
+          <span id="history-toggle-indicator" class="history-toggle-indicator">펼치기 ▼</span>
+        </button>
+
+        <div id="history-body" class="history-body hidden">
+          <div class="history-toolbar">
+            <span class="history-note">현재 세션의 모든 재료·가방 선택·운반 기록이 브라우저 안에만 저장됩니다.</span>
+            <button type="button" id="btn-export-json" class="btn btn-warm btn-sm">JSON으로 저장하기</button>
+          </div>
+          <div id="history-rounds-list" class="history-rounds-list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* ============================================================
+       1. CONSTANTS & ASSETS
+       ============================================================ */
+    const STAGES = Object.freeze({
+      STORY: 'STORY',
+      HOME: 'HOME',
+      WALKING_TO_FOREST: 'WALKING_TO_FOREST',
+      FOREST_LOADING: 'FOREST_LOADING',
+      WALKING_HOME: 'WALKING_HOME',
+      ROUND_COMPLETE: 'ROUND_COMPLETE',
+      TRIP_LIMIT_REACHED: 'TRIP_LIMIT_REACHED'
+    });
+
+    const STORY_PAGES = [
+      {
+        pageNumber: 1,
+        image: './Simmy_House_001.png',
+        alt: '마음에 드는 집터를 발견한 심이',
+        lines: [
+          { text: '심이는 드디어 마음에 드는 땅을 발견했어요.', isQuote: false },
+          { text: "'여기에 나만의 집을 지으면 정말 좋겠다!'", isQuote: true }
+        ]
+      },
+      {
+        pageNumber: 2,
+        image: './Simmy_House_002.png',
+        alt: '집을 짓기 위해 필요한 재료를 떠올리는 심이',
+        lines: [
+          { text: '심이는 집을 만들기 위해 어떤 재료가 필요할지 생각했어요.', isQuote: false },
+          { text: "'나무도 필요하고, 돌도 필요하고… 숲에 가면 찾을 수 있을 거야!'", isQuote: true }
+        ]
+      },
+      {
+        pageNumber: 3,
+        image: './Simmy_House_003.png',
+        alt: '함께 집 지을 준비를 하자고 손을 펼치는 심이',
+        lines: [
+          { text: '하지만 숲은 집에서 조금 멀리 떨어져 있었어요.', isQuote: false },
+          { text: '심이는 혼자서 재료를 가져오기 어렵겠다고 생각했어요.', isQuote: false },
+          { text: "'나랑 같이 집 지을 준비를 해줄래?'", isQuote: true }
+        ]
+      }
+    ];
+
+    const MATERIALS = [
+      {
+        id: 'wood',
+        name: '나무',
+        objParticle: '나무를',
+        subjParticle: '나무가',
+        alsoParticle: '나무도',
+        svg: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="6" y="13" width="36" height="22" rx="6" fill="#c78b50" stroke="#784c23" stroke-width="2.5"/>
+            <ellipse cx="38" cy="24" rx="4.5" ry="10.5" fill="#e6bc85" stroke="#784c23" stroke-width="2.2"/>
+            <ellipse cx="38" cy="24" rx="2" ry="5" fill="none" stroke="#9e6734" stroke-width="1.4"/>
+            <path d="M12 19 Q20 17 28 19 M11 26 Q19 28 29 25 M13 31 Q21 30 27 31" fill="none" stroke="#8f5b2b" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'stone',
+        name: '돌',
+        objParticle: '돌을',
+        subjParticle: '돌이',
+        alsoParticle: '돌도',
+        svg: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M10 31 C7 22 14 12 25 11 C35 10 42 18 40 28 C38 36 29 39 20 38 C13 37 11 35 10 31 Z" fill="#a8adb3" stroke="#5f666d" stroke-width="2.5"/>
+            <path d="M17 18 C21 15 27 15 31 17" fill="none" stroke="#dde2e7" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="29" cy="28" r="2.2" fill="#7c828a"/>
+            <circle cx="20" cy="29" r="1.7" fill="#7c828a"/>
+          </svg>
+        `
+      },
+      {
+        id: 'roof_tile',
+        name: '지붕 타일',
+        objParticle: '지붕 타일을',
+        subjParticle: '지붕 타일이',
+        alsoParticle: '지붕 타일도',
+        svg: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M8 29 C11 16 17 12 24 12 C31 12 37 16 40 29 L36 35 C31 32 17 32 12 35 Z" fill="#cf614a" stroke="#7d3121" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M16 17 C18 22 18 27 17 32 M24 15 C24 21 24 26 24 31 M32 17 C30 22 30 27 31 32" fill="none" stroke="#9d3f2c" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M15 20 Q24 17 33 20" fill="none" stroke="#e99a86" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'brick',
+        name: '벽돌',
+        objParticle: '벽돌을',
+        subjParticle: '벽돌이',
+        alsoParticle: '벽돌도',
+        svg: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <polygon points="7,20 20,12 41,18 28,27" fill="#dc7d5c" stroke="#853f29" stroke-width="2.2" stroke-linejoin="round"/>
+            <polygon points="7,20 28,27 28,38 7,31" fill="#c26243" stroke="#853f29" stroke-width="2.2" stroke-linejoin="round"/>
+            <polygon points="28,27 41,18 41,29 28,38" fill="#a84e32" stroke="#853f29" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="19" cy="19" r="2" fill="#a44e34"/>
+            <circle cx="28" cy="21" r="2" fill="#a44e34"/>
+          </svg>
+        `
+      },
+      {
+        id: 'branch',
+        name: '나뭇가지',
+        objParticle: '나뭇가지를',
+        subjParticle: '나뭇가지가',
+        alsoParticle: '나뭇가지도',
+        svg: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M9 34 Q21 27 39 14" fill="none" stroke="#7d532d" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M9 34 Q21 27 39 14" fill="none" stroke="#a67445" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M22 26 Q20 18 25 13" fill="none" stroke="#7d532d" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M29 21 Q35 23 39 27" fill="none" stroke="#7d532d" stroke-width="3.2" stroke-linecap="round"/>
+            <ellipse cx="26" cy="11.5" rx="4.5" ry="2.6" transform="rotate(-24 26 11.5)" fill="#7fb45a" stroke="#4d7533" stroke-width="1.4"/>
+          </svg>
+        `
+      }
+    ];
+
+    const BAGS = [
+      {
+        id: 'small',
+        name: '작은 가방',
+        capacity: 2,
+        description: '이 가방은 가벼워! 한 번에 2개까지 담을 수 있어!',
+        svg: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M18 16 C18 10 30 10 30 16" fill="none" stroke="#7d5634" stroke-width="3" stroke-linecap="round"/>
+            <rect x="13" y="16" width="22" height="21" rx="7" fill="#d9a466" stroke="#7d5634" stroke-width="2.4"/>
+            <path d="M13 23 Q24 28 35 23" fill="none" stroke="#7d5634" stroke-width="2.2"/>
+            <circle cx="24" cy="26.5" r="2.4" fill="#f9e29c" stroke="#7d5634" stroke-width="1.6"/>
+          </svg>
+        `
+      },
+      {
+        id: 'medium',
+        name: '중간 가방',
+        capacity: 3,
+        description: '이 가방은 좀 무겁지만, 한 번에 3개까지 담을 수 있어!',
+        svg: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M16 15 C16 8 32 8 32 15" fill="none" stroke="#3f6289" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="10" y="14" width="28" height="25" rx="8" fill="#6f97c2" stroke="#385a82" stroke-width="2.4"/>
+            <rect x="15" y="25" width="18" height="10" rx="4" fill="#9bc0e3" stroke="#385a82" stroke-width="2"/>
+            <circle cx="24" cy="29.5" r="2.2" fill="#f9e29c" stroke="#385a82" stroke-width="1.5"/>
+          </svg>
+        `
+      },
+      {
+        id: 'large',
+        name: '큰 가방',
+        capacity: 5,
+        description: '이 가방은 많이 무겁지만, 대신 한 번에 최대 5개까지 담을 수 있어!',
+        svg: `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M14 14 C14 7 34 7 34 14" fill="none" stroke="#426940" stroke-width="3.4" stroke-linecap="round"/>
+            <rect x="7" y="13" width="34" height="27" rx="9" fill="#6ea16c" stroke="#3c613b" stroke-width="2.5"/>
+            <path d="M7 22 Q24 27 41 22" fill="none" stroke="#3c613b" stroke-width="2.2"/>
+            <rect x="13" y="26" width="9" height="9" rx="3" fill="#9cc698" stroke="#3c613b" stroke-width="1.8"/>
+            <rect x="26" y="26" width="9" height="9" rx="3" fill="#9cc698" stroke="#3c613b" stroke-width="1.8"/>
+            <circle cx="24" cy="23.5" r="2.4" fill="#fae296" stroke="#3c613b" stroke-width="1.6"/>
+          </svg>
+        `
+      }
+    ];
+
+    const HOME_URL = 'https://radixmathlab.io/';
+    const WALK_DURATION_MS = 1350;
+
+    /* ============================================================
+       2. AUTHORITATIVE APPLICATION STATE
+       ============================================================ */
+    const state = {
+      sessionStartedAt: new Date().toISOString(),
+      stage: STAGES.STORY,
+      storyPageIndex: 0,
+      materialIndex: 0,
+      roundNumber: 0,
+      lastGeneratedPair: null,
+      currentRound: null,
+      selectedBagId: null,
+      materials: [], // [{ id, index, location: 'FOREST' | 'BAG' | 'DELIVERED' }]
+      simmyPositionPct: 16,
+      simmyFacingLeft: false,
+      historyPanelOpen: false,
+      completedRounds: [],
+      bagNoticeMessage: '',
+      processedSimmyDataUrl: null
+    };
+
+    let activeWalkFrameId = null;
+    let activeDrag = null;
+
+    /* ============================================================
+       3. HELPER & MATHEMATICAL INTEGRITY FUNCTIONS
+       ============================================================ */
+    function getMaterialByIndex(idx) {
+      return MATERIALS[((idx % MATERIALS.length) + MATERIALS.length) % MATERIALS.length];
+    }
+
+    function getBagById(bagId) {
+      return BAGS.find((b) => b.id === bagId) || null;
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    /**
+     * Generates valid (T, N) satisfying:
+     *   5 <= T <= 30
+     *   3 <= N <= 10
+     *   T < 5 * N  (strict inequality)
+     * Avoids repeating the exact same (T, N) pair consecutively.
+     */
+    function generateRoundParameters(previousPair) {
+      const N = randomInt(3, 10);
+      const maxT = Math.min(30, 5 * N - 1);
+      let T = randomInt(5, maxT);
+
+      if (previousPair && previousPair.N === N && previousPair.T === T) {
+        const rangeSize = maxT - 5 + 1;
+        const offset = randomInt(1, rangeSize - 1);
+        T = 5 + ((T - 5 + offset) % rangeSize);
+      }
+
+      if (T < 5 || T > 30 || N < 3 || N > 10 || !(T < 5 * N)) {
+        throw new Error(`Invalid generated parameters: T=${T}, N=${N}`);
+      }
+
+      return { T, N };
+    }
+
+    function createInitialMaterials(quantity) {
+      const items = [];
+      for (let i = 1; i <= quantity; i++) {
+        items.push({
+          id: `mat-${i}`,
+          index: i,
+          location: 'FOREST'
+        });
+      }
+      return items;
+    }
+
+    /**
+     * Strictly enforces T = forestMaterials + bagMaterials + deliveredMaterials
+     */
+    function validateConservation() {
+      if (!state.currentRound) {
+        return { valid: true, T: 0, forest: 0, bag: 0, delivered: 0 };
+      }
+      const T = state.currentRound.requiredQuantity;
+      const seen = new Set();
+      let forest = 0;
+      let bag = 0;
+      let delivered = 0;
+
+      for (const item of state.materials) {
+        if (!item || !item.id || seen.has(item.id)) {
+          throw new Error(`Conservation violation: duplicate or missing material ID (${item && item.id})`);
+        }
+        seen.add(item.id);
+        if (item.location === 'FOREST') forest += 1;
+        else if (item.location === 'BAG') bag += 1;
+        else if (item.location === 'DELIVERED') delivered += 1;
+        else throw new Error(`Conservation violation: invalid location (${item.location})`);
+      }
+
+      if (forest + bag + delivered !== T || state.materials.length !== T) {
+        throw new Error(`Conservation violation: ${forest} + ${bag} + ${delivered} !== ${T}`);
+      }
+
+      return { valid: true, T, forest, bag, delivered };
+    }
+
+    /* ============================================================
+       4. SMART TRANSPARENCY FOR simmy-character.png
+       Preserves real transparent PNGs untouched; cleanly keys out
+       pure-black exterior background if asset is an opaque JPEG.
+       ============================================================ */
+    function prepareSimmyCharacterAsset() {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+          if (!w || !h) return;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+
+          const imageData = ctx.getImageData(0, 0, w, h);
+          const data = imageData.data;
+
+          const cornerCoords = [
+            0,
+            (w - 1) * 4,
+            ((h - 1) * w) * 4,
+            ((h - 1) * w + (w - 1)) * 4
+          ];
+
+          const alreadyTransparent = cornerCoords.some((idx) => data[idx + 3] < 250);
+          if (alreadyTransparent) return;
+
+          const cornersBlack = cornerCoords.every(
+            (idx) => data[idx] <= 24 && data[idx + 1] <= 24 && data[idx + 2] <= 24
+          );
+          if (!cornersBlack) return;
+
+          const visited = new Uint8Array(w * h);
+          const queue = new Int32Array(w * h);
+          let head = 0;
+          let tail = 0;
+
+          function isDarkBackground(pixelIdx) {
+            const o = pixelIdx * 4;
+            const r = data[o];
+            const g = data[o + 1];
+            const b = data[o + 2];
+            const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+            return maxC <= 36;
+          }
+
+          function enqueueIfBg(x, y) {
+            const p = y * w + x;
+            if (!visited[p] && isDarkBackground(p)) {
+              visited[p] = 1;
+              queue[tail++] = p;
+            }
+          }
+
+          for (let x = 0; x < w; x++) {
+            enqueueIfBg(x, 0);
+            enqueueIfBg(x, h - 1);
+          }
+          for (let y = 0; y < h; y++) {
+            enqueueIfBg(0, y);
+            enqueueIfBg(w - 1, y);
+          }
+
+          while (head < tail) {
+            const p = queue[head++];
+            data[p * 4 + 3] = 0;
+            const x = p % w;
+            const y = (p - x) / w;
+            if (x > 0) enqueueIfBg(x - 1, y);
+            if (x < w - 1) enqueueIfBg(x + 1, y);
+            if (y > 0) enqueueIfBg(x, y - 1);
+            if (y < h - 1) enqueueIfBg(x, y + 1);
+          }
+
+          // Smooth anti-aliased edge feathering around removed background
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const p = y * w + x;
+              if (visited[p]) continue;
+              const adjacentRemoved =
+                visited[p - 1] || visited[p + 1] || visited[p - w] || visited[p + w];
+              if (adjacentRemoved) {
+                const o = p * 4;
+                const maxC = Math.max(data[o], data[o + 1], data[o + 2]);
+                if (maxC < 78) {
+                  data[o + 3] = Math.round(((maxC - 20) / 58) * 255);
+                  if (data[o + 3] < 0) data[o + 3] = 0;
+                }
+              }
+            }
+          }
+
+          ctx.putImageData(imageData, 0, 0);
+          state.processedSimmyDataUrl = canvas.toDataURL('image/png');
+          applySimmyImages();
+        } catch (err) {
+          // Graceful fallback if opened via file:// with canvas CORS restrictions
+        }
+      };
+      img.src = './simmy-character.png';
+    }
+
+    function applySimmyImages() {
+      if (!state.processedSimmyDataUrl) return;
+      document.querySelectorAll('img[data-simmy-char]').forEach((imgEl) => {
+        imgEl.src = state.processedSimmyDataUrl;
+      });
+    }
+
+    /* ============================================================
+       5. STORYBOOK NAVIGATION (PART A)
+       ============================================================ */
+    function goToStoryPage(pageIndex) {
+      if (state.stage !== STAGES.STORY) return;
+      if (pageIndex < 0) return;
+
+      if (pageIndex >= STORY_PAGES.length) {
+        startNewRound(0);
+        return;
+      }
+
+      state.storyPageIndex = pageIndex;
+      renderAll();
+    }
+
+    /* ============================================================
+       6. ROUND LIFECYCLE & STATE MACHINE
+       ============================================================ */
+    function startNewRound(materialIndex) {
+      cancelWalkAnimation();
+
+      const material = getMaterialByIndex(materialIndex);
+      const { T, N } = generateRoundParameters(state.lastGeneratedPair);
+
+      state.materialIndex = materialIndex;
+      state.roundNumber += 1;
+      state.lastGeneratedPair = { T, N };
+      state.selectedBagId = null;
+      state.bagNoticeMessage = '';
+      state.simmyPositionPct = 16;
+      state.simmyFacingLeft = false;
+
+      state.currentRound = {
+        roundNumber: state.roundNumber,
+        materialId: material.id,
+        materialName: material.name,
+        requiredQuantity: T,
+        maxTrips: N,
+        completedTrips: 0,
+        trips: [],
+        completed: false,
+        undoCount: 0,
+        undoActions: [],
+        restartCount: 0,
+        restartActions: [],
+        startedAt: new Date().toISOString(),
+        completedAt: null
+      };
+
+      state.materials = createInitialMaterials(T);
+      state.stage = STAGES.HOME;
+
+      validateConservation();
+      renderAll();
+    }
+
+    function selectBag(bagId) {
+      if (state.stage !== STAGES.HOME) return;
+      if (!getBagById(bagId)) return;
+      state.selectedBagId = bagId;
+      renderAll();
+    }
+
+    function cancelWalkAnimation() {
+      if (activeWalkFrameId !== null) {
+        cancelAnimationFrame(activeWalkFrameId);
+        activeWalkFrameId = null;
+      }
+    }
+
+    function animateSimmyWalk(fromPct, toPct, facingLeft, onComplete) {
+      cancelWalkAnimation();
+      state.simmyFacingLeft = facingLeft;
+      state.simmyPositionPct = fromPct;
+      updateSimmyActorPosition();
+
+      const startTime = performance.now();
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / WALK_DURATION_MS);
+        // Smooth gentle ease-in-out
+        const eased = progress < 0.5
+          ? 2 * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+
+        state.simmyPositionPct = fromPct + (toPct - fromPct) * eased;
+        updateSimmyActorPosition();
+
+        if (progress < 1) {
+          activeWalkFrameId = requestAnimationFrame(step);
+        } else {
+          activeWalkFrameId = null;
+          state.simmyPositionPct = toPct;
+          updateSimmyActorPosition();
+          onComplete();
+        }
+      }
+
+      activeWalkFrameId = requestAnimationFrame(step);
+    }
+
+    function startTripToForest() {
+      if (state.stage !== STAGES.HOME) return;
+      if (!state.selectedBagId || !state.currentRound) return;
+
+      const counts = validateConservation();
+      if (state.currentRound.completedTrips >= state.currentRound.maxTrips) return;
+      if (counts.forest <= 0) return;
+
+      state.bagNoticeMessage = '';
+      state.stage = STAGES.WALKING_TO_FOREST;
+      renderAll();
+
+      animateSimmyWalk(16, 78, false, () => {
+        if (state.stage !== STAGES.WALKING_TO_FOREST) return;
+        state.stage = STAGES.FOREST_LOADING;
+        renderAll();
+      });
+    }
+
+    function moveMaterial(materialId, targetLocation) {
+      if (state.stage !== STAGES.FOREST_LOADING) return false;
+      if (targetLocation !== 'FOREST' && targetLocation !== 'BAG') return false;
+
+      const itemIndex = state.materials.findIndex((m) => m.id === materialId);
+      if (itemIndex === -1) return false;
+
+      const item = state.materials[itemIndex];
+      if (item.location === targetLocation) return false;
+      if (item.location === 'DELIVERED') return false;
+
+      const bag = getBagById(state.selectedBagId);
+      if (!bag) return false;
+
+      if (targetLocation === 'BAG') {
+        const currentBagCount = state.materials.filter((m) => m.location === 'BAG').length;
+        if (currentBagCount >= bag.capacity) {
+          state.bagNoticeMessage = `이 가방은 최대 ${bag.capacity}개까지만 담을 수 있어요!`;
+          renderForestPanel();
+          return false;
+        }
+      }
+
+      // Move single object without creating or deleting any objects
+      const updated = { ...item, location: targetLocation };
+      const nextMaterials = state.materials.filter((m) => m.id !== materialId);
+      nextMaterials.push(updated);
+      state.materials = nextMaterials;
+
+      const newBagCount = state.materials.filter((m) => m.location === 'BAG').length;
+      if (newBagCount >= bag.capacity) {
+        state.bagNoticeMessage = `가방이 가득 찼어요! (${newBagCount}/${bag.capacity}개)`;
+      } else if (newBagCount === 0) {
+        state.bagNoticeMessage = '재료를 1개 이상 담아야 집으로 돌아갈 수 있어요.';
+      } else {
+        state.bagNoticeMessage = `지금 가방에 ${newBagCount}개가 들어 있어요. 더 담거나 집으로 돌아갈 수 있어요!`;
+      }
+
+      validateConservation();
+      renderAll();
+      return true;
+    }
+
+    function startReturnHome() {
+      if (state.stage !== STAGES.FOREST_LOADING) return;
+      const bagItems = state.materials.filter((m) => m.location === 'BAG');
+      if (bagItems.length === 0) return;
+
+      state.stage = STAGES.WALKING_HOME;
+      renderAll();
+
+      animateSimmyWalk(78, 16, true, () => {
+        if (state.stage !== STAGES.WALKING_HOME) return;
+        completeDeliveryAtHome();
+      });
+    }
+
+    function completeDeliveryAtHome() {
+      const round = state.currentRound;
+      const bag = getBagById(state.selectedBagId);
+      const bagItems = state.materials.filter((m) => m.location === 'BAG');
+
+      if (!round || !bag || bagItems.length === 0) return;
+
+      const carriedIds = bagItems.map((m) => m.id);
+      const carriedCount = carriedIds.length;
+
+      state.materials = state.materials.map((m) =>
+        m.location === 'BAG' ? { ...m, location: 'DELIVERED' } : m
+      );
+
+      round.completedTrips += 1;
+      round.trips.push({
+        tripNumber: round.completedTrips,
+        bagId: bag.id,
+        bagName: bag.name,
+        bagCapacity: bag.capacity,
+        carriedCount,
+        materialIds: carriedIds,
+        timestamp: new Date().toISOString()
+      });
+
+      state.selectedBagId = null;
+      state.simmyFacingLeft = false;
+      state.bagNoticeMessage = '';
+
+      const counts = validateConservation();
+
+      if (counts.delivered === round.requiredQuantity) {
+        round.completed = true;
+        round.completedAt = new Date().toISOString();
+        saveRoundToCompletedHistory(round);
+        state.stage = STAGES.ROUND_COMPLETE;
+      } else if (round.completedTrips >= round.maxTrips) {
+        state.stage = STAGES.TRIP_LIMIT_REACHED;
+      } else {
+        state.stage = STAGES.HOME;
+      }
+
+      renderAll();
+    }
+
+    function saveRoundToCompletedHistory(round) {
+      const snapshot = {
+        roundNumber: round.roundNumber,
+        materialId: round.materialId,
+        materialName: round.materialName,
+        requiredQuantity: round.requiredQuantity,
+        maxTrips: round.maxTrips,
+        completedTrips: round.completedTrips,
+        tripSequence: round.trips.map((t) => t.carriedCount),
+        trips: round.trips.map((t) => ({
+          tripNumber: t.tripNumber,
+          bagId: t.bagId,
+          bagName: t.bagName,
+          bagCapacity: t.bagCapacity,
+          carriedCount: t.carriedCount,
+          timestamp: t.timestamp
+        })),
+        completed: round.completed,
+        undoCount: round.undoCount,
+        undoActions: [...round.undoActions],
+        restartCount: round.restartCount,
+        restartActions: [...round.restartActions],
+        startedAt: round.startedAt,
+        completedAt: round.completedAt
+      };
+
+      const existingIdx = state.completedRounds.findIndex(
+        (r) => r.roundNumber === snapshot.roundNumber
+      );
+      if (existingIdx >= 0) {
+        state.completedRounds[existingIdx] = snapshot;
+      } else {
+        state.completedRounds.push(snapshot);
+      }
+    }
+
+    function undoLastTrip() {
+      if (state.stage !== STAGES.HOME && state.stage !== STAGES.TRIP_LIMIT_REACHED) return false;
+      const round = state.currentRound;
+      if (!round || round.trips.length === 0) return false;
+
+      const lastTrip = round.trips.pop();
+      const idsToRestore = new Set(lastTrip.materialIds);
+
+      state.materials = state.materials.map((m) =>
+        idsToRestore.has(m.id) ? { ...m, location: 'FOREST' } : m
+      );
+
+      round.completedTrips = Math.max(0, round.completedTrips - 1);
+      round.undoCount += 1;
+      round.undoActions.push({
+        undoneTripNumber: lastTrip.tripNumber,
+        bagId: lastTrip.bagId,
+        restoredCount: lastTrip.carriedCount,
+        timestamp: new Date().toISOString()
+      });
+
+      state.selectedBagId = null;
+      state.simmyPositionPct = 16;
+      state.simmyFacingLeft = false;
+      state.stage = STAGES.HOME;
+
+      validateConservation();
+      renderAll();
+      return true;
+    }
+
+    function restartCurrentRound() {
+      if (state.stage !== STAGES.HOME && state.stage !== STAGES.TRIP_LIMIT_REACHED) return false;
+      const round = state.currentRound;
+      if (!round) return false;
+
+      round.restartCount += 1;
+      round.restartActions.push({
+        previousCompletedTrips: round.completedTrips,
+        previousTripSequence: round.trips.map((t) => t.carriedCount),
+        timestamp: new Date().toISOString()
+      });
+
+      round.completedTrips = 0;
+      round.trips = [];
+      round.completed = false;
+      round.completedAt = null;
+
+      state.materials = createInitialMaterials(round.requiredQuantity);
+      state.selectedBagId = null;
+      state.simmyPositionPct = 16;
+      state.simmyFacingLeft = false;
+      state.stage = STAGES.HOME;
+
+      validateConservation();
+      renderAll();
+      return true;
+    }
+
+    function continueToNextMaterial() {
+      if (state.stage !== STAGES.ROUND_COMPLETE) return;
+      const nextIndex = (state.materialIndex + 1) % MATERIALS.length;
+      startNewRound(nextIndex);
+    }
+
+    function finishAndGoHome() {
+      window.location.href = HOME_URL;
+    }
+
+    /* ============================================================
+       7. POINTER-BASED DRAG AND DROP (MOUSE + TOUCH)
+       ============================================================ */
+    function clearDropHighlights() {
+      document.querySelectorAll('.drop-valid-hover, .drop-full-warning').forEach((el) => {
+        el.classList.remove('drop-valid-hover', 'drop-full-warning');
+      });
+    }
+
+    function findDropZoneElementAt(clientX, clientY) {
+      const elements = document.elementsFromPoint(clientX, clientY);
+      for (const el of elements) {
+        const zone = el.closest('[data-drop-zone]');
+        if (zone) return zone;
+      }
+      return null;
+    }
+
+    function onMaterialPointerDown(event, materialId) {
+      if (state.stage !== STAGES.FOREST_LOADING) return;
+      if (event.button !== undefined && event.button !== 0) return;
+
+      const item = state.materials.find((m) => m.id === materialId);
+      if (!item || (item.location !== 'FOREST' && item.location !== 'BAG')) return;
+
+      event.preventDefault();
+
+      const sourceEl = event.currentTarget;
+      const material = getMaterialByIndex(state.materialIndex);
+
+      const ghost = document.createElement('div');
+      ghost.className = 'floating-material-ghost';
+      ghost.innerHTML = material.svg;
+      ghost.style.left = `${event.clientX}px`;
+      ghost.style.top = `${event.clientY}px`;
+      document.body.appendChild(ghost);
+
+      sourceEl.classList.add('is-dragging');
+      if (sourceEl.setPointerCapture) {
+        try {
+          sourceEl.setPointerCapture(event.pointerId);
+        } catch (e) {}
+      }
+
+      activeDrag = {
+        pointerId: event.pointerId,
+        materialId,
+        sourceLocation: item.location,
+        sourceEl,
+        ghost
+      };
+    }
+
+    window.addEventListener('pointermove', (event) => {
+      if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
+      event.preventDefault();
+
+      activeDrag.ghost.style.left = `${event.clientX}px`;
+      activeDrag.ghost.style.top = `${event.clientY}px`;
+
+      clearDropHighlights();
+      const zoneEl = findDropZoneElementAt(event.clientX, event.clientY);
+      if (!zoneEl) return;
+
+      const targetZone = zoneEl.getAttribute('data-drop-zone');
+      if (targetZone === activeDrag.sourceLocation) return;
+
+      if (targetZone === 'BAG') {
+        const bag = getBagById(state.selectedBagId);
+        const currentBagCount = state.materials.filter((m) => m.location === 'BAG').length;
+        if (bag && currentBagCount >= bag.capacity) {
+          zoneEl.classList.add('drop-full-warning');
+        } else {
+          zoneEl.classList.add('drop-valid-hover');
+        }
+      } else if (targetZone === 'FOREST') {
+        zoneEl.classList.add('drop-valid-hover');
+      }
+    });
+
+    function endActiveDrag(event, isCancel) {
+      if (!activeDrag || (event && event.pointerId !== activeDrag.pointerId)) return;
+
+      const { materialId, sourceLocation, sourceEl, ghost } = activeDrag;
+      activeDrag = null;
+
+      clearDropHighlights();
+      if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      if (sourceEl) sourceEl.classList.remove('is-dragging');
+
+      if (!isCancel && event) {
+        const zoneEl = findDropZoneElementAt(event.clientX, event.clientY);
+        if (zoneEl) {
+          const targetZone = zoneEl.getAttribute('data-drop-zone');
+          if (targetZone && targetZone !== sourceLocation) {
+            moveMaterial(materialId, targetZone);
+            return;
+          }
+        }
+      }
+
+      validateConservation();
+      renderForestPanel();
+    }
+
+    window.addEventListener('pointerup', (event) => endActiveDrag(event, false));
+    window.addEventListener('pointercancel', (event) => endActiveDrag(event, true));
+
+    /* ============================================================
+       8. SESSION HISTORY EXPORT (PART I)
+       ============================================================ */
+    function buildSessionExportPayload() {
+      const rounds = [...state.completedRounds];
+      if (state.currentRound && !state.currentRound.completed) {
+        rounds.push({
+          roundNumber: state.currentRound.roundNumber,
+          materialId: state.currentRound.materialId,
+          materialName: state.currentRound.materialName,
+          requiredQuantity: state.currentRound.requiredQuantity,
+          maxTrips: state.currentRound.maxTrips,
+          completedTrips: state.currentRound.completedTrips,
+          tripSequence: state.currentRound.trips.map((t) => t.carriedCount),
+          trips: state.currentRound.trips.map((t) => ({
+            tripNumber: t.tripNumber,
+            bagId: t.bagId,
+            bagName: t.bagName,
+            bagCapacity: t.bagCapacity,
+            carriedCount: t.carriedCount,
+            timestamp: t.timestamp
+          })),
+          completed: false,
+          undoCount: state.currentRound.undoCount,
+          undoActions: [...state.currentRound.undoActions],
+          restartCount: state.currentRound.restartCount,
+          restartActions: [...state.currentRound.restartActions],
+          startedAt: state.currentRound.startedAt,
+          completedAt: null
+        });
+      }
+
+      return {
+        appTitle: '심이의 탐험 (1탄) — 심이의 집짓기: 숲에서 재료를 구해요!',
+        englishName: "Simmy's Adventure — Building a House, Episode 1",
+        sessionStartedAt: state.sessionStartedAt,
+        exportedAt: new Date().toISOString(),
+        totalCompletedRounds: state.completedRounds.length,
+        rounds
+      };
+    }
+
+    function exportSessionJson() {
+      const payload = buildSessionExportPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      a.download = `simmy-house-adventure-01-session-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function toggleHistoryPanel() {
+      state.historyPanelOpen = !state.historyPanelOpen;
+      renderHistoryPanel();
+    }
+
+    /* ============================================================
+       9. RENDERING
+       ============================================================ */
+    function updateSimmyActorPosition() {
+      const actor = document.getElementById('simmy-actor');
+      if (!actor) return;
+      actor.style.left = `${state.simmyPositionPct}%`;
+      actor.classList.toggle('facing-left', state.simmyFacingLeft);
+      actor.classList.toggle(
+        'is-walking',
+        state.stage === STAGES.WALKING_TO_FOREST || state.stage === STAGES.WALKING_HOME
+      );
+      actor.classList.toggle('is-celebrating', state.stage === STAGES.ROUND_COMPLETE);
+    }
+
+    function renderStorybook() {
+      const page = STORY_PAGES[state.storyPageIndex];
+      const stagePill = document.getElementById('header-stage-pill');
+      stagePill.textContent = `그림책 ${page.pageNumber} / ${STORY_PAGES.length}`;
+
+      const pageStage = document.getElementById('story-page-stage');
+      pageStage.style.animation = 'none';
+      void pageStage.offsetWidth;
+      pageStage.style.animation = '';
+
+      const img = document.getElementById('story-image');
+      img.src = page.image;
+      img.alt = page.alt;
+
+      document.getElementById('story-page-badge').textContent = `${page.pageNumber} / ${STORY_PAGES.length}`;
+
+      const textBox = document.getElementById('story-text-box');
+      textBox.innerHTML = page.lines
+        .map(
+          (line) =>
+            `<p class="story-line ${line.isQuote ? 'story-quote' : ''}">${line.text}</p>`
+        )
+        .join('');
+
+      const prevBtn = document.getElementById('btn-story-prev');
+      prevBtn.classList.toggle('hidden', state.storyPageIndex === 0);
+
+      const dots = document.querySelectorAll('#story-dots .story-dot');
+      dots.forEach((dot, idx) => dot.classList.toggle('active', idx === state.storyPageIndex));
+    }
+
+    function renderDialogue() {
+      const round = state.currentRound;
+      const material = getMaterialByIndex(state.materialIndex);
+      const counts = validateConservation();
+      const container = document.getElementById('simmy-dialogue-lines');
+
+      let lines = [];
+
+      if (state.stage === STAGES.HOME) {
+        if (round.completedTrips === 0 && round.roundNumber === 1) {
+          lines = [
+            '집을 지으려면 재료가 필요해!',
+            `그런데 나는 숲에 최대 <strong>${round.maxTrips}번</strong>까지만 다녀올 수 있어!`,
+            '나랑 같이 재료를 가져와 줄래?'
+          ];
+        } else if (round.completedTrips === 0) {
+          lines = [
+            `이번에는 <strong>${material.alsoParticle}</strong> 필요해!`,
+            `<strong>${material.name} ${round.requiredQuantity}개</strong>를 가져와 줄 수 있을까?`,
+            `이번에는 최대 <strong>${round.maxTrips}번</strong> 다녀올 수 있어!`
+          ];
+        } else {
+          lines = [
+            `지금까지 <strong>${material.name} ${counts.delivered}개</strong>를 집터로 가져왔어!`,
+            `숲에 <strong>${counts.forest}개</strong>가 남아 있고, 왕복은 <strong>${round.maxTrips - round.completedTrips}번</strong> 남았어. 어떤 가방을 들고 갈까?`
+          ];
+        }
+      } else if (state.stage === STAGES.WALKING_TO_FOREST) {
+        const bag = getBagById(state.selectedBagId);
+        lines = [
+          `<strong>${bag ? bag.name : '가방'}</strong>을 챙겨서 숲으로 출발!`,
+          `${material.objParticle} 찾으러 걸어가고 있어.`
+        ];
+      } else if (state.stage === STAGES.FOREST_LOADING) {
+        const bag = getBagById(state.selectedBagId);
+        lines = [
+          `숲에 도착했어! 가져갈 <strong>${material.objParticle}</strong> 하나씩 <strong>${bag ? bag.name : '가방'}</strong>으로 끌어다 담아줘!`,
+          '다 담았으면 [집으로 돌아가기] 버튼을 눌러줘!'
+        ];
+      } else if (state.stage === STAGES.WALKING_HOME) {
+        lines = [
+          `<strong>${material.name} ${counts.bag}개</strong>를 담아서 집으로 돌아가고 있어!`,
+          '조금만 기다리면 집터에 도착해!'
+        ];
+      } else if (state.stage === STAGES.TRIP_LIMIT_REACHED) {
+        lines = [
+          '아직 가져와야 할 재료가 남아 있네.',
+          '다른 방법으로 다시 해볼까?'
+        ];
+      } else if (state.stage === STAGES.ROUND_COMPLETE) {
+        lines = [
+          `우와! <strong>${material.objParticle}</strong> 모두 가져왔어!`,
+          '덕분에 집을 지을 준비가 조금 더 되었네! 정말 고마워!'
+        ];
+      }
+
+      container.innerHTML = lines.map((html) => `<p class="dialogue-line">${html}</p>`).join('');
+    }
+
+    function renderScene() {
+      const round = state.currentRound;
+      const material = getMaterialByIndex(state.materialIndex);
+      const counts = validateConservation();
+
+      document.getElementById('header-stage-pill').textContent =
+        `라운드 ${round.roundNumber} · ${material.name} 구하기`;
+
+      document.getElementById('info-required-material').textContent =
+        `${material.name} ${round.requiredQuantity}개`;
+      document.getElementById('info-max-trips').textContent = `${round.maxTrips}번`;
+      document.getElementById('info-completed-trips').textContent = `${round.completedTrips}번`;
+      document.getElementById('info-remaining-trips').textContent =
+        `${Math.max(0, round.maxTrips - round.completedTrips)}번`;
+
+      document.getElementById('scene-delivered-badge').textContent = `${counts.delivered}개 도착`;
+      document.getElementById('scene-forest-badge').textContent = `${counts.forest}개 남음`;
+      document.getElementById('strip-delivered-count').textContent = `${counts.delivered}개`;
+      document.getElementById('strip-forest-count').textContent = `${counts.forest}개`;
+
+      // Render house pile & forest pile icons (capped visually only at 15 chips + count badge for neatness, while authoritative count is always exact)
+      const housePile = document.getElementById('scene-house-pile');
+      const visibleDelivered = Math.min(counts.delivered, 14);
+      let houseHtml = '';
+      for (let i = 0; i < visibleDelivered; i++) {
+        houseHtml += `<span class="mini-material-chip">${material.svg}</span>`;
+      }
+      if (counts.delivered > visibleDelivered) {
+        houseHtml += `<span class="mini-material-chip" style="font-size:0.72rem;font-weight:700;color:#5b4022;">+${counts.delivered - visibleDelivered}</span>`;
+      }
+      housePile.innerHTML = houseHtml;
+
+      const forestPile = document.getElementById('scene-forest-pile');
+      const visibleForest = Math.min(counts.forest, 14);
+      let forestHtml = '';
+      for (let i = 0; i < visibleForest; i++) {
+        forestHtml += `<span class="mini-material-chip">${material.svg}</span>`;
+      }
+      if (counts.forest > visibleForest) {
+        forestHtml += `<span class="mini-material-chip" style="font-size:0.72rem;font-weight:700;color:#3d5c3a;">+${counts.forest - visibleForest}</span>`;
+      }
+      forestPile.innerHTML = forestHtml;
+
+      // Carried bag badge beside Simmy during trips
+      const bagTag = document.getElementById('simmy-carried-bag-tag');
+      const bag = getBagById(state.selectedBagId);
+      if (
+        bag &&
+        (state.stage === STAGES.WALKING_TO_FOREST ||
+          state.stage === STAGES.FOREST_LOADING ||
+          state.stage === STAGES.WALKING_HOME)
+      ) {
+        bagTag.classList.remove('hidden');
+        if (state.stage === STAGES.WALKING_HOME || counts.bag > 0) {
+          bagTag.textContent = `${bag.name} (${counts.bag}/${bag.capacity})`;
+        } else {
+          bagTag.textContent = `${bag.name} (최대 ${bag.capacity}개)`;
+        }
+      } else {
+        bagTag.classList.add('hidden');
+      }
+
+      // Trip sequence strip
+      const historyEl = document.getElementById('strip-trip-history');
+      if (round.trips.length === 0) {
+        historyEl.textContent = '아직 출발 전이에요';
+      } else {
+        historyEl.innerHTML = round.trips
+          .map((t) => `<span class="trip-chip">${t.carriedCount}</span>`)
+          .join('<span aria-hidden="true">→</span>');
+      }
+
+      updateSimmyActorPosition();
+    }
+
+    function renderHomePanel() {
+      const round = state.currentRound;
+      const bagsGrid = document.getElementById('bags-grid');
+      bagsGrid.innerHTML = '';
+
+      BAGS.forEach((bag) => {
+        const isSelected = state.selectedBagId === bag.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `btn-bag-${bag.id}`;
+        btn.className = `bag-card ${isSelected ? 'selected' : ''}`;
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', String(isSelected));
+
+        let slotsHtml = '';
+        for (let i = 0; i < bag.capacity; i++) {
+          slotsHtml += '<span class="bag-slot-dot"></span>';
+        }
+
+        btn.innerHTML = `
+          <div class="bag-card-top">
+            <div class="bag-visual-wrap">
+              <div class="bag-icon-box">${bag.svg}</div>
+              <div>
+                <div class="bag-name">${bag.name}</div>
+                <span class="bag-cap-badge">최대 ${bag.capacity}개</span>
+              </div>
+            </div>
+            <span class="bag-selected-check" aria-hidden="true">✓</span>
+          </div>
+          <p class="bag-desc">"${bag.description}"</p>
+          <div class="bag-slot-preview" aria-label="담을 수 있는 칸 ${bag.capacity}개">${slotsHtml}</div>
+        `;
+
+        btn.addEventListener('click', () => selectBag(bag.id));
+        bagsGrid.appendChild(btn);
+      });
+
+      const goBtn = document.getElementById('btn-go-forest');
+      const counts = validateConservation();
+      goBtn.disabled =
+        !state.selectedBagId ||
+        round.completedTrips >= round.maxTrips ||
+        counts.forest <= 0;
+
+      const undoBtn = document.getElementById('btn-home-undo');
+      const restartBtn = document.getElementById('btn-home-restart');
+      const hasTrips = round.completedTrips > 0;
+      undoBtn.classList.toggle('hidden', !hasTrips);
+      restartBtn.classList.toggle('hidden', !hasTrips);
+    }
+
+    function createMaterialTokenEl(item) {
+      const material = getMaterialByIndex(state.materialIndex);
+      const el = document.createElement('div');
+      el.className = 'material-token';
+      el.id = `token-${item.id}`;
+      el.setAttribute('data-material-id', item.id);
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.setAttribute(
+        'aria-label',
+        `${material.name} ${item.index}번 (${item.location === 'FOREST' ? '숲' : '가방'})`
+      );
+      el.innerHTML = material.svg;
+
+      el.addEventListener('pointerdown', (e) => onMaterialPointerDown(e, item.id));
+      // Keyboard accessibility: Enter or Space toggles between FOREST and BAG
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          moveMaterial(item.id, item.location === 'FOREST' ? 'BAG' : 'FOREST');
+        }
+      });
+
+      return el;
+    }
+
+    function renderForestPanel() {
+      const bag = getBagById(state.selectedBagId);
+      const material = getMaterialByIndex(state.materialIndex);
+      if (!bag) return;
+
+      const forestItems = state.materials.filter((m) => m.location === 'FOREST');
+      const bagItems = state.materials.filter((m) => m.location === 'BAG');
+
+      document.getElementById('forest-bag-label').textContent =
+        `${bag.name} · 최대 ${bag.capacity}개`;
+      document.getElementById('forest-zone-count').textContent =
+        `${material.name} ${forestItems.length}개`;
+      document.getElementById('bag-zone-title').textContent = `${bag.name}`;
+      document.getElementById('bag-zone-count').textContent =
+        `${bagItems.length} / ${bag.capacity}개`;
+
+      const forestTray = document.getElementById('forest-items-tray');
+      forestTray.innerHTML = '';
+      if (forestItems.length === 0) {
+        const note = document.createElement('div');
+        note.className = 'empty-zone-note';
+        note.textContent = '숲에 남은 재료를 모두 가방에 담았어요! 가방에서 다시 숲으로 꺼낼 수도 있어요.';
+        forestTray.appendChild(note);
+      } else {
+        forestItems.forEach((item) => forestTray.appendChild(createMaterialTokenEl(item)));
+      }
+
+      const bagGrid = document.getElementById('bag-slots-grid');
+      bagGrid.innerHTML = '';
+      for (let i = 0; i < bag.capacity; i++) {
+        const slot = document.createElement('div');
+        slot.className = `bag-slot-cell ${bagItems[i] ? 'filled' : ''}`;
+        if (bagItems[i]) {
+          slot.appendChild(createMaterialTokenEl(bagItems[i]));
+        } else {
+          const num = document.createElement('span');
+          num.className = 'bag-slot-num';
+          num.textContent = `${i + 1}`;
+          slot.appendChild(num);
+        }
+        bagGrid.appendChild(slot);
+      }
+
+      const hintEl = document.getElementById('bag-status-hint');
+      hintEl.classList.toggle('full-note', bagItems.length >= bag.capacity);
+      if (state.bagNoticeMessage) {
+        hintEl.textContent = state.bagNoticeMessage;
+      } else if (bagItems.length === 0) {
+        hintEl.textContent = '재료를 1개 이상 담아야 집으로 돌아갈 수 있어요.';
+      } else if (bagItems.length >= bag.capacity) {
+        hintEl.textContent = `가방이 가득 찼어요! (${bagItems.length}/${bag.capacity}개)`;
+      } else {
+        hintEl.textContent = `지금 ${bagItems.length}개가 들어 있어요. 더 담거나 집으로 돌아갈 수 있어요!`;
+      }
+
+      document.getElementById('btn-return-home').disabled = bagItems.length === 0;
+    }
+
+    function renderOutcomePanels() {
+      const round = state.currentRound;
+      const material = getMaterialByIndex(state.materialIndex);
+      const counts = validateConservation();
+      const seqText = round.trips.length > 0
+        ? round.trips.map((t) => t.carriedCount).join(' → ')
+        : '기록 없음';
+
+      if (state.stage === STAGES.TRIP_LIMIT_REACHED) {
+        document.getElementById('limit-metrics-row').innerHTML = `
+          <span class="summary-metric-pill">필요한 재료: ${material.name} ${round.requiredQuantity}개</span>
+          <span class="summary-metric-pill">옮긴 재료: ${counts.delivered}개</span>
+          <span class="summary-metric-pill">남은 재료: ${counts.forest}개</span>
+          <span class="summary-metric-pill">왕복 횟수: ${round.completedTrips} / ${round.maxTrips}번</span>
+        `;
+        document.getElementById('limit-history-seq').textContent = seqText;
+        document.getElementById('btn-limit-undo').disabled = round.trips.length === 0;
+      }
+
+      if (state.stage === STAGES.ROUND_COMPLETE) {
+        document.getElementById('complete-headline').textContent =
+          `우와! ${material.objParticle} 모두 가져왔어!`;
+        document.getElementById('complete-metrics-row').innerHTML = `
+          <span class="summary-metric-pill">필요한 재료: ${material.name} ${round.requiredQuantity}개</span>
+          <span class="summary-metric-pill">최대 왕복: ${round.maxTrips}번</span>
+          <span class="summary-metric-pill">실제 왕복: ${round.completedTrips}번</span>
+        `;
+        document.getElementById('complete-history-seq').textContent = seqText;
+      }
+    }
+
+    function renderHistoryPanel() {
+      const badge = document.getElementById('history-rounds-badge');
+      badge.textContent = `${state.completedRounds.length}라운드 완료`;
+
+      const toggleBtn = document.getElementById('btn-toggle-history');
+      toggleBtn.setAttribute('aria-expanded', String(state.historyPanelOpen));
+
+      document.getElementById('history-toggle-indicator').textContent =
+        state.historyPanelOpen ? '접기 ▲' : '펼치기 ▼';
+
+      const body = document.getElementById('history-body');
+      body.classList.toggle('hidden', !state.historyPanelOpen);
+
+      const listEl = document.getElementById('history-rounds-list');
+      const payload = buildSessionExportPayload();
+
+      if (payload.rounds.length === 0) {
+        listEl.innerHTML = '<div class="empty-zone-note" style="padding:0.8rem;">아직 활동 기록이 없어요.</div>';
+        return;
+      }
+
+      listEl.innerHTML = payload.rounds
+        .slice()
+        .reverse()
+        .map((r) => {
+          const seq = r.tripSequence.length > 0 ? r.tripSequence.join(' → ') : '출발 전';
+          const bagsUsed = r.trips.length > 0
+            ? r.trips.map((t) => `${t.bagCapacity}칸(${t.carriedCount})`).join(', ')
+            : '-';
+          return `
+            <div class="history-round-row ${r.completed ? 'completed' : ''}">
+              <div class="history-round-top">
+                <span>라운드 ${r.roundNumber} · ${r.materialName} ${r.requiredQuantity}개 (최대 ${r.maxTrips}번)</span>
+                <span>${r.completed ? `완료 (${r.completedTrips}번 왕복)` : `진행 중 (${r.completedTrips}번 왕복)`}</span>
+              </div>
+              <div class="history-round-details">
+                <span>운반 순서: <strong>${seq}</strong></span>
+                <span>가방 선택: ${bagsUsed}</span>
+                <span>되돌리기: ${r.undoCount}회</span>
+                <span>다시 시작: ${r.restartCount}회</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAll() {
+      const storyView = document.getElementById('storybook-view');
+      const activityView = document.getElementById('activity-view');
+
+      if (state.stage === STAGES.STORY) {
+        storyView.classList.remove('hidden');
+        activityView.classList.add('hidden');
+        renderStorybook();
+        return;
+      }
+
+      storyView.classList.add('hidden');
+      activityView.classList.remove('hidden');
+
+      validateConservation();
+      renderScene();
+      renderDialogue();
+
+      document.getElementById('stage-home-panel').classList.toggle(
+        'hidden',
+        state.stage !== STAGES.HOME
+      );
+      document.getElementById('stage-walking-panel').classList.toggle(
+        'hidden',
+        state.stage !== STAGES.WALKING_TO_FOREST && state.stage !== STAGES.WALKING_HOME
+      );
+      document.getElementById('stage-forest-panel').classList.toggle(
+        'hidden',
+        state.stage !== STAGES.FOREST_LOADING
+      );
+      document.getElementById('stage-limit-panel').classList.toggle(
+        'hidden',
+        state.stage !== STAGES.TRIP_LIMIT_REACHED
+      );
+      document.getElementById('stage-complete-panel').classList.toggle(
+        'hidden',
+        state.stage !== STAGES.ROUND_COMPLETE
+      );
+
+      if (state.stage === STAGES.HOME) {
+        renderHomePanel();
+      } else if (state.stage === STAGES.WALKING_TO_FOREST) {
+        document.getElementById('walking-status-title').textContent = '심이가 숲으로 걸어가고 있어요...';
+        document.getElementById('walking-status-sub').textContent = '숲에 도착하면 재료를 가방에 담을 수 있어요!';
+      } else if (state.stage === STAGES.WALKING_HOME) {
+        document.getElementById('walking-status-title').textContent = '심이가 재료를 들고 집으로 돌아가고 있어요...';
+        document.getElementById('walking-status-sub').textContent = '집터에 도착하면 재료가 내려지고 왕복 1회가 기록돼요!';
+      } else if (state.stage === STAGES.FOREST_LOADING) {
+        renderForestPanel();
+      } else if (state.stage === STAGES.TRIP_LIMIT_REACHED || state.stage === STAGES.ROUND_COMPLETE) {
+        renderOutcomePanels();
+      }
+
+      renderHistoryPanel();
+      applySimmyImages();
+    }
+
+    /* ============================================================
+       10. EVENT WIRING & INITIALIZATION
+       ============================================================ */
+    function initApp() {
+      document.getElementById('btn-story-prev').addEventListener('click', () => {
+        goToStoryPage(state.storyPageIndex - 1);
+      });
+      document.getElementById('btn-story-next').addEventListener('click', () => {
+        goToStoryPage(state.storyPageIndex + 1);
+      });
+
+      document.getElementById('btn-go-forest').addEventListener('click', startTripToForest);
+      document.getElementById('btn-return-home').addEventListener('click', startReturnHome);
+
+      document.getElementById('btn-home-undo').addEventListener('click', undoLastTrip);
+      document.getElementById('btn-home-restart').addEventListener('click', restartCurrentRound);
+
+      document.getElementById('btn-limit-restart').addEventListener('click', restartCurrentRound);
+      document.getElementById('btn-limit-undo').addEventListener('click', undoLastTrip);
+
+      document.getElementById('btn-next-material').addEventListener('click', continueToNextMaterial);
+      document.getElementById('btn-finish-today').addEventListener('click', finishAndGoHome);
+
+      document.getElementById('btn-toggle-history').addEventListener('click', toggleHistoryPanel);
+      document.getElementById('btn-export-json').addEventListener('click', exportSessionJson);
+
+      document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
+      prepareSimmyCharacterAsset();
+      renderAll();
+    }
+
+    window.SimmyAdventureApp = {
+      STAGES,
+      MATERIALS,
+      BAGS,
+      state,
+      generateRoundParameters,
+      validateConservation,
+      goToStoryPage,
+      startNewRound,
+      selectBag,
+      startTripToForest,
+      moveMaterial,
+      startReturnHome,
+      undoLastTrip,
+      restartCurrentRound,
+      continueToNextMaterial,
+      buildSessionExportPayload
+    };
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
