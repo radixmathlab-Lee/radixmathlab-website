@@ -2,11 +2,19 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>로보택 상자 배송 게임 - Lee's Math Lab</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    html, body {
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+    button, a {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
     @keyframes clouds {
       0% { transform: translateX(0px); }
       50% { transform: translateX(25px); }
@@ -645,56 +653,62 @@
       document.getElementById('sound-btn').textContent = state.sound ? '🔊' : '🔇';
     }
 
+    let lastRenderedMultiplier = null;
+
     function render() {
       document.getElementById('star-count').textContent = state.stars;
       document.getElementById('order-icon').textContent = state.order.icon;
       document.getElementById('order-number').textContent = state.order.display;
 
-      const cardsEl = document.getElementById('box-cards-container');
-      cardsEl.innerHTML = BOX_TYPES.map(b => `
-        <button
-          onclick="addBox(${b.unit}, event)"
-          class="card-btn w-full bg-white/95 hover:bg-white border-3 border-white rounded-2xl p-2 sm:p-2.5 shadow-lg flex items-center justify-between gap-2 text-left group"
-        >
-          <div class="w-16 flex items-center justify-center shrink-0">
-            <div
-              style="box-shadow: 0 5px 0 ${b.shadowHex};"
-              class="${b.boxSizeCss} ${b.bg} border-2 ${b.border} rounded-xl font-black text-white flex items-center justify-center relative transition-transform group-hover:scale-105"
-            >
-              <span>📦</span>
-              ${
-                state.multiplier > 1
-                  ? `<span class="absolute -top-2 -right-2 bg-slate-900 text-amber-300 text-[10px] font-black px-1.5 py-0.2 rounded-full border border-white">×${state.multiplier}</span>`
-                  : ''
-              }
+      if (lastRenderedMultiplier !== state.multiplier) {
+        lastRenderedMultiplier = state.multiplier;
+
+        const cardsEl = document.getElementById('box-cards-container');
+        cardsEl.innerHTML = BOX_TYPES.map(b => `
+          <button
+            onclick="addBox(${b.unit}, event)"
+            class="card-btn w-full bg-white/95 hover:bg-white border-3 border-white rounded-2xl p-2 sm:p-2.5 shadow-lg flex items-center justify-between gap-2 text-left group"
+          >
+            <div class="w-16 flex items-center justify-center shrink-0">
+              <div
+                style="box-shadow: 0 5px 0 ${b.shadowHex};"
+                class="${b.boxSizeCss} ${b.bg} border-2 ${b.border} rounded-xl font-black text-white flex items-center justify-center relative transition-transform group-hover:scale-105"
+              >
+                <span>📦</span>
+                ${
+                  state.multiplier > 1
+                    ? `<span class="absolute -top-2 -right-2 bg-slate-900 text-amber-300 text-[10px] font-black px-1.5 py-0.2 rounded-full border border-white">×${state.multiplier}</span>`
+                    : ''
+                }
+              </div>
             </div>
-          </div>
 
-          <div class="flex-1">
-            <div class="text-xl sm:text-2xl font-black ${b.textCol} tabular-nums leading-none">
-              ${b.label}
+            <div class="flex-1">
+              <div class="text-xl sm:text-2xl font-black ${b.textCol} tabular-nums leading-none">
+                ${b.label}
+              </div>
             </div>
-          </div>
 
-          <div class="w-8 h-8 rounded-xl ${b.bg} text-white font-black flex items-center justify-center text-lg shadow-xs">
-            +
-          </div>
-        </button>
-      `).join('');
+            <div class="w-8 h-8 rounded-xl ${b.bg} text-white font-black flex items-center justify-center text-lg shadow-xs">
+              +
+            </div>
+          </button>
+        `).join('');
 
-      const multEl = document.getElementById('multiplier-bar');
-      multEl.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(m => `
-        <button
-          onclick="setMultiplier(${m})"
-          class="py-1 rounded-lg font-black text-xs transition ${
-            state.multiplier === m
-              ? 'bg-sky-500 text-white shadow-xs scale-105'
-              : 'bg-slate-100 text-slate-700 hover:bg-sky-100'
-          }"
-        >
-          ×${m}
-        </button>
-      `).join('');
+        const multEl = document.getElementById('multiplier-bar');
+        multEl.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(m => `
+          <button
+            onclick="setMultiplier(${m})"
+            class="py-1 rounded-lg font-black text-xs transition ${
+              state.multiplier === m
+                ? 'bg-sky-500 text-white shadow-xs scale-105'
+                : 'bg-slate-100 text-slate-700 hover:bg-sky-100'
+            }"
+          >
+            ×${m}
+          </button>
+        `).join('');
+      }
 
       const cargoRowsEl = document.getElementById('truck-cargo-rows');
       cargoRowsEl.innerHTML = BOX_TYPES.map(b => {
@@ -750,6 +764,8 @@
       const total = getTotalLoaded();
       document.getElementById('truck-total-num').textContent = state.showTotal ? total.toLocaleString() : '???';
     }
+
+    document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
     nextOrder();
   </script>
