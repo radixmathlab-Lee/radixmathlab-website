@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="저울을 맞춰볼까? 4단계 양팔 저울 탐색으로 등호(=)의 균형 의미를 체험하는 초등 수학 활동." />
+  <title>저울을 맞춰볼까? | 4단계 등호(=) 균형 탐색</title>
+  <style>
+    :root {
+      --bg-cream: #fbf7ee;
+      --card-bg: #fffdf9;
+      --surface-soft: #f5efe2;
+      --border-warm: #dfd2bc;
+      --border-soft: #ece3d2;
+      --ink-main: #23303d;
+      --ink-muted: #5a6a78;
+      --wood-light: #d7a86e;
+      --wood-mid: #b88246;
+      --wood-dark: #7d5428;
+      --teal: #1d8a7a;
+      --teal-dark: #14665a;
+      --teal-soft: #e6f6f2;
+      --blue: #2e6ec9;
+      --blue-dark: #204f94;
+      --blue-soft: #eaf2fe;
+      --amber: #d99522;
+      --amber-soft: #fef6df;
+      --purple-soft: #f5effe;
+      --purple-border: #c9b2ec;
+      --purple-ink: #5a3a8a;
+      --shadow-card: 0 12px 28px rgba(45, 55, 65, 0.08);
+      --shadow-soft: 0 4px 12px rgba(45, 55, 65, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', system-ui, -apple-system, sans-serif;
+      color: var(--ink-main);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(254, 240, 188, 0.65) 0%, transparent 40%),
+        radial-gradient(circle at 88% 14%, rgba(204, 234, 250, 0.6) 0%, transparent 45%),
+        radial-gradient(circle at 50% 94%, rgba(208, 240, 224, 0.55) 0%, transparent 50%),
+        var(--bg-cream);
+      line-height: 1.55;
+      overflow-x: hidden;
+      padding-bottom: 2.2rem;
+    }
+
+    button {
+      font-family: inherit;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0.85rem 1rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* 1. HEADER & LEVEL SELECTOR */
+    .header-card {
+      background: var(--card-bg);
+      border: 2.5px solid var(--border-warm);
+      border-radius: 24px;
+      padding: 0.95rem 1.25rem;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .title-area {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+
+    .title-emblem {
+      width: 52px;
+      height: 52px;
+      border-radius: 17px;
+      background: linear-gradient(145deg, #fef3c7 0%, #fde68a 100%);
+      border: 2.5px solid #e6a932;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(226, 157, 39, 0.18);
+    }
+
+    .title-emblem svg {
+      width: 32px;
+      height: 32px;
+      display: block;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.7vw, 1.78rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #1c3554;
+      line-height: 1.2;
+    }
+
+    .app-instructions {
+      margin: 0.2rem 0 0;
+      font-size: clamp(0.84rem, 1.45vw, 0.93rem);
+      color: var(--ink-muted);
+      font-weight: 600;
+      word-break: keep-all;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      padding: 0.34rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-warm);
+      color: var(--ink-main);
+      white-space: nowrap;
+    }
+
+    .status-pill.solved {
+      background: var(--teal-soft);
+      border-color: #9dd5c8;
+      color: var(--teal-dark);
+    }
+
+    .back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.9rem;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 2px solid var(--border-warm);
+      box-shadow: 0 3px 0 #c9b799;
+      color: #1c3554;
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.13s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-home-btn:hover {
+      background: #f5f1e8;
+      border-color: #bca682;
+    }
+
+    .back-home-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #c9b799;
+    }
+
+    /* Four-Level Selector Bar */
+    .level-selector-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 0.6rem 0.85rem;
+    }
+
+    .level-buttons-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .level-btn {
+      padding: 0.48rem 0.95rem;
+      border-radius: 13px;
+      border: 2px solid var(--border-warm);
+      background: #ffffff;
+      color: var(--ink-main);
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .level-btn:hover {
+      border-color: #8bb4e8;
+      background: #f3f8ff;
+    }
+
+    .level-btn.active {
+      background: var(--blue);
+      border-color: var(--blue-dark);
+      color: #ffffff;
+      box-shadow: 0 3px 0 var(--blue-dark);
+    }
+
+    .level-intro-box {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .level-intro-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #1c3554;
+    }
+
+    .level-intro-desc {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      word-break: keep-all;
+    }
+
+    /* 2. BALANCE SCALE STAGE */
+    .scale-card {
+      background: var(--card-bg);
+      border: 2.5px solid var(--border-warm);
+      border-radius: 26px;
+      padding: 0.95rem 1.15rem 1.15rem;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .scale-card.is-balanced {
+      border-color: #63bfa9;
+      box-shadow: 0 12px 32px rgba(29, 138, 122, 0.16);
+    }
+
+    .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      opacity: 0;
+      animation: confettiPop 1.15s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+    }
+
+    @keyframes confettiPop {
+      0% {
+        transform: translate(0, 0) rotate(0deg) scale(0.5);
+        opacity: 1;
+      }
+      75% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1);
+        opacity: 0;
+      }
+    }
+
+    .feedback-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.54rem 1rem;
+      border-radius: 16px;
+      font-size: clamp(0.92rem, 1.8vw, 1.05rem);
+      font-weight: 800;
+      text-align: center;
+      background: #f4f7fb;
+      border: 2px solid #d5e2f2;
+      color: #27486d;
+      transition: all 0.22s ease;
+    }
+
+    .feedback-bar.balanced {
+      background: linear-gradient(135deg, #e3f9f1 0%, #fef9dc 100%);
+      border-color: #5bc2a6;
+      color: #126152;
+      box-shadow: 0 4px 14px rgba(29, 138, 122, 0.14);
+    }
+
+    /* Interactive Balance Mechanism (Sized for full ±18° dynamic tilt!) */
+    .scale-arena {
+      position: relative;
+      width: 100%;
+      height: 392px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #f3f9ff 0%, #f9fbf7 66%, #efe6d4 100%);
+      border: 2px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .scale-stand-base {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 204px;
+      height: 24px;
+      border-radius: 14px 14px 8px 8px;
+      background: linear-gradient(180deg, #a87743 0%, #7f552a 100%);
+      border: 2.5px solid #5e3c1b;
+      box-shadow: 0 5px 12px rgba(60, 40, 20, 0.18);
+      z-index: 2;
+    }
+
+    .scale-stand-pillar {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 224px;
+      border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(90deg, #8f6336 0%, #c69258 45%, #8f6336 100%);
+      border: 2.5px solid #5e3c1b;
+      z-index: 2;
+    }
+
+    .balance-guide-line {
+      position: absolute;
+      top: 126px;
+      left: 14%;
+      right: 14%;
+      height: 0;
+      border-top: 2px dashed rgba(90, 106, 120, 0.22);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .fulcrum-medallion {
+      position: absolute;
+      top: 95px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+      border: 4px solid #7d5428;
+      box-shadow: 0 6px 16px rgba(45, 55, 65, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9;
+      transition: transform 0.35s ease, border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .fulcrum-medallion.balanced {
+      background: linear-gradient(145deg, #d7f8eb 0%, #fff4c2 100%);
+      border-color: var(--teal);
+      box-shadow: 0 0 0 6px rgba(29, 138, 122, 0.2), 0 8px 18px rgba(29, 138, 122, 0.24);
+      transform: translateX(-50%) scale(1.1);
+    }
+
+    .fulcrum-eq-symbol {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #4b5d6e;
+      transition: color 0.3s ease;
+    }
+
+    .fulcrum-medallion.balanced .fulcrum-eq-symbol {
+      color: var(--teal-dark);
+    }
+
+    /* Rotating Beam Wrapper (smooth 420ms dynamic transition) */
+    .scale-beam-assembly {
+      position: absolute;
+      top: 126px;
+      left: 50%;
+      width: min(620px, 82%);
+      height: 0;
+      transform: translateX(-50%) rotate(0deg);
+      transform-origin: center center;
+      transition: transform 0.42s cubic-bezier(0.34, 1.32, 0.64, 1);
+      z-index: 5;
+    }
+
+    .scale-beam-bar {
+      position: absolute;
+      top: -8px;
+      left: 0;
+      right: 0;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #deb178 0%, #b47d41 100%);
+      border: 2.5px solid #69441f;
+      box-shadow: 0 4px 10px rgba(60, 40, 20, 0.16);
+    }
+
+    .beam-end-knob {
+      position: absolute;
+      top: -10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f5d38c;
+      border: 2.5px solid #69441f;
+      z-index: 6;
+    }
+
+    .beam-end-knob.left { left: -4px; }
+    .beam-end-knob.right { right: -4px; }
+
+    .hanger-anchor {
+      position: absolute;
+      top: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .hanger-anchor.left { left: 6px; }
+    .hanger-anchor.right { right: 6px; }
+
+    .hanger-upright {
+      position: relative;
+      transform: rotate(0deg);
+      transform-origin: top center;
+      transition: transform 0.42s cubic-bezier(0.34, 1.32, 0.64, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-left: -124px;
+      width: 248px;
+    }
+
+    .hanger-chains {
+      width: 146px;
+      height: 36px;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Basket / Pan Container */
+    .scale-basket {
+      width: 242px;
+      min-height: 106px;
+      margin-top: -3px;
+      border-radius: 16px 16px 32px 32px;
+      padding: 0.48rem 0.58rem 0.58rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.3rem;
+      border: 3px solid #9aa9b8;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 8px 18px rgba(45, 55, 65, 0.12), inset 0 -5px 0 rgba(148, 163, 184, 0.22);
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .scale-basket.fixed-side {
+      background: #fffcf3;
+      border-color: #d6b472;
+      box-shadow: 0 8px 18px rgba(125, 84, 40, 0.1), inset 0 -5px 0 rgba(214, 180, 114, 0.24);
+    }
+
+    .scale-basket.fixed-side.removable-mode {
+      border: 3px dashed #b28ce0;
+      background: #fcfaff;
+      box-shadow: 0 8px 18px rgba(90, 58, 138, 0.11), inset 0 -5px 0 rgba(178, 140, 224, 0.22);
+    }
+
+    .scale-basket.player-side {
+      background: #f5faff;
+      border: 3px dashed #699ae0;
+      box-shadow: 0 8px 18px rgba(46, 110, 201, 0.11), inset 0 -5px 0 rgba(105, 154, 224, 0.2);
+    }
+
+    .scale-basket.drop-hover {
+      background: #e6f2ff !important;
+      border-style: solid !important;
+      border-color: var(--blue) !important;
+      box-shadow: 0 0 0 6px rgba(46, 110, 201, 0.24), 0 8px 18px rgba(46, 110, 201, 0.16) !important;
+    }
+
+    .scale-basket.fixed-side.drop-hover {
+      background: #f4ecff !important;
+      border-color: #7c4bc4 !important;
+      box-shadow: 0 0 0 6px rgba(124, 75, 196, 0.24) !important;
+    }
+
+    .scale-card.is-balanced .scale-basket {
+      border-style: solid;
+      border-color: #34a88e;
+      background: #f2fcf8;
+    }
+
+    .basket-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      padding: 0 0.2rem;
+    }
+
+    .basket-role-tag {
+      padding: 0.1rem 0.46rem;
+      border-radius: 999px;
+      font-size: 0.71rem;
+    }
+
+    .basket-role-tag.fixed {
+      background: #faeec9;
+      color: #7c5215;
+    }
+
+    .basket-role-tag.removable {
+      background: var(--purple-soft);
+      color: var(--purple-ink);
+    }
+
+    .basket-role-tag.player {
+      background: #dcebff;
+      color: #1f4f94;
+    }
+
+    .basket-balls-slot {
+      width: 100%;
+      min-height: 56px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      padding: 0.1rem 0;
+    }
+
+    .basket-empty-hint {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #6b88ab;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    /* LEVEL 4 HOLDING AREA ("잠시 빼놓은 공") */
+    .holding-card {
+      background: var(--purple-soft);
+      border: 2.5px dashed var(--purple-border);
+      border-radius: 20px;
+      padding: 0.8rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .holding-card.hidden {
+      display: none;
+    }
+
+    .holding-card.drop-hover {
+      border-style: solid;
+      border-color: #7c4bc4;
+      background: #ede1fe;
+      box-shadow: 0 0 0 5px rgba(124, 75, 196, 0.22);
+    }
+
+    .holding-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .holding-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--purple-ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .holding-count-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.12rem 0.58rem;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid var(--purple-border);
+      color: var(--purple-ink);
+    }
+
+    .holding-sub {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #6f5596;
+    }
+
+    .holding-tray {
+      min-height: 68px;
+      padding: 0.55rem 0.75rem;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 2px dashed #d3c0ef;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .holding-empty-note {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #7b64a0;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .holding-limit-msg {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #8b4a14;
+      text-align: center;
+      min-height: 1.2em;
+    }
+
+    /* 3. EQUATION AREA */
+    .equation-card {
+      background: linear-gradient(135deg, #fffdf8 0%, #f5f9ff 100%);
+      border: 2.5px solid var(--border-warm);
+      border-radius: 22px;
+      padding: 0.85rem 1.15rem;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      text-align: center;
+    }
+
+    .equation-card.balanced {
+      border-color: #63bfa9;
+      background: linear-gradient(135deg, #f2fcf8 0%, #fffbef 100%);
+    }
+
+    .equation-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      font-size: clamp(1.38rem, 3.2vw, 2.08rem);
+      font-weight: 900;
+      color: #1c3554;
+      letter-spacing: 0.01em;
+    }
+
+    .eq-side {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 2px solid var(--border-soft);
+      min-width: 68px;
+    }
+
+    .eq-side.active-side {
+      border-color: #9ec0ed;
+      background: #f3f8ff;
+    }
+
+    .eq-side.removable-side {
+      border-color: var(--purple-border);
+      background: #faf6ff;
+    }
+
+    .eq-blank-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 2.5px dashed #7aa4dc;
+      background: #ffffff;
+      color: #6f94c4;
+      font-size: 1.4rem;
+    }
+
+    .eq-center-sign {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #eef3f8;
+      color: #465b70;
+      font-size: 1.78rem;
+      line-height: 1;
+      transition: all 0.25s ease;
+    }
+
+    .equation-card.balanced .eq-center-sign {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 0 0 5px rgba(29, 138, 122, 0.2);
+      transform: scale(1.08);
+    }
+
+    .totals-helper-line {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .totals-helper-line strong {
+      color: #1c3554;
+      font-weight: 900;
+    }
+
+    /* 4. BALL BANK & CONTROLS */
+    .bank-card {
+      background: var(--card-bg);
+      border: 2.5px solid var(--border-warm);
+      border-radius: 24px;
+      padding: 0.95rem 1.2rem 1.1rem;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .bank-card.drop-hover {
+      border-color: var(--amber);
+      background: #fffcf0;
+      box-shadow: 0 0 0 5px rgba(226, 157, 39, 0.22);
+    }
+
+    .bank-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .bank-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: #1c3554;
+    }
+
+    .bank-sub {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .ball-bank-tray {
+      min-height: 78px;
+      padding: 0.7rem 0.85rem;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 2px dashed #d3c2a4;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .bank-empty-note {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* NUMBERED BALLS */
+    .num-ball {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.74);
+      color: #ffffff;
+      font-size: 1.34rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      box-shadow:
+        0 6px 12px rgba(30, 41, 59, 0.18),
+        inset 0 -5px 8px rgba(0, 0, 0, 0.16),
+        inset 0 4px 6px rgba(255, 255, 255, 0.42);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .num-ball::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: 11px;
+      width: 14px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      transform: rotate(-25deg);
+      pointer-events: none;
+    }
+
+    .num-ball:hover:not(.is-locked) {
+      transform: translateY(-4px) scale(1.08);
+      box-shadow:
+        0 10px 18px rgba(30, 41, 59, 0.24),
+        0 0 0 4px rgba(46, 110, 201, 0.2),
+        inset 0 -5px 8px rgba(0, 0, 0, 0.16),
+        inset 0 4px 6px rgba(255, 255, 255, 0.48);
+    }
+
+    .num-ball.in-basket {
+      width: 44px;
+      height: 44px;
+      font-size: 1.1rem;
+      animation: ballBounceIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .num-ball.in-basket.compact {
+      width: 38px;
+      height: 38px;
+      font-size: 0.98rem;
+    }
+
+    .num-ball.in-basket::before {
+      top: 5px;
+      left: 8px;
+      width: 10px;
+      height: 6px;
+    }
+
+    .num-ball.is-locked {
+      cursor: default;
+    }
+
+    .num-ball.is-dragging {
+      opacity: 0.26;
+      transform: scale(0.9);
+    }
+
+    @keyframes ballBounceIn {
+      0% { transform: scale(0.55) translateY(-10px); opacity: 0.45; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .floating-ball-ghost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      color: #ffffff;
+      font-size: 1.45rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(1.12);
+      box-shadow: 0 16px 30px rgba(30, 41, 59, 0.3), inset 0 -5px 8px rgba(0, 0, 0, 0.18), inset 0 4px 6px rgba(255, 255, 255, 0.45);
+    }
+
+    .ball-c-1  { background: linear-gradient(145deg, #f87171, #dc2626); }
+    .ball-c-2  { background: linear-gradient(145deg, #fb923c, #ea580c); }
+    .ball-c-3  { background: linear-gradient(145deg, #facc15, #ca8a04); color: #3b2604; text-shadow: 0 1px 0 rgba(255,255,255,0.45); }
+    .ball-c-4  { background: linear-gradient(145deg, #4ade80, #16a34a); }
+    .ball-c-5  { background: linear-gradient(145deg, #2dd4bf, #0d9488); }
+    .ball-c-6  { background: linear-gradient(145deg, #38bdf8, #0284c7); }
+    .ball-c-7  { background: linear-gradient(145deg, #60a5fa, #2563eb); }
+    .ball-c-8  { background: linear-gradient(145deg, #818cf8, #4f46e5); }
+    .ball-c-9  { background: linear-gradient(145deg, #c084fc, #9333ea); }
+    .ball-c-10 { background: linear-gradient(145deg, #f472b6, #db2777); }
+
+    /* HINT BOX */
+    .hint-box {
+      padding: 0.7rem 1rem;
+      border-radius: 16px;
+      background: var(--amber-soft);
+      border: 2px solid #ecd08b;
+      color: #6b470c;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .hint-box.hidden {
+      display: none;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hint-step-tag {
+      font-size: 0.76rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #e4be6a;
+      color: #8a5c10;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ACTION BUTTONS */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      padding-top: 0.1rem;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.7rem 1.28rem;
+      border-radius: 16px;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.13s ease, box-shadow 0.13s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-reset {
+      background: #f5f1e8;
+      color: #36414c;
+      border-color: var(--border-warm);
+      box-shadow: 0 4px 0 #c5b394;
+    }
+
+    .btn-reset:hover {
+      background: #ebe3d3;
+    }
+
+    .btn-hint {
+      background: #fff6dc;
+      color: #7c510a;
+      border-color: #e4bf6a;
+      box-shadow: 0 4px 0 #ca9b38;
+    }
+
+    .btn-hint:hover {
+      background: #fcecc4;
+    }
+
+    .btn-new {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue-dark);
+      box-shadow: 0 4px 0 var(--blue-dark);
+    }
+
+    .btn-new:hover {
+      background: #245eb1;
+    }
+
+    .btn-new.celebrate-pulse {
+      background: var(--teal);
+      border-color: var(--teal-dark);
+      box-shadow: 0 4px 0 var(--teal-dark);
+      animation: gentlePulse 1.35s ease-in-out infinite;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { box-shadow: 0 4px 0 var(--teal-dark), 0 0 0 0 rgba(29, 138, 122, 0.35); }
+      50% { box-shadow: 0 4px 0 var(--teal-dark), 0 0 0 8px rgba(29, 138, 122, 0); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 760px) {
+      .scale-arena {
+        height: 360px;
+      }
+      .scale-beam-assembly {
+        width: 84%;
+        top: 118px;
+      }
+      .balance-guide-line {
+        top: 118px;
+      }
+      .fulcrum-medallion {
+        top: 87px;
+      }
+      .scale-stand-pillar {
+        height: 204px;
+      }
+      .hanger-upright {
+        width: 184px;
+        margin-left: -92px;
+      }
+      .hanger-chains {
+        width: 112px;
+        height: 32px;
+      }
+      .scale-basket {
+        width: 178px;
+        min-height: 98px;
+        padding: 0.42rem 0.44rem 0.5rem;
+      }
+      .num-ball.in-basket {
+        width: 37px;
+        height: 37px;
+        font-size: 0.96rem;
+      }
+      .num-ball.in-basket.compact {
+        width: 33px;
+        height: 33px;
+        font-size: 0.86rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-shell {
+        padding: 0.6rem 0.6rem 1.5rem;
+      }
+      .scale-arena {
+        height: 330px;
+      }
+      .hanger-upright {
+        width: 148px;
+        margin-left: -74px;
+      }
+      .scale-basket {
+        width: 144px;
+        min-height: 90px;
+      }
+      .num-ball {
+        width: 48px;
+        height: 48px;
+        font-size: 1.2rem;
+      }
+      .num-ball.in-basket {
+        width: 33px;
+        height: 33px;
+        font-size: 0.88rem;
+      }
+      .action-btn {
+        flex: 1;
+        min-width: 108px;
+        padding: 0.62rem 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. HEADER & FOUR-LEVEL SELECTOR -->
+    <header class="header-card">
+      <div class="header-top-row">
+        <div class="title-area">
+          <div class="title-emblem" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <line x1="24" y1="10" x2="24" y2="38" stroke="#7d5428" stroke-width="4" stroke-linecap="round"/>
+              <rect x="13" y="36" width="22" height="5" rx="2.5" fill="#7d5428"/>
+              <line x1="8" y1="16" x2="40" y2="16" stroke="#b88246" stroke-width="4" stroke-linecap="round"/>
+              <path d="M11 16 L7 28 L15 28 Z" fill="none" stroke="#7d5428" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M37 16 L33 28 L41 28 Z" fill="none" stroke="#7d5428" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M5 28 Q11 33 17 28" fill="#5aa0e0" stroke="#2c5f96" stroke-width="2"/>
+              <path d="M31 28 Q37 33 43 28" fill="#46b89d" stroke="#1d7462" stroke-width="2"/>
+              <circle cx="24" cy="16" r="5" fill="#ffffff" stroke="#7d5428" stroke-width="2.2"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="app-title">저울을 맞춰볼까?</h1>
+            <p class="app-instructions">
+              양쪽 바구니의 합이 같아지면 저울이 평행해져요. 등호(=)의 균형을 직접 탐색해 보세요!
+            </p>
+          </div>
+        </div>
+
+        <div class="header-badges">
+          <span id="round-counter-pill" class="status-pill">라운드 1</span>
+          <span id="solved-counter-pill" class="status-pill solved">맞춘 저울 0개</span>
+          <a href="./index.html" id="btn-back-home" class="back-home-btn">⬅️ 돌아가기</a>
+        </div>
+      </div>
+
+      <!-- 4 LEVEL BUTTONS -->
+      <div class="level-selector-bar" aria-label="단계 선택">
+        <div id="level-buttons-group" class="level-buttons-group" role="tablist" aria-label="탐색 단계">
+          <button type="button" id="btn-level-1" class="level-btn active" data-level="1" role="tab" aria-selected="true">1단계</button>
+          <button type="button" id="btn-level-2" class="level-btn" data-level="2" role="tab" aria-selected="false">2단계</button>
+          <button type="button" id="btn-level-3" class="level-btn" data-level="3" role="tab" aria-selected="false">3단계</button>
+          <button type="button" id="btn-level-4" class="level-btn" data-level="4" role="tab" aria-selected="false">4단계</button>
+        </div>
+        <div class="level-intro-box">
+          <span id="level-intro-title" class="level-intro-title">1단계: 같은 숫자로 맞춰볼까?</span>
+          <span id="level-intro-desc" class="level-intro-desc"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. BALANCE SCALE AREA -->
+    <section id="scale-card" class="scale-card" aria-label="양팔 저울 활동 영역">
+      <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+      <div id="feedback-bar" class="feedback-bar" role="status" aria-live="polite">
+        양쪽 바구니의 합이 같아지도록 공을 옮겨볼까요?
+      </div>
+
+      <div class="scale-arena">
+        <div class="balance-guide-line"></div>
+        <div class="scale-stand-pillar"></div>
+        <div class="scale-stand-base"></div>
+
+        <!-- Central "=" Fulcrum -->
+        <div id="fulcrum-medallion" class="fulcrum-medallion" aria-label="등호 균형점">
+          <span class="fulcrum-eq-symbol">=</span>
+        </div>
+
+        <!-- Dynamically Tilting Beam & Upright Baskets -->
+        <div id="scale-beam-assembly" class="scale-beam-assembly">
+          <div class="scale-beam-bar"></div>
+          <div class="beam-end-knob left"></div>
+          <div class="beam-end-knob right"></div>
+
+          <!-- LEFT BASKET -->
+          <div class="hanger-anchor left">
+            <div id="hanger-left" class="hanger-upright">
+              <svg class="hanger-chains" viewBox="0 0 150 40" aria-hidden="true">
+                <line x1="75" y1="2" x2="18" y2="38" stroke="#8f7250" stroke-width="3" stroke-linecap="round"/>
+                <line x1="75" y1="2" x2="132" y2="38" stroke="#8f7250" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <div id="basket-left" class="scale-basket" data-basket-side="left">
+                <div class="basket-header">
+                  <span>왼쪽 바구니</span>
+                  <span id="basket-role-left" class="basket-role-tag"></span>
+                </div>
+                <div id="basket-balls-left" class="basket-balls-slot"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT BASKET -->
+          <div class="hanger-anchor right">
+            <div id="hanger-right" class="hanger-upright">
+              <svg class="hanger-chains" viewBox="0 0 150 40" aria-hidden="true">
+                <line x1="75" y1="2" x2="18" y2="38" stroke="#8f7250" stroke-width="3" stroke-linecap="round"/>
+                <line x1="75" y1="2" x2="132" y2="38" stroke="#8f7250" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <div id="basket-right" class="scale-basket" data-basket-side="right">
+                <div class="basket-header">
+                  <span>오른쪽 바구니</span>
+                  <span id="basket-role-right" class="basket-role-tag"></span>
+                </div>
+                <div id="basket-balls-right" class="basket-balls-slot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL 4 ONLY: HOLDING AREA FOR REMOVED ORIGINAL BALLS -->
+    <section id="holding-card" class="holding-card hidden" data-drop-zone="REMOVED" aria-label="잠시 빼놓은 공">
+      <div class="holding-header">
+        <h2 class="holding-title">
+          <span>잠시 빼놓은 공</span>
+          <span id="holding-count-pill" class="holding-count-pill">0 / 2개</span>
+        </h2>
+        <span class="holding-sub">원래 바구니의 공을 1~2개 끌어다 놓거나 클릭해 잠시 빼놓을 수 있어요 (다시 누르면 돌아가요)</span>
+      </div>
+      <div id="holding-tray" class="holding-tray"></div>
+      <div id="holding-limit-msg" class="holding-limit-msg"></div>
+    </section>
+
+    <!-- 3. EQUATION AREA -->
+    <section id="equation-card" class="equation-card" aria-label="등식 보기">
+      <div id="equation-display" class="equation-display" aria-live="polite"></div>
+      <div id="totals-helper-line" class="totals-helper-line"></div>
+    </section>
+
+    <!-- 4. BALL BANK & CONTROLS -->
+    <section id="bank-card" class="bank-card" data-drop-zone="BANK" aria-label="숫자 공 선택 영역">
+      <div class="bank-header">
+        <h2 class="bank-title">숫자 공 상자</h2>
+        <span id="bank-sub" class="bank-sub">공을 누르거나 빈 바구니로 끌어다 놓아보세요 (바구니 속 공을 누르면 다시 돌아와요)</span>
+      </div>
+
+      <div id="ball-bank-tray" class="ball-bank-tray"></div>
+
+      <div id="hint-box" class="hint-box hidden" role="status" aria-live="polite">
+        <span id="hint-text"></span>
+        <span id="hint-step-tag" class="hint-step-tag">힌트 1 / 3</span>
+      </div>
+
+      <div class="controls-row">
+        <button type="button" id="btn-reset" class="action-btn btn-reset">🔄 다시 하기</button>
+        <button type="button" id="btn-hint" class="action-btn btn-hint">💡 힌트</button>
+        <button type="button" id="btn-new-round" class="action-btn btn-new">✨ 새 문제</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* ============================================================
+       1. LEVEL DEFINITIONS & CONSTANTS
+       ============================================================ */
+    const LEVELS = {
+      1: {
+        level: 1,
+        title: '1단계: 같은 숫자로 맞춰볼까?',
+        intro: '한쪽 바구니에 놓인 숫자 공을 보고, 같은 숫자나 다른 조합으로 양쪽의 합을 같게 맞춰보세요.'
+      },
+      2: {
+        level: 2,
+        title: '2단계: 다른 숫자로 맞춰볼까?',
+        intro: '고정 바구니에 없는 숫자 공들만 사용해서 10 이하의 같은 합을 만들어 보세요.'
+      },
+      3: {
+        level: 3,
+        title: '3단계: 큰 숫자도 맞춰볼까?',
+        intro: '합이 10~50인 큰 무게도 고정 바구니에 없는 숫자 공들을 조합해서 평행하게 맞춰보세요.'
+      },
+      4: {
+        level: 4,
+        title: '4단계: 덜어내서 맞춰볼까?',
+        intro: '원래 바구니에서 공 1~2개를 잠시 빼놓고, 반대쪽 바구니와 무게가 같아지도록 맞춰보세요.'
+      }
+    };
+
+    const MAX_REMOVED_LEVEL4 = 2;
+    const MAX_TILT_ANGLE = 18;
+
+    const SUCCESS_MESSAGES = [
+      '저울이 딱 맞았어요! 🎉',
+      '양쪽이 같아졌어요! ✨',
+      '등호처럼 두 쪽이 같아요! 🌟'
+    ];
+
+    const appState = {
+      level: 1,
+      roundNumber: 0,
+      solvedCount: 0,
+      roundAlreadyCountedSolved: false,
+      fixedSide: 'left',       // 'left' | 'right'
+      fixedBalls: [],          // [{ id, value, pool: 'ORIG', location: 'ORIG_BASKET' | 'REMOVED' }]
+      bankBalls: [],           // [{ id, value, pool: 'BANK', location: 'BANK' | 'PLAYER_BASKET' }]
+      initialFixedTotal: 0,
+      validSolutions: [],      // For Levels 1-3: array of value arrays
+      level4Solutions: [],     // For Level 4: [{ removedIds, removedValues, remTotal, bankSolution }]
+      hintLevel: 0,            // 0..3
+      holdingNotice: '',
+      lastSuccessMessage: SUCCESS_MESSAGES[0]
+    };
+
+    let dragState = null;
+
+    /* ============================================================
+       2. MATH & SUBSET-SUM ENGINE (EXACT VALIDATION)
+       ============================================================ */
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Exact DP returning boolean array dp[s] = true iff some non-empty subset of values sums to s.
+     */
+    function computeAchievableSums(values) {
+      const maxSum = values.reduce((a, b) => a + b, 0);
+      const dp = new Uint8Array(maxSum + 1);
+      dp[0] = 1;
+      for (const v of values) {
+        for (let s = maxSum; s >= v; s--) {
+          if (dp[s - v]) dp[s] = 1;
+        }
+      }
+      dp[0] = 0; // non-empty subsets only
+      return dp;
+    }
+
+    /**
+     * Finds one exact subset of `values` (length 1..maxLen) summing to `target`, or null.
+     */
+    function findOneSubsetSum(values, target, maxLen = values.length) {
+      if (target <= 0) return null;
+      const sorted = [...values].sort((a, b) => b - a);
+      const n = sorted.length;
+
+      // Suffix sums for fast pruning
+      const suffix = new Array(n + 1).fill(0);
+      for (let i = n - 1; i >= 0; i--) suffix[i] = suffix[i + 1] + sorted[i];
+
+      let found = null;
+      function dfs(idx, chosen, sum) {
+        if (found) return;
+        if (sum === target && chosen.length >= 1) {
+          found = [...chosen];
+          return;
+        }
+        if (idx >= n || chosen.length >= maxLen || sum > target) return;
+        if (sum + suffix[idx] < target) return;
+
+        for (let i = idx; i < n; i++) {
+          if (i > idx && sorted[i] === sorted[i - 1]) continue;
+          if (sum + sorted[i] > target) continue;
+          chosen.push(sorted[i]);
+          dfs(i + 1, chosen, sum + sorted[i]);
+          chosen.pop();
+          if (found) return;
+        }
+      }
+
+      dfs(0, [], 0);
+      return found;
+    }
+
+    /**
+     * Partition total into `count` integers drawn from `allowedValues` (with replacement).
+     */
+    function partitionFromAllowed(total, count, allowedValues) {
+      if (count <= 0 || allowedValues.length === 0) return null;
+      const sortedAllowed = [...allowedValues].sort((a, b) => a - b);
+      const minA = sortedAllowed[0];
+      const maxA = sortedAllowed[sortedAllowed.length - 1];
+      if (total < count * minA || total > count * maxA) return null;
+
+      let result = null;
+      function dfs(rem, slotsLeft, chosen) {
+        if (result) return;
+        if (slotsLeft === 0) {
+          if (rem === 0) result = [...chosen];
+          return;
+        }
+        if (rem < slotsLeft * minA || rem > slotsLeft * maxA) return;
+
+        const candidates = shuffleArray(sortedAllowed);
+        for (const v of candidates) {
+          if (rem - v < (slotsLeft - 1) * minA || rem - v > (slotsLeft - 1) * maxA) continue;
+          chosen.push(v);
+          dfs(rem - v, slotsLeft - 1, chosen);
+          chosen.pop();
+          if (result) return;
+        }
+      }
+
+      dfs(total, count, []);
+      return result ? shuffleArray(result) : null;
+    }
+
+    function partitionStandard(total, count) {
+      return partitionFromAllowed(total, count, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    }
+
+    /* ============================================================
+       3. FOUR-LEVEL PROBLEM GENERATORS (WITH STRICT VALIDATION)
+       ============================================================ */
+
+    /**
+     * LEVEL 1: Matching Numbered Balls
+     * - 2..4 fixed balls (values 1..10), total 3..20
+     * - Candidate bank contains exact matching multiset + distractor balls
+     */
+    function generateLevel1() {
+      const fixedSide = Math.random() < 0.5 ? 'left' : 'right';
+      const fixedCount = randInt(2, 4);
+      const targetTotal = randInt(Math.max(3, fixedCount), 20);
+      const fixedValues = partitionStandard(targetTotal, fixedCount);
+
+      const bankValues = [...fixedValues];
+      const targetBankSize = Math.max(fixedCount + 3, randInt(6, 8));
+      while (bankValues.length < targetBankSize) {
+        bankValues.push(randInt(1, 10));
+      }
+
+      const shuffledBank = shuffleArray(bankValues);
+      const sol = findOneSubsetSum(shuffledBank, targetTotal, fixedCount);
+      if (!sol) throw new Error('Level 1 validation failed');
+
+      return {
+        fixedSide,
+        initialFixedTotal: targetTotal,
+        fixedBalls: fixedValues.map((v, i) => ({
+          id: `orig-${i + 1}`,
+          value: v,
+          pool: 'ORIG',
+          location: 'ORIG_BASKET'
+        })),
+        bankBalls: shuffledBank.map((v, i) => ({
+          id: `bank-${i + 1}`,
+          value: v,
+          pool: 'BANK',
+          location: 'BANK'
+        })),
+        validSolutions: [sol],
+        level4Solutions: []
+      };
+    }
+
+    /**
+     * LEVEL 2: Different Numbers, Equal Total (sum <= 10)
+     * - Fixed basket: 2..4 balls (values 1..10), total 4..10
+     * - Candidate bank contains NO number present in the fixed basket
+     * - Solvable with 1..4 candidate balls
+     */
+    function generateLevel2() {
+      const allVals = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      for (let attempt = 0; attempt < 80; attempt++) {
+        const fixedSide = Math.random() < 0.5 ? 'left' : 'right';
+        const fixedCount = randInt(2, 4);
+        const targetTotal = randInt(Math.max(4, fixedCount), 10);
+        const fixedValues = partitionStandard(targetTotal, fixedCount);
+        if (!fixedValues) continue;
+
+        const fixedSet = new Set(fixedValues);
+        const allowed = allVals.filter((v) => !fixedSet.has(v));
+        if (allowed.length < 4) continue;
+
+        // Try solution lengths 1..4 (preferring 2..3)
+        const lens = shuffleArray([2, 3, 2, 4, 1]);
+        let sol1 = null;
+        for (const len of lens) {
+          sol1 = partitionFromAllowed(targetTotal, len, allowed);
+          if (sol1) break;
+        }
+        if (!sol1) continue;
+
+        const bankValues = [...sol1];
+        const desiredSize = Math.max(sol1.length + 3, randInt(6, 8));
+
+        // Optional 2nd distinct solution from allowed values if it fits
+        for (const altLen of shuffleArray([2, 3, 1, 4])) {
+          const alt = partitionFromAllowed(targetTotal, altLen, allowed);
+          if (!alt) continue;
+          const k1 = [...sol1].sort((a, b) => a - b).join(',');
+          const k2 = [...alt].sort((a, b) => a - b).join(',');
+          if (k1 === k2) continue;
+
+          const temp = [...bankValues];
+          const extras = [];
+          for (const v of alt) {
+            const idx = temp.indexOf(v);
+            if (idx !== -1) temp.splice(idx, 1);
+            else extras.push(v);
+          }
+          if (bankValues.length + extras.length <= desiredSize - 1) {
+            bankValues.push(...extras);
+            break;
+          }
+        }
+
+        while (bankValues.length < desiredSize) {
+          bankValues.push(allowed[randInt(0, allowed.length - 1)]);
+        }
+
+        const shuffledBank = shuffleArray(bankValues);
+        // Strict disjointness & solvability check
+        if (shuffledBank.some((v) => fixedSet.has(v))) continue;
+        const verifiedSol = findOneSubsetSum(shuffledBank, targetTotal, 4);
+        if (!verifiedSol) continue;
+
+        return {
+          fixedSide,
+          initialFixedTotal: targetTotal,
+          fixedBalls: fixedValues.map((v, i) => ({
+            id: `orig-${i + 1}`,
+            value: v,
+            pool: 'ORIG',
+            location: 'ORIG_BASKET'
+          })),
+          bankBalls: shuffledBank.map((v, i) => ({
+            id: `bank-${i + 1}`,
+            value: v,
+            pool: 'BANK',
+            location: 'BANK'
+          })),
+          validSolutions: [verifiedSol],
+          level4Solutions: []
+        };
+      }
+      throw new Error('Failed to generate Level 2 problem');
+    }
+
+    /**
+     * LEVEL 3: Larger Sums (10 <= T <= 50)
+     * - Individual ball values 1..10
+     * - Candidate bank contains NO number present in the fixed basket
+     * - Bank has sufficient balls to build totals up to 50
+     */
+    function generateLevel3() {
+      const allVals = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      for (let attempt = 0; attempt < 120; attempt++) {
+        const fixedSide = Math.random() < 0.5 ? 'left' : 'right';
+        const targetTotal = randInt(10, 50);
+
+        // Pick 3..5 allowed numbers for the fixed side so the complementary set ALWAYS has large numbers available
+        const shuffledAll = shuffleArray(allVals);
+        const fixedPoolSize = targetTotal >= 35 ? randInt(3, 4) : randInt(3, 5);
+        const fixedPool = shuffledAll.slice(0, fixedPoolSize);
+        const allowedForBank = shuffledAll.slice(fixedPoolSize);
+
+        const maxFixedPoolVal = Math.max(...fixedPool);
+        const minFixedCount = Math.max(2, Math.ceil(targetTotal / maxFixedPoolVal));
+        const maxFixedCount = Math.min(7, minFixedCount + 2);
+        if (minFixedCount > maxFixedCount) continue;
+
+        const fixedCount = randInt(minFixedCount, maxFixedCount);
+        const fixedValues = partitionFromAllowed(targetTotal, fixedCount, fixedPool);
+        if (!fixedValues) continue;
+
+        const fixedSet = new Set(fixedValues);
+        const disjointAllowed = allVals.filter((v) => !fixedSet.has(v));
+        const maxBankVal = Math.max(...disjointAllowed);
+        const minSolLen = Math.max(2, Math.ceil(targetTotal / maxBankVal));
+        const maxSolLen = Math.min(8, minSolLen + 2);
+        if (minSolLen > maxSolLen) continue;
+
+        let sol = null;
+        for (const len of shuffleArray(
+          Array.from({ length: maxSolLen - minSolLen + 1 }, (_, i) => minSolLen + i)
+        )) {
+          sol = partitionFromAllowed(targetTotal, len, disjointAllowed);
+          if (sol) break;
+        }
+        if (!sol) continue;
+
+        const bankValues = [...sol];
+        const distractorCount = randInt(3, 4);
+        for (let d = 0; d < distractorCount; d++) {
+          bankValues.push(disjointAllowed[randInt(0, disjointAllowed.length - 1)]);
+        }
+
+        const shuffledBank = shuffleArray(bankValues);
+        if (shuffledBank.some((v) => fixedSet.has(v))) continue;
+        const dp = computeAchievableSums(shuffledBank);
+        if (!dp[targetTotal]) continue;
+
+        return {
+          fixedSide,
+          initialFixedTotal: targetTotal,
+          fixedBalls: fixedValues.map((v, i) => ({
+            id: `orig-${i + 1}`,
+            value: v,
+            pool: 'ORIG',
+            location: 'ORIG_BASKET'
+          })),
+          bankBalls: shuffledBank.map((v, i) => ({
+            id: `bank-${i + 1}`,
+            value: v,
+            pool: 'BANK',
+            location: 'BANK'
+          })),
+          validSolutions: [sol],
+          level4Solutions: []
+        };
+      }
+      throw new Error('Failed to generate Level 3 problem');
+    }
+
+    /**
+     * Exhaustive validator for Level 4:
+     * 1. NO subset of bankBalls sums to initialFixedTotal
+     * 2. At least one removal of 1 or 2 balls (leaving >= 1 fixed ball) has a valid bank subset
+     */
+    function validateLevel4Problem(fixedBalls, bankBalls) {
+      const origTotal = fixedBalls.reduce((a, b) => a + b.value, 0);
+      const bankValues = bankBalls.map((b) => b.value);
+      const dp = computeAchievableSums(bankValues);
+
+      // Condition 1: impossible without removing any original ball
+      if (origTotal <= dp.length - 1 && dp[origTotal]) {
+        return { valid: false, solutions: [] };
+      }
+
+      const solutions = [];
+      const n = fixedBalls.length;
+
+      // Check all 1-ball removals (must leave non-empty basket)
+      if (n >= 2) {
+        for (let i = 0; i < n; i++) {
+          const remTotal = origTotal - fixedBalls[i].value;
+          if (remTotal > 0 && remTotal < dp.length && dp[remTotal]) {
+            const bankSol = findOneSubsetSum(bankValues, remTotal);
+            if (bankSol) {
+              solutions.push({
+                removedIds: [fixedBalls[i].id],
+                removedValues: [fixedBalls[i].value],
+                remTotal,
+                bankSolution: bankSol
+              });
+            }
+          }
+        }
+      }
+
+      // Check all 2-ball removals (must leave non-empty basket)
+      if (n >= 3) {
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const remTotal = origTotal - fixedBalls[i].value - fixedBalls[j].value;
+            if (remTotal > 0 && remTotal < dp.length && dp[remTotal]) {
+              const bankSol = findOneSubsetSum(bankValues, remTotal);
+              if (bankSol) {
+                solutions.push({
+                  removedIds: [fixedBalls[i].id, fixedBalls[j].id],
+                  removedValues: [fixedBalls[i].value, fixedBalls[j].value],
+                  remTotal,
+                  bankSolution: bankSol
+                });
+              }
+            }
+          }
+        }
+      }
+
+      return { valid: solutions.length > 0, solutions };
+    }
+
+    /**
+     * LEVEL 4: Remove Balls to Restore Balance
+     */
+    function generateLevel4() {
+      for (let attempt = 0; attempt < 150; attempt++) {
+        const fixedSide = Math.random() < 0.5 ? 'left' : 'right';
+        const fixedCount = randInt(3, 4);
+        const plannedRemoveCount = randInt(1, 2);
+        const remainingCount = fixedCount - plannedRemoveCount;
+
+        // Remaining fixed balls sum in [6..16]
+        const remTotal = randInt(Math.max(4, remainingCount * 2), Math.min(16, remainingCount * 9));
+        const remValues = partitionStandard(remTotal, remainingCount);
+        if (!remValues) continue;
+
+        // Removed balls have substantial weight so bank sum can stay strictly below origTotal
+        const removedValues = [];
+        for (let r = 0; r < plannedRemoveCount; r++) {
+          removedValues.push(randInt(4, 10));
+        }
+        const removedSum = removedValues.reduce((a, b) => a + b, 0);
+        const origTotal = remTotal + removedSum;
+
+        const fixedValues = shuffleArray([...remValues, ...removedValues]);
+        const fixedBalls = fixedValues.map((v, i) => ({
+          id: `orig-${i + 1}`,
+          value: v,
+          pool: 'ORIG',
+          location: 'ORIG_BASKET'
+        }));
+
+        // Build candidate solution for remTotal using 2..3 balls
+        const solLen = remTotal <= 5 ? 2 : randInt(2, 3);
+        const solVals = partitionStandard(remTotal, solLen);
+        if (!solVals) continue;
+
+        const bankValues = [...solVals];
+        // Add 2..3 distractors whose total stays strictly below removedSum (so sum(bank) < origTotal!)
+        let budget = removedSum - 1;
+        const desiredDistractors = randInt(2, 3);
+        for (let d = 0; d < desiredDistractors && budget >= 1; d++) {
+          const maxD = Math.min(9, budget - Math.max(0, desiredDistractors - d - 1));
+          if (maxD < 1) break;
+          const distVal = randInt(1, maxD);
+          bankValues.push(distVal);
+          budget -= distVal;
+        }
+
+        if (bankValues.length < 4) continue;
+
+        const bankBalls = shuffleArray(bankValues).map((v, i) => ({
+          id: `bank-${i + 1}`,
+          value: v,
+          pool: 'BANK',
+          location: 'BANK'
+        }));
+
+        const check = validateLevel4Problem(fixedBalls, bankBalls);
+        if (!check.valid) continue;
+
+        return {
+          fixedSide,
+          initialFixedTotal: origTotal,
+          fixedBalls,
+          bankBalls,
+          validSolutions: [],
+          level4Solutions: check.solutions
+        };
+      }
+      throw new Error('Failed to generate Level 4 problem');
+    }
+
+    function generateProblemForLevel(level) {
+      if (level === 1) return generateLevel1();
+      if (level === 2) return generateLevel2();
+      if (level === 3) return generateLevel3();
+      if (level === 4) return generateLevel4();
+      return generateLevel1();
+    }
+
+    /* ============================================================
+       4. MATHEMATICAL INTEGRITY & DYNAMIC TILT CALCULATION
+       ============================================================ */
+    function getPlayerSide() {
+      return appState.fixedSide === 'left' ? 'right' : 'left';
+    }
+
+    function validateBallIntegrity() {
+      const seen = new Set();
+      for (const b of appState.fixedBalls) {
+        if (!b.id || seen.has(b.id)) throw new Error(`Duplicate ball ID: ${b.id}`);
+        if (b.location !== 'ORIG_BASKET' && b.location !== 'REMOVED') {
+          throw new Error(`Invalid original ball location: ${b.location}`);
+        }
+        seen.add(b.id);
+      }
+      for (const b of appState.bankBalls) {
+        if (!b.id || seen.has(b.id)) throw new Error(`Duplicate ball ID: ${b.id}`);
+        if (b.location !== 'BANK' && b.location !== 'PLAYER_BASKET') {
+          throw new Error(`Invalid bank ball location: ${b.location}`);
+        }
+        seen.add(b.id);
+      }
+      const removedCount = appState.fixedBalls.filter((b) => b.location === 'REMOVED').length;
+      if (appState.level !== 4 && removedCount > 0) {
+        throw new Error('Original balls cannot be removed outside Level 4');
+      }
+      if (removedCount > MAX_REMOVED_LEVEL4) {
+        throw new Error(`Removed ball limit exceeded: ${removedCount}`);
+      }
+      return true;
+    }
+
+    function getBasketBalls(side) {
+      if (side === appState.fixedSide) {
+        return appState.fixedBalls.filter((b) => b.location === 'ORIG_BASKET');
+      }
+      return appState.bankBalls.filter((b) => b.location === 'PLAYER_BASKET');
+    }
+
+    function getRemovedBalls() {
+      return appState.fixedBalls.filter((b) => b.location === 'REMOVED');
+    }
+
+    function sumBalls(balls) {
+      return balls.reduce((acc, b) => acc + b.value, 0);
+    }
+
+    /**
+     * Computes dynamic proportional tilt angle from leftSum and rightSum:
+     *   difference = leftSum - rightSum
+     *   relativeDifference = difference / Math.max(leftSum, rightSum, 1)
+     *   tiltAngle (CSS rotate deg) = -relativeDifference * MAX_TILT_ANGLE
+     * Negative CSS deg tilts left side DOWN; positive CSS deg tilts right side DOWN.
+     */
+    function calculateTiltAngle(leftSum, rightSum) {
+      const difference = leftSum - rightSum;
+      const relativeDifference = difference / Math.max(leftSum, rightSum, 1);
+      return -relativeDifference * MAX_TILT_ANGLE;
+    }
+
+    function getTotals() {
+      const leftBalls = getBasketBalls('left');
+      const rightBalls = getBasketBalls('right');
+      const leftSum = sumBalls(leftBalls);
+      const rightSum = sumBalls(rightBalls);
+
+      const origBalls = appState.fixedBalls.filter((b) => b.location === 'ORIG_BASKET');
+      const removedBalls = getRemovedBalls();
+      const playerBalls = appState.bankBalls.filter((b) => b.location === 'PLAYER_BASKET');
+
+      const origSum = sumBalls(origBalls);
+      const playerSum = sumBalls(playerBalls);
+      const tiltAngle = calculateTiltAngle(leftSum, rightSum);
+
+      // Success rules: never allow empty baskets; Level 4 requires >= 1 removed original ball
+      let isBalanced = leftSum > 0 && rightSum > 0 && leftSum === rightSum;
+      if (appState.level === 4 && removedBalls.length < 1) {
+        isBalanced = false;
+      }
+
+      return {
+        leftBalls,
+        rightBalls,
+        leftSum,
+        rightSum,
+        origBalls,
+        origSum,
+        removedBalls,
+        playerBalls,
+        playerSum,
+        tiltAngle,
+        isBalanced
+      };
+    }
+
+    /* ============================================================
+       5. STATE ACTIONS (LEVEL SWITCH, ROUND, BALL MOVES, HINTS)
+       ============================================================ */
+    function setLevel(newLevel) {
+      if (!LEVELS[newLevel]) return;
+      appState.level = newLevel;
+      startNewRound();
+    }
+
+    function startNewRound() {
+      const data = generateProblemForLevel(appState.level);
+      appState.roundNumber += 1;
+      appState.roundAlreadyCountedSolved = false;
+      appState.fixedSide = data.fixedSide;
+      appState.fixedBalls = data.fixedBalls;
+      appState.bankBalls = data.bankBalls;
+      appState.initialFixedTotal = data.initialFixedTotal;
+      appState.validSolutions = data.validSolutions;
+      appState.level4Solutions = data.level4Solutions;
+      appState.hintLevel = 0;
+      appState.holdingNotice = '';
+      appState.lastSuccessMessage =
+        SUCCESS_MESSAGES[randInt(0, SUCCESS_MESSAGES.length - 1)];
+
+      validateBallIntegrity();
+      clearConfetti();
+      renderAll();
+    }
+
+    function resetCurrentRound() {
+      appState.fixedBalls = appState.fixedBalls.map((b) => ({
+        ...b,
+        location: 'ORIG_BASKET'
+      }));
+      appState.bankBalls = appState.bankBalls.map((b) => ({
+        ...b,
+        location: 'BANK'
+      }));
+      appState.hintLevel = 0;
+      appState.holdingNotice = '';
+      validateBallIntegrity();
+      clearConfetti();
+      renderAll();
+    }
+
+    function checkAndCelebrateBalance(wasBalanced) {
+      const nowBalanced = getTotals().isBalanced;
+      if (nowBalanced && !wasBalanced) {
+        appState.lastSuccessMessage =
+          SUCCESS_MESSAGES[randInt(0, SUCCESS_MESSAGES.length - 1)];
+        if (!appState.roundAlreadyCountedSolved) {
+          appState.roundAlreadyCountedSolved = true;
+          appState.solvedCount += 1;
+        }
+        launchConfetti();
+      }
+    }
+
+    function moveBankBall(ballId, targetLocation) {
+      if (targetLocation !== 'BANK' && targetLocation !== 'PLAYER_BASKET') return false;
+      const idx = appState.bankBalls.findIndex((b) => b.id === ballId);
+      if (idx === -1) return false;
+
+      const ball = appState.bankBalls[idx];
+      if (ball.location === targetLocation) return false;
+
+      const wasBalanced = getTotals().isBalanced;
+      const updated = { ...ball, location: targetLocation };
+      const next = appState.bankBalls.filter((b) => b.id !== ballId);
+      next.push(updated);
+      appState.bankBalls = next;
+      appState.holdingNotice = '';
+
+      validateBallIntegrity();
+      checkAndCelebrateBalance(wasBalanced);
+      renderAll();
+      return true;
+    }
+
+    function moveOriginalBall(ballId, targetLocation) {
+      if (appState.level !== 4) return false;
+      if (targetLocation !== 'ORIG_BASKET' && targetLocation !== 'REMOVED') return false;
+
+      const idx = appState.fixedBalls.findIndex((b) => b.id === ballId);
+      if (idx === -1) return false;
+
+      const ball = appState.fixedBalls[idx];
+      if (ball.location === targetLocation) return false;
+
+      if (targetLocation === 'REMOVED') {
+        const removedCount = getRemovedBalls().length;
+        const remainingCount = appState.fixedBalls.length - removedCount;
+        if (removedCount >= MAX_REMOVED_LEVEL4) {
+          appState.holdingNotice = '최대 2개까지만 잠시 빼놓을 수 있어요! 빼놓은 공을 다시 바구니에 넣으면 다른 공을 뺄 수 있어요.';
+          renderHoldingArea();
+          return false;
+        }
+        if (remainingCount <= 1) {
+          appState.holdingNotice = '원래 바구니에는 공이 적어도 1개 남아 있어야 해요.';
+          renderHoldingArea();
+          return false;
+        }
+      }
+
+      const wasBalanced = getTotals().isBalanced;
+      const updated = { ...ball, location: targetLocation };
+      const next = appState.fixedBalls.filter((b) => b.id !== ballId);
+      next.push(updated);
+      appState.fixedBalls = next;
+      appState.holdingNotice = '';
+
+      validateBallIntegrity();
+      checkAndCelebrateBalance(wasBalanced);
+      renderAll();
+      return true;
+    }
+
+    function showNextHint() {
+      if (getTotals().isBalanced) return;
+      appState.hintLevel = Math.min(3, appState.hintLevel + 1);
+      renderHintBox();
+    }
+
+    function buildHintMessage(level) {
+      const totals = getTotals();
+      const fixedLabel = appState.fixedSide === 'left' ? '왼쪽' : '오른쪽';
+
+      if (appState.level === 4) {
+        const sample = appState.level4Solutions[0];
+        if (level === 1) {
+          return `원래 바구니(${fixedLabel})를 그대로 두면 반대쪽 공들만으로는 맞출 수 없어요. ${fixedLabel} 바구니에서 공 1~2개를 '잠시 빼놓은 공'으로 옮겨볼까요?`;
+        }
+        if (level === 2) {
+          const allBankVals = appState.bankBalls.map((b) => b.value);
+          const dp = computeAchievableSums(allBankVals);
+          if (totals.removedBalls.length >= 1 && totals.origSum < dp.length && dp[totals.origSum]) {
+            return `잘 빼놓았어요! 지금 ${fixedLabel} 바구니의 합은 ${totals.origSum}이에요. 반대쪽도 합이 ${totals.origSum}이(가) 되도록 공을 골라보세요.`;
+          }
+          if (sample) {
+            return `${fixedLabel} 바구니에서 공 ${sample.removedValues.length}개를 빼놓으면 반대쪽 공들로 맞출 수 있는 무게가 돼요!`;
+          }
+          return `${fixedLabel} 바구니에서 다른 공을 빼놓아 볼까요?`;
+        }
+        if (sample) {
+          return `예를 들어 ${fixedLabel} 바구니에서 ${sample.removedValues.join(', ')}을(를) 빼놓으면 합이 ${sample.remTotal}이(가) 되고, 반대쪽에 ${sample.bankSolution.join(' + ')}을(를) 넣을 수 있어요!`;
+        }
+        return '원래 바구니에서 공 1~2개를 빼고 반대쪽과 합을 맞춰보세요.';
+      }
+
+      // Levels 1–3 progressive hints
+      const T = totals.origSum;
+      if (level === 1) {
+        return `${fixedLabel} 바구니의 합은 ${T}이에요. 반대쪽도 합이 ${T}이(가) 되면 저울이 평행해져요!`;
+      }
+      if (level === 2) {
+        if (totals.playerSum === 0) {
+          return `빈 바구니에 넣은 공들의 합이 ${T}이(가) 되도록 공을 골라보세요.`;
+        }
+        if (totals.playerSum < T) {
+          return `지금 넣은 합은 ${totals.playerSum}이에요. ${T - totals.playerSum}만큼 더 필요해요!`;
+        }
+        return `지금 넣은 합은 ${totals.playerSum}이에요. ${totals.playerSum - T}만큼 더 무거워요. 공을 빼거나 작은 수로 바꿔볼까요?`;
+      }
+
+      const remainingBankVals = appState.bankBalls
+        .filter((b) => b.location === 'BANK')
+        .map((b) => b.value);
+      const needed = T - totals.playerSum;
+      if (needed > 0) {
+        const completion = findOneSubsetSum(remainingBankVals, needed);
+        if (completion && completion.length > 0) {
+          return `지금 상태에서 숫자 공 ${completion[0]}을(를) 넣어보면 어떨까요?`;
+        }
+      }
+      const sol = appState.validSolutions[0];
+      if (sol) {
+        return `예를 들어 ${sol.join(' + ')} 조합을 써볼까요?`;
+      }
+      return `합이 ${T}이(가) 되는 공들을 찾아보세요!`;
+    }
+
+    /* ============================================================
+       6. CELEBRATION CONFETTI
+       ============================================================ */
+    function clearConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      if (layer) layer.innerHTML = '';
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+
+      const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#f97316'];
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.25;
+        const dist = 75 + Math.random() * 145;
+        piece.style.left = '50%';
+        piece.style.top = '34%';
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        piece.style.setProperty('--ty', `${Math.sin(angle) * dist - 18}px`);
+        piece.style.setProperty('--rot', `${Math.round(Math.random() * 540 - 270)}deg`);
+        piece.style.animationDelay = `${(Math.random() * 0.14).toFixed(2)}s`;
+        layer.appendChild(piece);
+      }
+
+      setTimeout(() => {
+        if (layer) layer.innerHTML = '';
+      }, 1450);
+    }
+
+    /* ============================================================
+       7. HYBRID CLICK + POINTER DRAG-AND-DROP (ALL LEVELS)
+       ============================================================ */
+    function clearDropHighlights() {
+      document.querySelectorAll('.drop-hover').forEach((el) => el.classList.remove('drop-hover'));
+    }
+
+    function findDropTargetAt(clientX, clientY, pool, sourceLocation) {
+      const elements = document.elementsFromPoint(clientX, clientY);
+      const playerSide = getPlayerSide();
+      const fixedSide = appState.fixedSide;
+
+      for (const el of elements) {
+        if (pool === 'BANK') {
+          if (sourceLocation === 'BANK') {
+            const basket = el.closest(`.scale-basket[data-basket-side="${playerSide}"]`);
+            if (basket) return { zone: 'PLAYER_BASKET', el: basket };
+          } else if (sourceLocation === 'PLAYER_BASKET') {
+            const bank = el.closest('[data-drop-zone="BANK"]');
+            if (bank) return { zone: 'BANK', el: bank };
+          }
+        } else if (pool === 'ORIG' && appState.level === 4) {
+          if (sourceLocation === 'ORIG_BASKET') {
+            const holding = el.closest('[data-drop-zone="REMOVED"]');
+            if (holding) return { zone: 'REMOVED', el: holding };
+          } else if (sourceLocation === 'REMOVED') {
+            const origBasket = el.closest(`.scale-basket[data-basket-side="${fixedSide}"]`);
+            if (origBasket) return { zone: 'ORIG_BASKET', el: origBasket };
+          }
+        }
+      }
+      return null;
+    }
+
+    function onBallPointerDown(event, ball) {
+      if (event.button !== undefined && event.button !== 0) return;
+      if (ball.pool === 'ORIG' && appState.level !== 4) return;
+      event.preventDefault();
+
+      const sourceEl = event.currentTarget;
+      if (sourceEl.setPointerCapture) {
+        try {
+          sourceEl.setPointerCapture(event.pointerId);
+        } catch (e) {}
+      }
+
+      dragState = {
+        pointerId: event.pointerId,
+        ballId: ball.id,
+        pool: ball.pool,
+        value: ball.value,
+        sourceLocation: ball.location,
+        sourceEl,
+        startX: event.clientX,
+        startY: event.clientY,
+        isDragging: false,
+        ghost: null
+      };
+    }
+
+    window.addEventListener('pointermove', (event) => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+
+      const dist = Math.hypot(event.clientX - dragState.startX, event.clientY - dragState.startY);
+      if (!dragState.isDragging && dist > 7) {
+        dragState.isDragging = true;
+        dragState.sourceEl.classList.add('is-dragging');
+
+        const ghost = document.createElement('div');
+        ghost.className = `floating-ball-ghost ball-c-${dragState.value}`;
+        ghost.textContent = String(dragState.value);
+        document.body.appendChild(ghost);
+        dragState.ghost = ghost;
+      }
+
+      if (!dragState.isDragging) return;
+      event.preventDefault();
+
+      dragState.ghost.style.left = `${event.clientX}px`;
+      dragState.ghost.style.top = `${event.clientY}px`;
+
+      clearDropHighlights();
+      const target = findDropTargetAt(
+        event.clientX,
+        event.clientY,
+        dragState.pool,
+        dragState.sourceLocation
+      );
+      if (target) {
+        target.el.classList.add('drop-hover');
+      }
+    });
+
+    function finishBallPointer(event, isCancel) {
+      if (!dragState || (event && event.pointerId !== dragState.pointerId)) return;
+
+      const current = dragState;
+      dragState = null;
+
+      clearDropHighlights();
+      if (current.ghost && current.ghost.parentNode) {
+        current.ghost.parentNode.removeChild(current.ghost);
+      }
+      if (current.sourceEl) {
+        current.sourceEl.classList.remove('is-dragging');
+      }
+
+      if (isCancel) return;
+
+      if (!current.isDragging) {
+        // Click-to-move fallback (never moves original ball into candidate bank or player basket)
+        if (current.pool === 'BANK') {
+          moveBankBall(
+            current.ballId,
+            current.sourceLocation === 'BANK' ? 'PLAYER_BASKET' : 'BANK'
+          );
+        } else if (current.pool === 'ORIG' && appState.level === 4) {
+          moveOriginalBall(
+            current.ballId,
+            current.sourceLocation === 'ORIG_BASKET' ? 'REMOVED' : 'ORIG_BASKET'
+          );
+        }
+        return;
+      }
+
+      if (event) {
+        const target = findDropTargetAt(
+          event.clientX,
+          event.clientY,
+          current.pool,
+          current.sourceLocation
+        );
+        if (target && target.zone !== current.sourceLocation) {
+          if (current.pool === 'BANK') {
+            moveBankBall(current.ballId, target.zone);
+          } else if (current.pool === 'ORIG') {
+            moveOriginalBall(current.ballId, target.zone);
+          }
+        }
+      }
+    }
+
+    window.addEventListener('pointerup', (event) => finishBallPointer(event, false));
+    window.addEventListener('pointercancel', (event) => finishBallPointer(event, true));
+
+    /* ============================================================
+       8. RENDERING
+       ============================================================ */
+    function createBallElement(ball, options) {
+      const isInteractive = ball.pool === 'BANK' || (ball.pool === 'ORIG' && appState.level === 4);
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.id = `ball-el-${ball.id}`;
+      el.className =
+        `num-ball ball-c-${ball.value}` +
+        `${options.inBasket ? ' in-basket' : ''}` +
+        `${options.compact ? ' compact' : ''}` +
+        `${!isInteractive ? ' is-locked' : ''}`;
+      el.textContent = String(ball.value);
+      el.setAttribute('data-ball-id', ball.id);
+      el.setAttribute('data-ball-value', String(ball.value));
+      el.setAttribute('data-ball-pool', ball.pool);
+
+      if (!isInteractive) {
+        el.setAttribute('aria-label', `고정된 숫자 공 ${ball.value}`);
+        el.tabIndex = -1;
+      } else {
+        let label = `숫자 공 ${ball.value}`;
+        if (ball.location === 'BANK') label += ' 바구니에 넣기';
+        else if (ball.location === 'PLAYER_BASKET') label += ' 바구니에서 빼기';
+        else if (ball.location === 'ORIG_BASKET') label += ' 잠시 빼놓기';
+        else if (ball.location === 'REMOVED') label += ' 원래 바구니로 되돌리기';
+
+        el.setAttribute('aria-label', label);
+        el.title = label;
+        el.addEventListener('pointerdown', (e) => onBallPointerDown(e, ball));
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (ball.pool === 'BANK') {
+              moveBankBall(ball.id, ball.location === 'BANK' ? 'PLAYER_BASKET' : 'BANK');
+            } else if (ball.pool === 'ORIG' && appState.level === 4) {
+              moveOriginalBall(ball.id, ball.location === 'ORIG_BASKET' ? 'REMOVED' : 'ORIG_BASKET');
+            }
+          }
+        });
+      }
+
+      return el;
+    }
+
+    function renderHeaderAndLevels() {
+      const totals = getTotals();
+      const meta = LEVELS[appState.level];
+
+      document.getElementById('round-counter-pill').textContent = `라운드 ${appState.roundNumber}`;
+      document.getElementById('solved-counter-pill').textContent = `맞춘 저울 ${appState.solvedCount}개`;
+      document.getElementById('level-intro-title').textContent = meta.title;
+      document.getElementById('level-intro-desc').textContent = meta.intro;
+
+      document.querySelectorAll('.level-btn').forEach((btn) => {
+        const lvl = Number(btn.getAttribute('data-level'));
+        const isActive = lvl === appState.level;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
+
+      document.getElementById('btn-new-round').classList.toggle('celebrate-pulse', totals.isBalanced);
+    }
+
+    function renderScale() {
+      const totals = getTotals();
+      const angle = totals.tiltAngle;
+
+      const beam = document.getElementById('scale-beam-assembly');
+      beam.style.transform = `translateX(-50%) rotate(${angle.toFixed(2)}deg)`;
+
+      document.getElementById('hanger-left').style.transform = `rotate(${(-angle).toFixed(2)}deg)`;
+      document.getElementById('hanger-right').style.transform = `rotate(${(-angle).toFixed(2)}deg)`;
+
+      document.getElementById('scale-card').classList.toggle('is-balanced', totals.isBalanced);
+      document.getElementById('fulcrum-medallion').classList.toggle('balanced', totals.isBalanced);
+
+      ['left', 'right'].forEach((side) => {
+        const isFixedSide = side === appState.fixedSide;
+        const isRemovableMode = isFixedSide && appState.level === 4;
+
+        const basketEl = document.getElementById(`basket-${side}`);
+        basketEl.classList.toggle('fixed-side', isFixedSide);
+        basketEl.classList.toggle('removable-mode', isRemovableMode);
+        basketEl.classList.toggle('player-side', !isFixedSide);
+
+        const roleTag = document.getElementById(`basket-role-${side}`);
+        if (isRemovableMode) {
+          roleTag.textContent = '덜어내기 가능';
+          roleTag.className = 'basket-role-tag removable';
+        } else if (isFixedSide) {
+          roleTag.textContent = '고정';
+          roleTag.className = 'basket-role-tag fixed';
+        } else {
+          roleTag.textContent = '여기에 넣기';
+          roleTag.className = 'basket-role-tag player';
+        }
+
+        const slotEl = document.getElementById(`basket-balls-${side}`);
+        slotEl.innerHTML = '';
+
+        const balls = getBasketBalls(side);
+        if (balls.length === 0) {
+          const hint = document.createElement('span');
+          hint.className = 'basket-empty-hint';
+          hint.textContent = '아래에서 공을 골라 넣어보세요';
+          slotEl.appendChild(hint);
+        } else {
+          const compact = balls.length >= 5;
+          balls.forEach((b) => {
+            slotEl.appendChild(createBallElement(b, { inBasket: true, compact }));
+          });
+        }
+      });
+
+      const feedbackEl = document.getElementById('feedback-bar');
+      feedbackEl.classList.toggle('balanced', totals.isBalanced);
+      if (totals.isBalanced) {
+        feedbackEl.textContent = appState.lastSuccessMessage;
+      } else if (appState.level === 4) {
+        feedbackEl.textContent = '원래 바구니에서 공 1~2개를 빼고, 양쪽이 평행해지도록 탐색해 보세요!';
+      } else {
+        feedbackEl.textContent = '저울의 기울기를 살피며 양쪽의 합이 같아지도록 공을 옮겨볼까요?';
+      }
+    }
+
+    function renderHoldingArea() {
+      const card = document.getElementById('holding-card');
+      if (appState.level !== 4) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      card.classList.remove('hidden');
+      const removed = getRemovedBalls();
+      document.getElementById('holding-count-pill').textContent = `${removed.length} / ${MAX_REMOVED_LEVEL4}개`;
+      document.getElementById('holding-limit-msg').textContent = appState.holdingNotice || '';
+
+      const tray = document.getElementById('holding-tray');
+      tray.innerHTML = '';
+      if (removed.length === 0) {
+        const note = document.createElement('span');
+        note.className = 'holding-empty-note';
+        note.textContent = '잠시 빼놓은 공이 없어요. 보라색 점선 바구니의 공을 이곳으로 옮겨보세요.';
+        tray.appendChild(note);
+      } else {
+        removed.forEach((b) => {
+          tray.appendChild(createBallElement(b, { inBasket: false, compact: false }));
+        });
+      }
+    }
+
+    function formatExpressionHtml(balls) {
+      if (balls.length === 0) {
+        return '<span class="eq-blank-box" aria-label="빈 칸">□</span>';
+      }
+      return balls.map((b) => `<span>${b.value}</span>`).join('<span style="color:#6d7f90;">+</span>');
+    }
+
+    function renderEquation() {
+      const totals = getTotals();
+      const playerSide = getPlayerSide();
+      const eqCard = document.getElementById('equation-card');
+      eqCard.classList.toggle('balanced', totals.isBalanced);
+
+      const leftClass =
+        playerSide === 'left'
+          ? 'active-side'
+          : appState.level === 4
+            ? 'removable-side'
+            : '';
+      const rightClass =
+        playerSide === 'right'
+          ? 'active-side'
+          : appState.level === 4
+            ? 'removable-side'
+            : '';
+
+      const eqDisplay = document.getElementById('equation-display');
+      eqDisplay.innerHTML = `
+        <span class="eq-side ${leftClass}">${formatExpressionHtml(totals.leftBalls)}</span>
+        <span class="eq-center-sign" aria-label="같다">=</span>
+        <span class="eq-side ${rightClass}">${formatExpressionHtml(totals.rightBalls)}</span>
+      `;
+
+      const helperLine = document.getElementById('totals-helper-line');
+      helperLine.innerHTML = `
+        <span>왼쪽 합: <strong>${totals.leftSum}</strong></span>
+        <span aria-hidden="true">/</span>
+        <span>오른쪽 합: <strong>${totals.rightSum}</strong></span>
+      `;
+    }
+
+    function renderBallBank() {
+      const tray = document.getElementById('ball-bank-tray');
+      tray.innerHTML = '';
+
+      const available = appState.bankBalls.filter((b) => b.location === 'BANK');
+      if (available.length === 0) {
+        const note = document.createElement('span');
+        note.className = 'bank-empty-note';
+        note.textContent = '모든 후보 공을 바구니에 올렸어요. 바구니 속 공을 누르면 다시 돌아와요!';
+        tray.appendChild(note);
+      } else {
+        available.forEach((b) => {
+          tray.appendChild(createBallElement(b, { inBasket: false, compact: false }));
+        });
+      }
+    }
+
+    function renderHintBox() {
+      const hintBox = document.getElementById('hint-box');
+      if (appState.hintLevel === 0 || getTotals().isBalanced) {
+        hintBox.classList.add('hidden');
+        return;
+      }
+      hintBox.classList.remove('hidden');
+      document.getElementById('hint-text').textContent = `💡 ${buildHintMessage(appState.hintLevel)}`;
+      document.getElementById('hint-step-tag').textContent = `힌트 ${appState.hintLevel} / 3`;
+    }
+
+    function renderAll() {
+      renderHeaderAndLevels();
+      renderScale();
+      renderHoldingArea();
+      renderEquation();
+      renderBallBank();
+      renderHintBox();
+    }
+
+    /* ============================================================
+       9. INITIALIZATION
+       ============================================================ */
+    function initBalanceApp() {
+      document.querySelectorAll('.level-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setLevel(Number(btn.getAttribute('data-level')));
+        });
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', resetCurrentRound);
+      document.getElementById('btn-hint').addEventListener('click', showNextHint);
+      document.getElementById('btn-new-round').addEventListener('click', startNewRound);
+      document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
+      startNewRound();
+    }
+
+    window.BalanceEqualsApp = {
+      LEVELS,
+      appState,
+      computeAchievableSums,
+      findOneSubsetSum,
+      generateProblemForLevel,
+      validateLevel4Problem,
+      validateBallIntegrity,
+      calculateTiltAngle,
+      getTotals,
+      setLevel,
+      startNewRound,
+      resetCurrentRound,
+      moveBankBall,
+      moveOriginalBall,
+      showNextHint
+    };
+
+    window.addEventListener('DOMContentLoaded', initBalanceApp);
+  </script>
+</body>
+</html>
