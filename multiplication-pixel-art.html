@@ -1,0 +1,3394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="그림을 완성해볼까? 색깔 있는 직사각형 곱셈 조각을 만들고 배치하며 단위 구성과 곱셈의 구조를 탐색하는 초등 수학 활동." />
+  <title>그림을 완성해볼까? | Multiplication Pixel Art Explorer</title>
+  <style>
+    :root {
+      --bg-cream: #faf7f2;
+      --card-white: #ffffff;
+      --surface-soft: #f6f8fb;
+      --surface-warm: #f9f4ea;
+      --border-soft: #e2e8f0;
+      --border-warm: #e4d9c8;
+      --ink-main: #1f2d3d;
+      --ink-muted: #5b6b7c;
+      --accent-blue: #2563eb;
+      --accent-blue-dark: #1d4ed8;
+      --accent-blue-soft: #eff6ff;
+      --accent-teal: #0f8b7d;
+      --accent-teal-soft: #e8f8f5;
+      --accent-purple: #6d28d9;
+      --accent-purple-soft: #f3e8ff;
+      --accent-amber: #d97706;
+      --accent-amber-soft: #fef3c7;
+      --grid-bg-outside: #eaf0f6;
+      --grid-bg-inside: #f8f4ea;
+      --grid-line: rgba(100, 116, 139, 0.28);
+      --silhouette-stroke: #1e293b;
+      --shadow-card: 0 10px 26px rgba(31, 45, 61, 0.07);
+      --shadow-soft: 0 4px 12px rgba(31, 45, 61, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', system-ui, -apple-system, sans-serif;
+      color: var(--ink-main);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(219, 234, 254, 0.72) 0%, transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(243, 232, 255, 0.72) 0%, transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(254, 243, 199, 0.65) 0%, transparent 48%),
+        var(--bg-cream);
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: 2.5rem;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.9rem 1rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .card-box {
+      background: var(--card-white);
+      border: 2px solid var(--border-warm);
+      border-radius: 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* 1. HEADER */
+    .header-card {
+      padding: 0.95rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      min-width: 0;
+    }
+
+    .brand-emblem {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #eff6ff 0%, #f5f3ff 55%, #fef3c7 100%);
+      border: 2px solid #c7d2fe;
+      display: grid;
+      grid-template-columns: repeat(2, 14px);
+      grid-template-rows: repeat(2, 14px);
+      gap: 3px;
+      place-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
+    }
+
+    .brand-emblem span {
+      border-radius: 4px;
+      display: block;
+    }
+
+    .brand-title-wrap h1 {
+      margin: 0;
+      font-size: clamp(1.22rem, 2.5vw, 1.62rem);
+      letter-spacing: -0.035em;
+      line-height: 1.25;
+      color: var(--ink-main);
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.92rem;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.86rem;
+      font-weight: 800;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
+    }
+
+    .back-home-btn:hover {
+      background: #eef2ff;
+      border-color: #93c5fd;
+      color: var(--accent-blue-dark);
+      transform: translateY(-1px);
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      padding: 4px;
+      background: #f1f5f9;
+      border-radius: 14px;
+      border: 1.5px solid #dbe4ef;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 0.48rem 0.95rem;
+      border-radius: 10px;
+      transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--accent-blue);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+    }
+
+    .guide-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.65rem 0.95rem;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #eff6ff 0%, #f5f3ff 60%, #fef9c3 100%);
+      border: 1.5px solid #dbeafe;
+      font-size: 0.9rem;
+      color: #273b53;
+    }
+
+    .guide-banner strong {
+      color: #1e3a8a;
+    }
+
+    /* 2. CONTEXT BAR (PICTURES OR GRID SIZES) */
+    .context-bar {
+      padding: 0.75rem 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .context-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .context-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .picture-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      padding: 2px 0;
+      max-width: 100%;
+    }
+
+    .pic-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      padding: 0.36rem 0.72rem;
+      border-radius: 999px;
+      border: 1.8px solid #dce3ec;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 750;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+
+    .pic-chip:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .pic-chip.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue-dark);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .pic-chip .size-tag {
+      font-size: 0.7rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      font-weight: 700;
+    }
+
+    .pic-chip.active .size-tag {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .pic-chip.done-mark::after {
+      content: '✓';
+      font-weight: 900;
+      color: #16a34a;
+      margin-left: 2px;
+    }
+
+    .pic-chip.active.done-mark::after {
+      color: #bbf7d0;
+    }
+
+    .context-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .size-btn {
+      padding: 0.42rem 0.85rem;
+      border-radius: 11px;
+      border: 1.8px solid #dce3ec;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 800;
+      font-size: 0.85rem;
+      transition: all 0.14s;
+    }
+
+    .size-btn.active {
+      background: var(--accent-teal);
+      border-color: #0b6e63;
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(15, 139, 125, 0.24);
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      padding: 0.52rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 800;
+      transition: transform 0.12s, background-color 0.14s, border-color 0.14s, box-shadow 0.14s;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue-dark);
+      box-shadow: 0 3px 0 #1e40af;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-blue-dark);
+    }
+
+    .btn-teal {
+      background: var(--accent-teal);
+      color: #ffffff;
+      border-color: #0b6e63;
+      box-shadow: 0 3px 0 #0a5850;
+    }
+
+    .btn-teal:hover:not(:disabled) {
+      background: #0d776b;
+    }
+
+    .btn-soft {
+      background: #f8fafc;
+      color: #334155;
+      border-color: #d5dfea;
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: #eef4fb;
+      border-color: #a5c0e4;
+    }
+
+    .btn-warm {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .btn-warm:hover:not(:disabled) {
+      background: #fef3c7;
+    }
+
+    /* 3. PIECE CREATOR DOCK */
+    .creator-card {
+      padding: 1rem 1.15rem;
+      display: grid;
+      grid-template-columns: minmax(220px, 1.15fr) minmax(240px, 1.15fr) minmax(210px, 0.95fr);
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .creator-block {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 0.8rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .block-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.86rem;
+      font-weight: 850;
+      color: #273b53;
+    }
+
+    .block-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    /* Color palette */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.42rem;
+    }
+
+    .color-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 0.36rem 0.2rem;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      transition: transform 0.12s, border-color 0.14s, box-shadow 0.14s;
+    }
+
+    .color-btn:hover {
+      transform: translateY(-1px);
+      border-color: #94a3b8;
+    }
+
+    .color-btn.selected {
+      border-color: var(--accent-blue);
+      background: #eff6ff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .color-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(15, 23, 42, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .color-btn[data-color="W"] .color-dot,
+    .color-btn[data-color="Y"] .color-dot {
+      color: #1f2937;
+      text-shadow: none;
+    }
+
+    .color-btn[data-color="ERASE"] .color-dot {
+      background: repeating-linear-gradient(
+        -45deg,
+        #f8fafc,
+        #f8fafc 4px,
+        #e2e8f0 4px,
+        #e2e8f0 8px
+      );
+      color: #475569;
+      text-shadow: none;
+    }
+
+    .color-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #334155;
+      line-height: 1.1;
+    }
+
+    .palette-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: auto;
+      padding-top: 0.15rem;
+    }
+
+    .eraser-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 10px;
+      border: 1.8px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .eraser-btn.selected {
+      border-color: var(--accent-blue);
+      background: #eff6ff;
+      color: var(--accent-blue-dark);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+
+    /* Dimension controls */
+    .dim-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .dim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: #ffffff;
+      border: 1.5px solid #dde6f0;
+      border-radius: 13px;
+      padding: 0.42rem 0.6rem;
+    }
+
+    .dim-label {
+      font-size: 0.88rem;
+      font-weight: 850;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    .dim-label small {
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+    }
+
+    .step-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.8px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 1.2rem;
+      font-weight: 900;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--accent-blue);
+    }
+
+    .step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .dim-input {
+      width: 48px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.8px solid #cbd5e1;
+      background: #ffffff;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 850;
+      color: #1e293b;
+      padding: 0;
+    }
+
+    .dim-input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    .formula-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+      border: 1.8px solid #c7d2fe;
+      border-radius: 13px;
+      padding: 0.55rem 0.75rem;
+      margin-top: auto;
+    }
+
+    .formula-main {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #1e3a8a;
+      letter-spacing: -0.02em;
+    }
+
+    .formula-sub {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #4f46e5;
+    }
+
+    .rotate-btn {
+      padding: 0.42rem 0.7rem;
+      border-radius: 10px;
+      border: 1.8px solid #c7d2fe;
+      background: #ffffff;
+      color: #4338ca;
+      font-size: 0.8rem;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .rotate-btn:hover {
+      background: #eef2ff;
+    }
+
+    /* Piece preview box */
+    .preview-stage {
+      flex: 1;
+      min-height: 126px;
+      background: #ffffff;
+      border: 2px dashed #bfd2eb;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem;
+      gap: 0.45rem;
+      position: relative;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .preview-stage:hover {
+      border-color: var(--accent-blue);
+      background: #f8fbff;
+    }
+
+    .preview-stage.dragging-source {
+      opacity: 0.5;
+      cursor: grabbing;
+    }
+
+    .piece-visual-wrap {
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      grid-template-rows: auto auto;
+      align-items: center;
+      justify-items: center;
+      gap: 4px;
+    }
+
+    .piece-dim-top {
+      grid-column: 2;
+      grid-row: 1;
+      font-size: 0.72rem;
+      font-weight: 850;
+      color: #475569;
+    }
+
+    .piece-dim-left {
+      grid-column: 1;
+      grid-row: 2;
+      font-size: 0.72rem;
+      font-weight: 850;
+      color: #475569;
+      padding-right: 2px;
+    }
+
+    .piece-mini-grid {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      border: 1.8px solid rgba(30, 41, 59, 0.35);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
+    }
+
+    .piece-mini-cell {
+      border-right: 1px solid rgba(255, 255, 255, 0.48);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.48);
+    }
+
+    .piece-mini-cell.is-light {
+      border-right: 1px solid rgba(100, 116, 139, 0.35);
+      border-bottom: 1px solid rgba(100, 116, 139, 0.35);
+    }
+
+    .piece-mini-cell.is-erase {
+      background: repeating-linear-gradient(
+        -45deg,
+        #f8fafc,
+        #f8fafc 4px,
+        #e2e8f0 4px,
+        #e2e8f0 8px
+      );
+      border-right: 1px solid rgba(100, 116, 139, 0.35);
+      border-bottom: 1px solid rgba(100, 116, 139, 0.35);
+    }
+
+    .preview-tip {
+      font-size: 0.74rem;
+      font-weight: 750;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* 4. MAIN WORKSPACE (GRIDS) */
+    .workspace-card {
+      padding: 1.05rem 1.15rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .boards-container {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .boards-container.free-mode {
+      grid-template-columns: minmax(0, 520px);
+      justify-content: center;
+    }
+
+    .board-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    .board-head {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .board-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 0.98rem;
+      font-weight: 850;
+      color: var(--ink-main);
+    }
+
+    .board-meta {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      background: #f1f5f9;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+    }
+
+    .grid-frame {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      padding: 8px;
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      box-shadow: 0 8px 20px rgba(31, 45, 61, 0.08);
+    }
+
+    .grid-frame.student-frame {
+      border-color: #93c5fd;
+    }
+
+    .grid-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--grid-bg-outside);
+      user-select: none;
+    }
+
+    .pixel-grid {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      z-index: 1;
+    }
+
+    .pixel-grid.interactive {
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .pixel-cell {
+      position: relative;
+      border-right: 1px solid var(--grid-line);
+      border-bottom: 1px solid var(--grid-line);
+      transition: background-color 0.12s ease;
+    }
+
+    .pixel-cell.uncolored-inside {
+      background-color: var(--grid-bg-inside);
+    }
+
+    .pixel-cell.uncolored-outside {
+      background-color: var(--grid-bg-outside);
+    }
+
+    .pixel-cell.painted-white {
+      background-color: #ffffff;
+      box-shadow: inset 0 0 0 1.5px rgba(148, 163, 184, 0.45);
+    }
+
+    .pixel-cell.just-placed {
+      animation: cellPop 0.28s ease;
+    }
+
+    @keyframes cellPop {
+      0% { transform: scale(0.86); }
+      65% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    .preview-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .preview-box {
+      border-radius: 3px;
+      border: 2.5px dashed rgba(30, 64, 175, 0.9);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+      transition: all 0.06s linear;
+    }
+
+    .preview-box.invalid {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(245, 158, 11, 0.24),
+        rgba(245, 158, 11, 0.24) 6px,
+        rgba(254, 243, 199, 0.35) 6px,
+        rgba(254, 243, 199, 0.35) 12px
+      ) !important;
+      border: 2.5px dashed #d97706;
+    }
+
+    .silhouette-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+      overflow: visible;
+    }
+
+    /* Status & Action Bar */
+    .feedback-strip {
+      min-height: 2.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.45rem 0.9rem;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      font-size: 0.88rem;
+      font-weight: 750;
+      color: #334155;
+      transition: background-color 0.18s, border-color 0.18s;
+    }
+
+    .feedback-strip.hint {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .feedback-strip.success {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      padding-top: 0.2rem;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 0.48rem;
+      flex-wrap: wrap;
+    }
+
+    /* 5. CELEBRATION & FREE REFLECTION BANNER */
+    .celebration-card {
+      padding: 1.15rem 1.3rem;
+      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 55%, #fef9c3 100%);
+      border: 2.5px solid #6ee7b7;
+      border-radius: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      position: relative;
+      overflow: hidden;
+      animation: fadeSlideIn 0.32s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .celebration-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .celebration-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: #065f46;
+    }
+
+    .celebration-sub {
+      margin: 0.2rem 0 0;
+      font-size: 0.96rem;
+      font-weight: 750;
+      color: #1e3a8a;
+    }
+
+    .reflection-prompts {
+      margin: 0;
+      padding: 0.7rem 0.95rem 0.7rem 1.85rem;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      top: -12px;
+      animation: confettiFall 1.8s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(220px) rotate(320deg); opacity: 0; }
+    }
+
+    /* 6. HISTORY SECTION */
+    .history-card {
+      overflow: hidden;
+    }
+
+    .history-toggle {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 0.95rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      text-align: left;
+      color: var(--ink-main);
+    }
+
+    .history-toggle:hover {
+      background: #f8fafc;
+    }
+
+    .history-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .history-title {
+      font-size: 1rem;
+      font-weight: 850;
+    }
+
+    .history-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.18rem 0.62rem;
+      border-radius: 999px;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue-dark);
+    }
+
+    .chevron {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--ink-muted);
+      transition: transform 0.2s;
+    }
+
+    .history-card.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .history-body {
+      display: none;
+      padding: 0 1.2rem 1.2rem;
+      border-top: 1.5px solid #edf2f7;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .history-card.open .history-body {
+      display: flex;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+      padding-top: 0.9rem;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 0.68rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 750;
+      color: var(--ink-muted);
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--ink-main);
+    }
+
+    .overlap-note {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 0.5rem 0.78rem;
+      border-radius: 10px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 0.55rem 0.72rem;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 850;
+      font-size: 0.8rem;
+    }
+
+    .data-table td.num,
+    .data-table th.num {
+      text-align: right;
+    }
+
+    .piece-chip-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 850;
+    }
+
+    .mini-rect-icon {
+      display: inline-grid;
+      border: 1.2px solid #475569;
+      background: #dbeafe;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .action-log-details summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--accent-blue-dark);
+      padding: 0.35rem 0;
+    }
+
+    .action-log-list {
+      margin: 0.4rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .action-log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.4rem 0.65rem;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .action-log-item.undone {
+      opacity: 0.52;
+      text-decoration: line-through;
+    }
+
+    .log-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    /* 7. COMPARISON SECTION */
+    .comparison-card {
+      padding: 1.05rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      border-color: #c7d2fe;
+      background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .attempt-col {
+      background: #ffffff;
+      border: 1.8px solid #dbe4ef;
+      border-radius: 16px;
+      padding: 0.85rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .attempt-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 850;
+      color: #1e3a8a;
+      font-size: 0.94rem;
+    }
+
+    .attempt-pieces-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      font-size: 0.83rem;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    /* FLOATING DRAG GHOST */
+    .drag-ghost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.88;
+      transform: translate(-50%, -50%);
+      display: grid;
+      border: 2px solid #1d4ed8;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(30, 58, 138, 0.25);
+    }
+
+    .drag-ghost.hidden {
+      display: none;
+    }
+
+    /* CONFIRM MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 10000;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 410px;
+      background: #ffffff;
+      border-radius: 22px;
+      border: 2px solid var(--border-warm);
+      padding: 1.3rem 1.35rem;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .modal-dialog h3 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 900;
+    }
+
+    .modal-dialog p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.55rem;
+      margin-top: 0.2rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 920px) {
+      .creator-card {
+        grid-template-columns: 1fr 1fr;
+      }
+      .creator-preview-block {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app-shell {
+        padding: 0.65rem 0.7rem 2rem;
+        gap: 0.75rem;
+      }
+      .creator-card {
+        grid-template-columns: 1fr;
+        padding: 0.85rem;
+      }
+      .boards-container {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .grid-frame {
+        max-width: min(100%, 420px);
+        padding: 6px;
+      }
+      .header-card {
+        padding: 0.85rem 0.95rem;
+      }
+      .context-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .context-left {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .picture-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100%;
+        max-width: 100%;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="card-box header-card">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-emblem" aria-hidden="true">
+            <span style="background:#ef4444"></span>
+            <span style="background:#facc15"></span>
+            <span style="background:#3b82f6"></span>
+            <span style="background:#22c55e"></span>
+          </div>
+          <div class="brand-title-wrap">
+            <h1>그림을 완성해볼까?</h1>
+            <p class="brand-subtitle">Multiplication Pixel Art Explorer · Radix Math Lab</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="mode-switcher" role="tablist" aria-label="활동 모드 선택">
+            <button type="button" id="btn-mode-challenge" class="mode-btn active" role="tab" aria-selected="true">그림 완성 도전</button>
+            <button type="button" id="btn-mode-free" class="mode-btn" role="tab" aria-selected="false">자유롭게 색칠하기</button>
+          </div>
+          <a href="./index.html" id="btn-back-home" class="back-home-btn">⬅️ 돌아가기</a>
+        </div>
+      </div>
+      <div class="guide-banner" id="guide-banner">
+        <span><strong>곱셈 조각을 만들어 그림을 색칠해볼까?</strong> 색을 고르고, 세로와 가로 칸 수를 정해봐! 만든 조각을 그림판에 놓으면 한 번에 여러 칸을 색칠할 수 있어.</span>
+      </div>
+    </header>
+
+    <!-- CONTEXT BAR -->
+    <section class="card-box context-bar" aria-label="그림 및 격자 크기 선택">
+      <div class="context-left" id="challenge-controls">
+        <span class="context-label">도전 그림</span>
+        <div class="picture-strip" id="picture-strip" role="listbox" aria-label="픽셀 아트 그림 목록"></div>
+      </div>
+      <div class="context-right" id="challenge-right-controls">
+        <button type="button" id="btn-new-picture" class="btn btn-warm">🎲 새 그림</button>
+      </div>
+
+      <div class="context-left hidden" id="free-controls">
+        <span class="context-label">그림판 크기</span>
+        <div class="toolbar-group" id="grid-size-group">
+          <button type="button" class="size-btn" data-size="8">8 × 8</button>
+          <button type="button" class="size-btn active" data-size="10">10 × 10</button>
+          <button type="button" class="size-btn" data-size="12">12 × 12</button>
+          <button type="button" class="size-btn" data-size="16">16 × 16</button>
+        </div>
+      </div>
+      <div class="context-right hidden" id="free-right-controls">
+        <button type="button" id="btn-free-finish" class="btn btn-teal">✨ 완성했어요! 돌아보기</button>
+      </div>
+    </section>
+
+    <!-- MULTIPLICATION PIECE CREATOR -->
+    <section class="card-box creator-card" aria-label="곱셈 조각 만들기">
+      <!-- 1. Color Selection -->
+      <div class="creator-block">
+        <div class="block-title">
+          <span>1. 색깔 고르기</span>
+          <span class="block-badge" id="selected-color-label">선택한 색: 빨강</span>
+        </div>
+        <div class="palette-grid" id="palette-grid" role="radiogroup" aria-label="색깔 팔레트"></div>
+        <div class="palette-footer">
+          <button type="button" id="btn-eraser" class="eraser-btn" data-color="ERASE" aria-pressed="false">🧽 지우기 (빈칸 조각)</button>
+        </div>
+      </div>
+
+      <!-- 2. Dimensions -->
+      <div class="creator-block">
+        <div class="block-title">
+          <span>2. 조각 만들기</span>
+          <span class="block-badge" id="max-dim-label">최대 8칸</span>
+        </div>
+        <div class="dim-controls">
+          <div class="dim-row">
+            <label class="dim-label" for="input-rows">세로 <small>(줄 수)</small></label>
+            <div class="stepper">
+              <button type="button" id="btn-rows-minus" class="step-btn" aria-label="세로 1 줄이기">−</button>
+              <input type="text" inputmode="numeric" id="input-rows" class="dim-input" value="2" aria-label="세로 칸 수" />
+              <span class="dim-label">칸</span>
+              <button type="button" id="btn-rows-plus" class="step-btn" aria-label="세로 1 늘리기">+</button>
+            </div>
+          </div>
+          <div class="dim-row">
+            <label class="dim-label" for="input-cols">가로 <small>(한 줄 칸 수)</small></label>
+            <div class="stepper">
+              <button type="button" id="btn-cols-minus" class="step-btn" aria-label="가로 1 줄이기">−</button>
+              <input type="text" inputmode="numeric" id="input-cols" class="dim-input" value="3" aria-label="가로 칸 수" />
+              <span class="dim-label">칸</span>
+              <button type="button" id="btn-cols-plus" class="step-btn" aria-label="가로 1 늘리기">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="formula-bar">
+          <div>
+            <div class="formula-main" id="formula-readout">2 × 3 = 6칸</div>
+            <div class="formula-sub" id="formula-sub">세로 2줄, 한 줄에 3칸씩</div>
+          </div>
+          <button type="button" id="btn-rotate" class="rotate-btn">🔄 회전하기</button>
+        </div>
+      </div>
+
+      <!-- 3. Piece Visual Preview -->
+      <div class="creator-block creator-preview-block">
+        <div class="block-title">
+          <span>3. 만든 곱셈 조각</span>
+          <span class="block-badge">끌어서 놓기 가능</span>
+        </div>
+        <div class="preview-stage" id="piece-drag-source" tabindex="0" aria-label="만든 곱셈 조각 미리보기. 그림판으로 끌어서 놓거나 그림판의 칸을 눌러 배치할 수 있습니다.">
+          <div class="piece-visual-wrap">
+            <span class="piece-dim-top" id="preview-dim-top">가로 3</span>
+            <span class="piece-dim-left" id="preview-dim-left">세로 2</span>
+            <div class="piece-mini-grid" id="piece-mini-grid"></div>
+          </div>
+          <span class="preview-tip">조각을 그림판으로 끌거나, 놓고 싶은 칸을 눌러봐!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CELEBRATION / FREE REFLECTION BANNER -->
+    <section id="celebration-banner" class="celebration-card hidden" aria-live="polite">
+      <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+      <div class="celebration-head">
+        <div>
+          <h2 class="celebration-title" id="celebration-title">와! 그림을 완성했어!</h2>
+          <p class="celebration-sub" id="celebration-sub">어떤 곱셈 조각을 사용했는지 살펴볼까?</p>
+        </div>
+        <div class="toolbar-group" id="celebration-actions">
+          <button type="button" id="btn-retry-another-way" class="btn btn-primary">🔁 다른 방법으로 다시 색칠하기</button>
+          <button type="button" id="btn-celebration-new-pic" class="btn btn-warm">🎲 새 그림</button>
+        </div>
+      </div>
+      <ul class="reflection-prompts hidden" id="free-reflection-prompts">
+        <li>가장 많이 사용한 조각은 무엇이야?</li>
+        <li>같은 부분을 다른 조각으로도 색칠할 수 있을까?</li>
+        <li>한 조각의 크기를 바꾸면 색칠되는 칸은 어떻게 달라질까?</li>
+      </ul>
+    </section>
+
+    <!-- MAIN PIXEL ART WORKSPACE -->
+    <main class="card-box workspace-card">
+      <div class="boards-container" id="boards-container">
+        <!-- LEFT: STUDENT CANVAS -->
+        <div class="board-panel">
+          <div class="board-head">
+            <span class="board-title" id="student-board-title">🎨 내 그림판</span>
+            <span class="board-meta" id="student-board-meta">8 × 8 · 도전 1회</span>
+          </div>
+          <div class="grid-frame student-frame">
+            <div class="grid-inner" id="student-grid-inner">
+              <div class="pixel-grid interactive" id="student-grid" role="grid" aria-label="내 그림판"></div>
+              <div class="preview-overlay" id="preview-overlay" aria-hidden="true"></div>
+              <svg class="silhouette-svg" id="student-silhouette" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: REFERENCE CANVAS (CHALLENGE MODE ONLY) -->
+        <div class="board-panel" id="reference-panel">
+          <div class="board-head">
+            <span class="board-title" id="reference-board-title">🖼️ 완성 그림 (사과)</span>
+            <span class="board-meta" id="reference-board-meta">목표 그림</span>
+          </div>
+          <div class="grid-frame">
+            <div class="grid-inner">
+              <div class="pixel-grid" id="reference-grid" role="img" aria-label="완성 그림"></div>
+              <svg class="silhouette-svg" id="reference-silhouette" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-strip" id="feedback-strip" role="status" aria-live="polite">
+        원하는 색과 세로·가로 칸 수를 고른 뒤, 왼쪽 그림판에 곱셈 조각을 놓아봐!
+      </div>
+
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <button type="button" id="btn-undo" class="btn btn-soft" disabled>↩️ 한 단계 되돌리기</button>
+          <button type="button" id="btn-redo" class="btn btn-soft" disabled>↪️ 다시 실행하기</button>
+          <button type="button" id="btn-clear" class="btn btn-soft">🧹 처음부터 다시 색칠하기</button>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" id="btn-export-png" class="btn btn-soft">💾 그림 저장하기</button>
+          <button type="button" id="btn-export-json" class="btn btn-soft">📄 활동 기록 저장하기</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- PIECE HISTORY SECTION -->
+    <section class="card-box history-card open" id="history-card" aria-label="내가 사용한 곱셈 조각">
+      <button type="button" class="history-toggle" id="btn-history-toggle" aria-expanded="true" aria-controls="history-body">
+        <div class="history-title-wrap">
+          <span class="history-title">🧩 내가 사용한 곱셈 조각</span>
+          <span class="history-pill" id="history-summary-pill">총 사용한 조각: 0개</span>
+        </div>
+        <span class="chevron" aria-hidden="true">▼</span>
+      </button>
+      <div class="history-body" id="history-body">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">총 사용한 조각</span>
+            <span class="stat-value" id="stat-total-pieces">0개</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">조각으로 색칠을 시도한 칸</span>
+            <span class="stat-value" id="stat-attempted-area">0칸</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">현재 색칠된 서로 다른 칸</span>
+            <span class="stat-value" id="stat-unique-cells">0칸</span>
+          </div>
+        </div>
+        <div class="overlap-note hidden" id="overlap-note">
+          겹쳐서 다시 색칠하거나 지운 칸이 있어서 <strong>조각으로 색칠을 시도한 칸</strong>과 <strong>현재 색칠된 서로 다른 칸</strong>이 다를 수 있어요.
+        </div>
+        <div id="history-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>곱셈 조각</th>
+                <th class="num">사용 횟수</th>
+                <th class="num">색칠한 칸</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body">
+              <tr><td colspan="3" style="text-align:center;color:#64748b;padding:0.9rem;">아직 놓은 곱셈 조각이 없어요.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details class="action-log-details" id="action-log-details">
+          <summary>놓아 본 순서 자세히 보기 (<span id="action-log-count">0</span>개 기록)</summary>
+          <ul class="action-log-list" id="action-log-list"></ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- ATTEMPT COMPARISON SECTION (SHOWN AFTER >= 2 COMPLETED ATTEMPTS ON SAME PICTURE) -->
+    <section class="card-box comparison-card hidden" id="comparison-section" aria-label="같은 그림 다른 방법 비교하기">
+      <div class="celebration-head">
+        <div>
+          <h2 style="margin:0;font-size:1.12rem;color:#1e3a8a;">🔍 같은 그림, 다른 방법 비교하기</h2>
+          <p style="margin:0.18rem 0 0;font-size:0.88rem;color:#475569;font-weight:700;">같은 그림을 다른 곱셈 조각으로도 완성했네!</p>
+        </div>
+      </div>
+      <div class="comparison-grid" id="comparison-grid"></div>
+      <ul class="reflection-prompts">
+        <li>같은 그림을 다른 곱셈 조각으로도 완성했네!</li>
+        <li>이번에는 어떤 조각을 다르게 사용했어?</li>
+        <li>두 방법에서 같은 점은 무엇일까?</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- FLOATING DRAG GHOST -->
+  <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true"></div>
+
+  <!-- FRIENDLY CONFIRMATION MODAL -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-dialog">
+      <h3 id="confirm-modal-title">잠깐만요!</h3>
+      <p id="confirm-modal-message">지금 색칠하던 그림이 사라질 수 있어요. 계속할까요?</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-modal-cancel" class="btn btn-soft">계속 색칠하기</button>
+        <button type="button" id="btn-modal-confirm" class="btn btn-primary">이동할게요</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+       * 1. COLOR PALETTE DEFINITIONS
+       * ========================================================================= */
+      const COLORS = [
+        { id: 'R', name: '빨강', hex: '#ef4444' },
+        { id: 'O', name: '주황', hex: '#f97316' },
+        { id: 'Y', name: '노랑', hex: '#facc15' },
+        { id: 'G', name: '초록', hex: '#22c55e' },
+        { id: 'B', name: '파랑', hex: '#3b82f6' },
+        { id: 'P', name: '보라', hex: '#a855f7' },
+        { id: 'K', name: '분홍', hex: '#f472b6' },
+        { id: 'N', name: '갈색', hex: '#92400e' },
+        { id: 'D', name: '검정', hex: '#1f2937' },
+        { id: 'W', name: '흰색', hex: '#ffffff' }
+      ];
+
+      const COLOR_MAP = Object.fromEntries(COLORS.map((c) => [c.id, c]));
+
+      /* =========================================================================
+       * 2. ORIGINAL PIXEL-ART PICTURE LIBRARY (12 PICTURES, 8x8 / 10x10 / 12x12 / 16x16)
+       *    '.' = blank background (null), letters = COLOR_MAP keys
+       * ========================================================================= */
+      const RAW_PICTURES = [
+        {
+          id: 'apple',
+          name: '사과',
+          icon: '🍎',
+          gridSize: 8,
+          rows: [
+            '....GG..',
+            '...NG...',
+            '..RRRR..',
+            '.RRRRRR.',
+            '.RRRRRR.',
+            '.RRRRRR.',
+            '..RRRR..',
+            '........'
+          ]
+        },
+        {
+          id: 'house',
+          name: '집',
+          icon: '🏠',
+          gridSize: 8,
+          rows: [
+            '...RR...',
+            '..RRRR..',
+            '.RRRRRR.',
+            'RRRRRRRR',
+            '.YYYYYY.',
+            '.YBBYNY.',
+            '.YBBYNY.',
+            '.YYYYNY.'
+          ]
+        },
+        {
+          id: 'strawberry',
+          name: '딸기',
+          icon: '🍓',
+          gridSize: 8,
+          rows: [
+            '...GG...',
+            '..GGGG..',
+            '.RRRRRR.',
+            '.RYRRYR.',
+            '.RRRRRR.',
+            '..RYRR..',
+            '..RRRR..',
+            '...RR...'
+          ]
+        },
+        {
+          id: 'mushroom',
+          name: '버섯',
+          icon: '🍄',
+          gridSize: 8,
+          rows: [
+            '..RRRR..',
+            '.RWRRWR.',
+            'RRRRRRRR',
+            'RRRRRRRR',
+            '..YYYY..',
+            '..YYYY..',
+            '..YYYY..',
+            '........'
+          ]
+        },
+        {
+          id: 'flower',
+          name: '꽃',
+          icon: '🌸',
+          gridSize: 10,
+          rows: [
+            '...KKKK...',
+            '..KKKKKK..',
+            '..KKYYKK..',
+            '..KKYYKK..',
+            '..KKKKKK..',
+            '...KKKK...',
+            '....GG....',
+            '..GGGGGG..',
+            '...GGGG...',
+            '....GG....'
+          ]
+        },
+        {
+          id: 'fish',
+          name: '물고기',
+          icon: '🐟',
+          gridSize: 10,
+          rows: [
+            '..........',
+            '....OOOO..',
+            '...BBBBBB.',
+            '.O.BBBWDB.',
+            '.OOBBBBBB.',
+            '.OOBBBBBB.',
+            '.O.BBBBBB.',
+            '....OOOO..',
+            '..........',
+            '..........'
+          ]
+        },
+        {
+          id: 'penguin',
+          name: '펭귄',
+          icon: '🐧',
+          gridSize: 10,
+          rows: [
+            '...DDDD...',
+            '..DDDDDD..',
+            '..DWDDWD..',
+            '..DDOODD..',
+            '..DDWWDD..',
+            '.DDWWWWDD.',
+            '.DDWWWWDD.',
+            '..DWWWWD..',
+            '..DDDDDD..',
+            '..OO..OO..'
+          ]
+        },
+        {
+          id: 'cat',
+          name: '고양이',
+          icon: '🐱',
+          gridSize: 10,
+          rows: [
+            '.OO....OO.',
+            '.OKOOOOKO.',
+            '.OOOOOOOO.',
+            '.OODYYDOO.',
+            '.OOYYYYOO.',
+            '.OOYKKYOO.',
+            '..OYYYYO..',
+            '..OOOOOO..',
+            '..........',
+            '..........'
+          ]
+        },
+        {
+          id: 'dog',
+          name: '강아지',
+          icon: '🐶',
+          gridSize: 10,
+          rows: [
+            '..NNNNNN..',
+            '.NNYYYYNN.',
+            '.NYDYYDYN.',
+            '.NYYYYYYN.',
+            '.NYYDDYYN.',
+            '.NNYKKYNN.',
+            '.NNYYYYNN.',
+            '...NNNN...',
+            '..........',
+            '..........'
+          ]
+        },
+        {
+          id: 'butterfly',
+          name: '나비',
+          icon: '🦋',
+          gridSize: 10,
+          rows: [
+            '...D..D...',
+            '.PPPDDPPP.',
+            '.PYPDDPYP.',
+            '.PPPDDPPP.',
+            '..KKDDKK..',
+            '.KKKDDKKK.',
+            '.KYKDDKYK.',
+            '.KKKDDKKK.',
+            '....DD....',
+            '..........'
+          ]
+        },
+        {
+          id: 'rocket',
+          name: '로켓',
+          icon: '🚀',
+          gridSize: 12,
+          rows: [
+            '.....RR.....',
+            '....RRRR....',
+            '...RRRRRR...',
+            '...WWWWWW...',
+            '...WWBBWW...',
+            '...WWBBWW...',
+            '...WWWWWW...',
+            '..RWWWWWWR..',
+            '.RRWWWWWWRR.',
+            '.RR..OO..RR.',
+            '....OYYO....',
+            '.....YY.....'
+          ]
+        },
+        {
+          id: 'castle',
+          name: '무지개 성',
+          icon: '🏰',
+          gridSize: 16,
+          rows: [
+            '..R..........R..',
+            '..RR........RR..',
+            '.BBBB......BBBB.',
+            '.BBBB......BBBB.',
+            '.BBBB.P..P.BBBB.',
+            '.BBBB.PPPP.BBBB.',
+            '.BBBBBBBBBBBBBB.',
+            '.BBYBBBBBBBBYBB.',
+            '.BBYBBBBBBBBYBB.',
+            '.BBBBBBBBBBBBBB.',
+            '.BBBBBBNNBBBBBB.',
+            '.BBBBBBNNBBBBBB.',
+            '.BBBBBBNNBBBBBB.',
+            '.BBBBBBNNBBBBBB.',
+            'GGGGGGGGGGGGGGGG',
+            'GGGGGGGGGGGGGGGG'
+          ]
+        }
+      ];
+
+      function parseMatrix(rows, gridSize) {
+        if (rows.length !== gridSize) {
+          throw new Error('Invalid row count for gridSize ' + gridSize);
+        }
+        return rows.map((rowStr) => {
+          if (rowStr.length !== gridSize) {
+            throw new Error('Invalid row width: ' + rowStr);
+          }
+          return rowStr.split('').map((ch) => (ch === '.' ? null : ch));
+        });
+      }
+
+      /**
+       * Mathematically computes outer silhouette boundary edges directly from targetMatrix.
+       * Does not expose internal color boundaries.
+       */
+      function computeOutlineEdges(matrix) {
+        const n = matrix.length;
+        const edges = [];
+        const filled = (r, c) => r >= 0 && r < n && c >= 0 && c < n && matrix[r][c] !== null;
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (!filled(r, c)) continue;
+            if (!filled(r - 1, c)) edges.push({ x1: c, y1: r, x2: c + 1, y2: r });
+            if (!filled(r + 1, c)) edges.push({ x1: c, y1: r + 1, x2: c + 1, y2: r + 1 });
+            if (!filled(r, c - 1)) edges.push({ x1: c, y1: r, x2: c, y2: r + 1 });
+            if (!filled(r, c + 1)) edges.push({ x1: c + 1, y1: r, x2: c + 1, y2: r + 1 });
+          }
+        }
+        return edges;
+      }
+
+      const PICTURES = RAW_PICTURES.map((raw) => {
+        const targetMatrix = parseMatrix(raw.rows, raw.gridSize);
+        const outlineEdges = computeOutlineEdges(targetMatrix);
+        let filledCount = 0;
+        for (let r = 0; r < raw.gridSize; r++) {
+          for (let c = 0; c < raw.gridSize; c++) {
+            if (targetMatrix[r][c] !== null) filledCount++;
+          }
+        }
+        return {
+          id: raw.id,
+          name: raw.name,
+          icon: raw.icon,
+          gridSize: raw.gridSize,
+          targetMatrix,
+          outlineEdges,
+          filledCount
+        };
+      });
+
+      const PICTURE_MAP = Object.fromEntries(PICTURES.map((p) => [p.id, p]));
+
+      /* =========================================================================
+       * 3. APPLICATION STATE (SINGLE SOURCE OF TRUTH)
+       * ========================================================================= */
+      let actionIdSeq = 1;
+
+      function createEmptyMatrix(n) {
+        return Array.from({ length: n }, () => Array(n).fill(null));
+      }
+
+      function cloneMatrix(matrix) {
+        return matrix.map((row) => row.slice());
+      }
+
+      const state = {
+        mode: 'challenge',          // 'challenge' | 'free'
+        pictureId: PICTURES[0].id,
+        gridSize: PICTURES[0].gridSize,
+        freeGridSize: 10,
+        targetMatrix: cloneMatrix(PICTURES[0].targetMatrix),
+        outlineEdges: PICTURES[0].outlineEdges,
+        canvasMatrix: createEmptyMatrix(PICTURES[0].gridSize),
+        selectedColor: 'R',         // COLOR_MAP key or null (eraser)
+        pieceRows: 2,
+        pieceCols: 3,
+        previewAnchor: null,        // { row, col, valid } | null
+        undoStack: [],              // active placement actions
+        redoStack: [],              // undone placement actions
+        allActions: [],             // complete placement action records in current attempt
+        eventLog: [],               // chronological place/undo/redo/reset events
+        attemptNumber: 1,
+        completed: false,
+        freeReflected: false,
+        completedAttemptsByPic: {}, // { [pictureId]: AttemptSummary[] }
+        isDraggingPiece: false,
+        dragSource: null            // 'preview' | 'canvas' | null
+      };
+
+      /* =========================================================================
+       * 4. DOM REFERENCES
+       * ========================================================================= */
+      const els = {
+        btnModeChallenge: document.getElementById('btn-mode-challenge'),
+        btnModeFree: document.getElementById('btn-mode-free'),
+        guideBanner: document.getElementById('guide-banner'),
+        challengeControls: document.getElementById('challenge-controls'),
+        challengeRightControls: document.getElementById('challenge-right-controls'),
+        freeControls: document.getElementById('free-controls'),
+        freeRightControls: document.getElementById('free-right-controls'),
+        pictureStrip: document.getElementById('picture-strip'),
+        btnNewPicture: document.getElementById('btn-new-picture'),
+        gridSizeGroup: document.getElementById('grid-size-group'),
+        btnFreeFinish: document.getElementById('btn-free-finish'),
+        paletteGrid: document.getElementById('palette-grid'),
+        selectedColorLabel: document.getElementById('selected-color-label'),
+        btnEraser: document.getElementById('btn-eraser'),
+        maxDimLabel: document.getElementById('max-dim-label'),
+        btnRowsMinus: document.getElementById('btn-rows-minus'),
+        btnRowsPlus: document.getElementById('btn-rows-plus'),
+        inputRows: document.getElementById('input-rows'),
+        btnColsMinus: document.getElementById('btn-cols-minus'),
+        btnColsPlus: document.getElementById('btn-cols-plus'),
+        inputCols: document.getElementById('input-cols'),
+        formulaReadout: document.getElementById('formula-readout'),
+        formulaSub: document.getElementById('formula-sub'),
+        btnRotate: document.getElementById('btn-rotate'),
+        pieceDragSource: document.getElementById('piece-drag-source'),
+        pieceMiniGrid: document.getElementById('piece-mini-grid'),
+        previewDimTop: document.getElementById('preview-dim-top'),
+        previewDimLeft: document.getElementById('preview-dim-left'),
+        boardsContainer: document.getElementById('boards-container'),
+        studentBoardTitle: document.getElementById('student-board-title'),
+        studentBoardMeta: document.getElementById('student-board-meta'),
+        studentGridInner: document.getElementById('student-grid-inner'),
+        studentGrid: document.getElementById('student-grid'),
+        previewOverlay: document.getElementById('preview-overlay'),
+        studentSilhouette: document.getElementById('student-silhouette'),
+        referencePanel: document.getElementById('reference-panel'),
+        referenceBoardTitle: document.getElementById('reference-board-title'),
+        referenceBoardMeta: document.getElementById('reference-board-meta'),
+        referenceGrid: document.getElementById('reference-grid'),
+        referenceSilhouette: document.getElementById('reference-silhouette'),
+        feedbackStrip: document.getElementById('feedback-strip'),
+        btnUndo: document.getElementById('btn-undo'),
+        btnRedo: document.getElementById('btn-redo'),
+        btnClear: document.getElementById('btn-clear'),
+        btnExportPng: document.getElementById('btn-export-png'),
+        btnExportJson: document.getElementById('btn-export-json'),
+        celebrationBanner: document.getElementById('celebration-banner'),
+        confettiLayer: document.getElementById('confetti-layer'),
+        celebrationTitle: document.getElementById('celebration-title'),
+        celebrationSub: document.getElementById('celebration-sub'),
+        celebrationActions: document.getElementById('celebration-actions'),
+        btnRetryAnotherWay: document.getElementById('btn-retry-another-way'),
+        btnCelebrationNewPic: document.getElementById('btn-celebration-new-pic'),
+        freeReflectionPrompts: document.getElementById('free-reflection-prompts'),
+        historyCard: document.getElementById('history-card'),
+        btnHistoryToggle: document.getElementById('btn-history-toggle'),
+        historySummaryPill: document.getElementById('history-summary-pill'),
+        statTotalPieces: document.getElementById('stat-total-pieces'),
+        statAttemptedArea: document.getElementById('stat-attempted-area'),
+        statUniqueCells: document.getElementById('stat-unique-cells'),
+        overlapNote: document.getElementById('overlap-note'),
+        historyTableBody: document.getElementById('history-table-body'),
+        actionLogCount: document.getElementById('action-log-count'),
+        actionLogList: document.getElementById('action-log-list'),
+        comparisonSection: document.getElementById('comparison-section'),
+        comparisonGrid: document.getElementById('comparison-grid'),
+        dragGhost: document.getElementById('drag-ghost'),
+        confirmModal: document.getElementById('confirm-modal'),
+        confirmModalTitle: document.getElementById('confirm-modal-title'),
+        confirmModalMessage: document.getElementById('confirm-modal-message'),
+        btnModalCancel: document.getElementById('btn-modal-cancel'),
+        btnModalConfirm: document.getElementById('btn-modal-confirm')
+      };
+
+      /* =========================================================================
+       * 5. HELPER FUNCTIONS (MATH, VALIDATION, MODAL)
+       * ========================================================================= */
+      let pendingModalConfirm = null;
+
+      function openConfirmModal(title, message, confirmText, onConfirm) {
+        els.confirmModalTitle.textContent = title;
+        els.confirmModalMessage.textContent = message;
+        els.btnModalConfirm.textContent = confirmText || '계속할게요';
+        pendingModalConfirm = onConfirm;
+        els.confirmModal.classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        els.confirmModal.classList.add('hidden');
+        pendingModalConfirm = null;
+      }
+
+      function hasUnfinishedDrawing() {
+        return state.undoStack.length > 0 && !state.completed;
+      }
+
+      function setFeedback(text, tone) {
+        els.feedbackStrip.textContent = text;
+        els.feedbackStrip.className = 'feedback-strip' + (tone ? ' ' + tone : '');
+      }
+
+      function countDistinctColoredCells(matrix) {
+        let count = 0;
+        for (let r = 0; r < matrix.length; r++) {
+          for (let c = 0; c < matrix[r].length; c++) {
+            if (matrix[r][c] !== null) count++;
+          }
+        }
+        return count;
+      }
+
+      function isCanvasMatchingTarget() {
+        if (state.mode !== 'challenge' || !state.targetMatrix) return false;
+        const n = state.gridSize;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (state.canvasMatrix[r][c] !== state.targetMatrix[r][c]) {
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      function canPlaceAt(row, col, rows = state.pieceRows, cols = state.pieceCols) {
+        return (
+          Number.isInteger(row) &&
+          Number.isInteger(col) &&
+          Number.isInteger(rows) &&
+          Number.isInteger(cols) &&
+          rows >= 1 &&
+          cols >= 1 &&
+          rows <= state.gridSize &&
+          cols <= state.gridSize &&
+          row >= 0 &&
+          col >= 0 &&
+          row + rows <= state.gridSize &&
+          col + cols <= state.gridSize
+        );
+      }
+
+      function clampDimensionsToGrid() {
+        if (state.pieceRows > state.gridSize) state.pieceRows = state.gridSize;
+        if (state.pieceCols > state.gridSize) state.pieceCols = state.gridSize;
+        if (state.pieceRows < 1) state.pieceRows = 1;
+        if (state.pieceCols < 1) state.pieceCols = 1;
+      }
+
+      function summarizeActivePieces(actions) {
+        // Group strictly by orientation (rows x cols) and whether eraser or color piece
+        const map = new Map();
+        let totalPieces = 0;
+        let attemptedAreaSum = 0;
+
+        for (const act of actions) {
+          totalPieces += 1;
+          attemptedAreaSum += act.area;
+          const isEraser = act.colorId === null;
+          const key = `${act.rows}x${act.cols}${isEraser ? ':erase' : ''}`;
+          if (!map.has(key)) {
+            map.set(key, {
+              rows: act.rows,
+              cols: act.cols,
+              isEraser,
+              count: 0,
+              totalArea: 0
+            });
+          }
+          const entry = map.get(key);
+          entry.count += 1;
+          entry.totalArea += act.area;
+        }
+
+        const breakdown = Array.from(map.values()).sort((a, b) => {
+          if (a.isEraser !== b.isEraser) return a.isEraser ? 1 : -1;
+          if (a.rows !== b.rows) return a.rows - b.rows;
+          return a.cols - b.cols;
+        });
+
+        return { totalPieces, attemptedAreaSum, breakdown };
+      }
+
+      /* =========================================================================
+       * 6. CORE PLACEMENT, UNDO, REDO, RESET ACTIONS
+       * ========================================================================= */
+      function placePiece(startRow, startCol) {
+        const rows = state.pieceRows;
+        const cols = state.pieceCols;
+
+        if (!canPlaceAt(startRow, startCol, rows, cols)) {
+          state.previewAnchor = { row: startRow, col: startCol, valid: false };
+          renderPreviewOverlay();
+          setFeedback('조각이 그림판 밖으로 나가요. 안쪽 칸에 놓아볼까?', 'hint');
+          return false;
+        }
+
+        const colorId = state.selectedColor;
+        const colorName = colorId ? COLOR_MAP[colorId].name : '지우기(빈칸)';
+        const previousCells = [];
+
+        for (let dr = 0; dr < rows; dr++) {
+          for (let dc = 0; dc < cols; dc++) {
+            const r = startRow + dr;
+            const c = startCol + dc;
+            previousCells.push({ r, c, prevColor: state.canvasMatrix[r][c] });
+            state.canvasMatrix[r][c] = colorId;
+          }
+        }
+
+        const action = {
+          actionId: 'act-' + (actionIdSeq++),
+          order: state.allActions.length + 1,
+          timestamp: new Date().toISOString(),
+          type: 'place',
+          colorId,
+          colorName,
+          rows,
+          cols,
+          area: rows * cols,
+          row: startRow,
+          col: startCol,
+          previousCells,
+          undone: false
+        };
+
+        // Any previously undone actions on redoStack remain marked undone in allActions
+        state.redoStack = [];
+        state.undoStack.push(action);
+        state.allActions.push(action);
+        state.eventLog.push({
+          type: 'place',
+          actionId: action.actionId,
+          timestamp: action.timestamp,
+          colorId,
+          rows,
+          cols,
+          area: action.area,
+          row: startRow,
+          col: startCol
+        });
+
+        state.freeReflected = false;
+
+        // Animate newly placed cells
+        renderStudentCells(previousCells.map((p) => `${p.r},${p.c}`));
+        checkCompletionAndUpdateUI(action);
+        return true;
+      }
+
+      function undoLastPlacement() {
+        if (state.undoStack.length === 0) return false;
+        const action = state.undoStack.pop();
+        action.undone = true;
+
+        for (const cell of action.previousCells) {
+          state.canvasMatrix[cell.r][cell.c] = cell.prevColor;
+        }
+
+        state.redoStack.push(action);
+        state.eventLog.push({
+          type: 'undo',
+          actionId: action.actionId,
+          timestamp: new Date().toISOString()
+        });
+
+        state.completed = isCanvasMatchingTarget();
+        renderStudentCells();
+        updateAllMetaUI();
+        setFeedback(`방금 놓은 ${action.rows} × ${action.cols} 조각을 되돌렸어요.`, '');
+        return true;
+      }
+
+      function redoLastPlacement() {
+        if (state.redoStack.length === 0) return false;
+        const action = state.redoStack.pop();
+        action.undone = false;
+
+        for (const cell of action.previousCells) {
+          state.canvasMatrix[cell.r][cell.c] = action.colorId;
+        }
+
+        state.undoStack.push(action);
+        state.eventLog.push({
+          type: 'redo',
+          actionId: action.actionId,
+          timestamp: new Date().toISOString()
+        });
+
+        renderStudentCells(action.previousCells.map((p) => `${p.r},${p.c}`));
+        checkCompletionAndUpdateUI(action, true);
+        return true;
+      }
+
+      function resetCurrentCanvas(incrementAttempt) {
+        state.canvasMatrix = createEmptyMatrix(state.gridSize);
+        state.undoStack = [];
+        state.redoStack = [];
+        state.allActions = [];
+        state.eventLog = [
+          {
+            type: incrementAttempt ? 'new_attempt' : 'reset',
+            timestamp: new Date().toISOString()
+          }
+        ];
+        state.completed = false;
+        state.freeReflected = false;
+        state.previewAnchor = null;
+        if (incrementAttempt) {
+          state.attemptNumber += 1;
+        }
+
+        renderStudentCells();
+        renderPreviewOverlay();
+        updateAllMetaUI();
+        setFeedback(
+          incrementAttempt
+            ? `도전 ${state.attemptNumber}회를 시작해요! 이번에는 어떤 곱셈 조각을 써 볼까?`
+            : '그림판을 깨끗하게 비웠어요. 새로운 곱셈 조각으로 시작해봐!',
+          ''
+        );
+      }
+
+      function checkCompletionAndUpdateUI(lastAction, wasRedo) {
+        const nowCompleted = isCanvasMatchingTarget();
+        const justCompleted = nowCompleted && !state.completed;
+        state.completed = nowCompleted;
+
+        if (justCompleted) {
+          recordCompletedAttempt();
+          triggerConfetti();
+          els.historyCard.classList.add('open');
+          els.btnHistoryToggle.setAttribute('aria-expanded', 'true');
+          setFeedback('와! 모든 칸을 정확히 완성했어! 사용한 곱셈 조각을 살펴볼까?', 'success');
+        } else if (lastAction) {
+          const verb = wasRedo ? '다시 놓았어요' : '놓았어요';
+          setFeedback(
+            `${lastAction.colorName} ${lastAction.rows} × ${lastAction.cols} (${lastAction.area}칸) 조각을 ${lastAction.row + 1}행 ${lastAction.col + 1}열에 ${verb}!`,
+            ''
+          );
+        }
+
+        updateAllMetaUI();
+      }
+
+      function recordCompletedAttempt() {
+        if (state.mode !== 'challenge') return;
+        const picId = state.pictureId;
+        if (!state.completedAttemptsByPic[picId]) {
+          state.completedAttemptsByPic[picId] = [];
+        }
+        const list = state.completedAttemptsByPic[picId];
+        // Avoid duplicating same attempt number if user undid & redid on already-recorded attempt
+        const existingIdx = list.findIndex((a) => a.attemptNumber === state.attemptNumber);
+        const summary = summarizeActivePieces(state.undoStack);
+        const record = {
+          attemptNumber: state.attemptNumber,
+          completedAt: new Date().toISOString(),
+          totalPieces: summary.totalPieces,
+          attemptedAreaSum: summary.attemptedAreaSum,
+          uniqueColoredCells: countDistinctColoredCells(state.canvasMatrix),
+          breakdown: summary.breakdown,
+          actions: state.undoStack.map((a) => ({
+            actionId: a.actionId,
+            colorId: a.colorId,
+            colorName: a.colorName,
+            rows: a.rows,
+            cols: a.cols,
+            area: a.area,
+            row: a.row,
+            col: a.col,
+            timestamp: a.timestamp
+          }))
+        };
+        if (existingIdx >= 0) {
+          list[existingIdx] = record;
+        } else {
+          list.push(record);
+        }
+      }
+
+      /* =========================================================================
+       * 7. MODE, PICTURE, AND GRID SWITCHING
+       * ========================================================================= */
+      function loadPicture(pictureId) {
+        const pic = PICTURE_MAP[pictureId];
+        if (!pic) return;
+        state.mode = 'challenge';
+        state.pictureId = pic.id;
+        state.gridSize = pic.gridSize;
+        state.targetMatrix = cloneMatrix(pic.targetMatrix);
+        state.outlineEdges = pic.outlineEdges;
+        const prevCompletedCount = (state.completedAttemptsByPic[pic.id] || []).length;
+        state.attemptNumber = prevCompletedCount + 1;
+
+        clampDimensionsToGrid();
+        state.canvasMatrix = createEmptyMatrix(state.gridSize);
+        state.undoStack = [];
+        state.redoStack = [];
+        state.allActions = [];
+        state.eventLog = [];
+        state.completed = false;
+        state.freeReflected = false;
+        state.previewAnchor = null;
+
+        rebuildBoards();
+        renderCreatorUI();
+        renderPictureStrip();
+        updateAllMetaUI();
+        setFeedback(`'${pic.name}' (${pic.gridSize} × ${pic.gridSize}) 그림을 선택했어요! 곱셈 조각으로 색칠해볼까?`, '');
+      }
+
+      function enterFreeMode(size) {
+        const gridSize = size || state.freeGridSize || 10;
+        state.mode = 'free';
+        state.freeGridSize = gridSize;
+        state.gridSize = gridSize;
+        state.targetMatrix = null;
+        state.outlineEdges = [];
+        state.attemptNumber = 1;
+
+        clampDimensionsToGrid();
+        state.canvasMatrix = createEmptyMatrix(gridSize);
+        state.undoStack = [];
+        state.redoStack = [];
+        state.allActions = [];
+        state.eventLog = [];
+        state.completed = false;
+        state.freeReflected = false;
+        state.previewAnchor = null;
+
+        rebuildBoards();
+        renderCreatorUI();
+        updateModeVisibility();
+        updateAllMetaUI();
+        setFeedback(`자유롭게 색칠하기 (${gridSize} × ${gridSize}) 모드예요! 원하는 곱셈 조각으로 나만의 그림을 만들어봐!`, '');
+      }
+
+      function switchModeWithGuard(targetMode) {
+        if (state.mode === targetMode) return;
+        const proceed = () => {
+          if (targetMode === 'challenge') {
+            loadPicture(state.pictureId);
+            updateModeVisibility();
+          } else {
+            enterFreeMode(state.freeGridSize);
+          }
+        };
+        if (hasUnfinishedDrawing()) {
+          openConfirmModal(
+            '모드를 바꿀까요?',
+            '지금 색칠하고 있는 그림이 지워져요. 그래도 다른 모드로 이동할까요?',
+            '모드 바꾸기',
+            proceed
+          );
+        } else {
+          proceed();
+        }
+      }
+
+      function pickNewPicture() {
+        const currentIdx = PICTURES.findIndex((p) => p.id === state.pictureId);
+        const nextPic = PICTURES[(currentIdx + 1) % PICTURES.length];
+        const proceed = () => loadPicture(nextPic.id);
+        if (hasUnfinishedDrawing()) {
+          openConfirmModal(
+            '새 그림으로 바꿀까요?',
+            `지금 색칠하던 그림 대신 '${nextPic.name}' 그림으로 새로 시작할까요?`,
+            '새 그림 시작',
+            proceed
+          );
+        } else {
+          proceed();
+        }
+      }
+
+      /* =========================================================================
+       * 8. RENDERING: PALETTE, CREATOR, GRIDS, SILHOUETTE, HISTORY, COMPARISON
+       * ========================================================================= */
+      function buildPalette() {
+        els.paletteGrid.innerHTML = '';
+        for (const c of COLORS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'color-btn';
+          btn.dataset.color = c.id;
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-label', c.name);
+          btn.innerHTML = `<span class="color-dot" style="background:${c.hex}"></span><span class="color-name">${c.name}</span>`;
+          btn.addEventListener('click', () => selectColor(c.id));
+          els.paletteGrid.appendChild(btn);
+        }
+      }
+
+      function selectColor(colorId) {
+        state.selectedColor = colorId;
+        renderCreatorUI();
+        renderPreviewOverlay();
+      }
+
+      function setPieceDimensions(newRows, newCols) {
+        const maxN = state.gridSize;
+        const r = parseInt(String(newRows), 10);
+        const c = parseInt(String(newCols), 10);
+        if (!Number.isInteger(r) || r < 1 || r > maxN || !Number.isInteger(c) || c < 1 || c > maxN) {
+          return false;
+        }
+        state.pieceRows = r;
+        state.pieceCols = c;
+        if (state.previewAnchor) {
+          state.previewAnchor.valid = canPlaceAt(state.previewAnchor.row, state.previewAnchor.col);
+        }
+        renderCreatorUI();
+        renderPreviewOverlay();
+        return true;
+      }
+
+      function renderCreatorUI() {
+        // Palette selection highlight
+        const buttons = els.paletteGrid.querySelectorAll('.color-btn');
+        buttons.forEach((btn) => {
+          const isSel = state.selectedColor === btn.dataset.color;
+          btn.classList.toggle('selected', isSel);
+          btn.setAttribute('aria-checked', String(isSel));
+          btn.querySelector('.color-dot').textContent = isSel ? '✓' : '';
+        });
+
+        const isErase = state.selectedColor === null;
+        els.btnEraser.classList.toggle('selected', isErase);
+        els.btnEraser.setAttribute('aria-pressed', String(isErase));
+        els.selectedColorLabel.textContent = isErase
+          ? '선택한 색: 지우기(빈칸)'
+          : `선택한 색: ${COLOR_MAP[state.selectedColor].name}`;
+
+        // Dimensions
+        const maxN = state.gridSize;
+        els.maxDimLabel.textContent = `최대 ${maxN}칸`;
+        els.inputRows.value = String(state.pieceRows);
+        els.inputCols.value = String(state.pieceCols);
+        els.btnRowsMinus.disabled = state.pieceRows <= 1;
+        els.btnRowsPlus.disabled = state.pieceRows >= maxN;
+        els.btnColsMinus.disabled = state.pieceCols <= 1;
+        els.btnColsPlus.disabled = state.pieceCols >= maxN;
+
+        const area = state.pieceRows * state.pieceCols;
+        els.formulaReadout.textContent = `${state.pieceRows} × ${state.pieceCols} = ${area}칸`;
+        els.formulaSub.textContent = `세로 ${state.pieceRows}줄, 한 줄에 ${state.pieceCols}칸씩`;
+        els.previewDimTop.textContent = `가로 ${state.pieceCols}`;
+        els.previewDimLeft.textContent = `세로 ${state.pieceRows}`;
+
+        // Piece visual grid
+        const maxBox = 96;
+        const maxSide = Math.max(state.pieceRows, state.pieceCols);
+        const cellSize = Math.max(5, Math.min(26, Math.floor(maxBox / maxSide)));
+
+        els.pieceMiniGrid.style.gridTemplateColumns = `repeat(${state.pieceCols}, ${cellSize}px)`;
+        els.pieceMiniGrid.style.gridTemplateRows = `repeat(${state.pieceRows}, ${cellSize}px)`;
+        els.pieceMiniGrid.innerHTML = '';
+
+        const hex = state.selectedColor ? COLOR_MAP[state.selectedColor].hex : null;
+        const isLight = state.selectedColor === 'W' || state.selectedColor === 'Y';
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < area; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'piece-mini-cell' + (isErase ? ' is-erase' : isLight ? ' is-light' : '');
+          if (hex) cell.style.backgroundColor = hex;
+          frag.appendChild(cell);
+        }
+        els.pieceMiniGrid.appendChild(frag);
+      }
+
+      function renderPictureStrip() {
+        els.pictureStrip.innerHTML = '';
+        for (const pic of PICTURES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isCompletedOnce = (state.completedAttemptsByPic[pic.id] || []).length > 0;
+          btn.className = 'pic-chip' + (pic.id === state.pictureId ? ' active' : '') + (isCompletedOnce ? ' done-mark' : '');
+          btn.dataset.picId = pic.id;
+          btn.innerHTML = `<span>${pic.icon}</span><span>${pic.name}</span><span class="size-tag">${pic.gridSize}×${pic.gridSize}</span>`;
+          btn.addEventListener('click', () => {
+            if (pic.id === state.pictureId) return;
+            if (hasUnfinishedDrawing()) {
+              openConfirmModal(
+                '다른 그림으로 바꿀까요?',
+                `지금 색칠하던 그림을 멈추고 '${pic.name}' 그림을 시작할까요?`,
+                '그림 바꾸기',
+                () => loadPicture(pic.id)
+              );
+            } else {
+              loadPicture(pic.id);
+            }
+          });
+          els.pictureStrip.appendChild(btn);
+        }
+      }
+
+      function updateModeVisibility() {
+        const isChallenge = state.mode === 'challenge';
+        els.btnModeChallenge.classList.toggle('active', isChallenge);
+        els.btnModeChallenge.setAttribute('aria-selected', String(isChallenge));
+        els.btnModeFree.classList.toggle('active', !isChallenge);
+        els.btnModeFree.setAttribute('aria-selected', String(!isChallenge));
+
+        els.challengeControls.classList.toggle('hidden', !isChallenge);
+        els.challengeRightControls.classList.toggle('hidden', !isChallenge);
+        els.freeControls.classList.toggle('hidden', isChallenge);
+        els.freeRightControls.classList.toggle('hidden', isChallenge);
+
+        els.referencePanel.classList.toggle('hidden', !isChallenge);
+        els.boardsContainer.classList.toggle('free-mode', !isChallenge);
+
+        // Update free mode size button states
+        els.gridSizeGroup.querySelectorAll('.size-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.size) === state.gridSize);
+        });
+      }
+
+      function renderSilhouetteSvg(svgEl, edges, n) {
+        svgEl.setAttribute('viewBox', `0 0 ${n} ${n}`);
+        if (!edges || edges.length === 0) {
+          svgEl.innerHTML = '';
+          return;
+        }
+        const strokeWidth = Math.max(0.08, Math.min(0.14, n * 0.011));
+        const pathData = edges.map((e) => `M${e.x1} ${e.y1}L${e.x2} ${e.y2}`).join('');
+        svgEl.innerHTML = `<path d="${pathData}" fill="none" stroke="#1e293b" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" />`;
+      }
+
+      let studentCellEls = [];
+
+      function rebuildBoards() {
+        const n = state.gridSize;
+        els.studentGrid.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+        els.studentGrid.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+        els.previewOverlay.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+        els.previewOverlay.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+
+        els.studentGrid.innerHTML = '';
+        studentCellEls = Array.from({ length: n }, () => Array(n));
+        const studentFrag = document.createDocumentFragment();
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'pixel-cell';
+            cell.dataset.row = String(r);
+            cell.dataset.col = String(c);
+            cell.setAttribute('role', 'gridcell');
+            studentCellEls[r][c] = cell;
+            studentFrag.appendChild(cell);
+          }
+        }
+        els.studentGrid.appendChild(studentFrag);
+        renderStudentCells();
+        renderSilhouetteSvg(els.studentSilhouette, state.outlineEdges, n);
+
+        // Reference grid in challenge mode
+        if (state.mode === 'challenge' && state.targetMatrix) {
+          const pic = PICTURE_MAP[state.pictureId];
+          els.referenceBoardTitle.textContent = `🖼️ 완성 그림 (${pic.name})`;
+          els.referenceBoardMeta.textContent = `${n} × ${n} · 색칠 칸 ${pic.filledCount}칸`;
+          els.referenceGrid.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+          els.referenceGrid.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+          els.referenceGrid.innerHTML = '';
+
+          const refFrag = document.createDocumentFragment();
+          for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+              const cell = document.createElement('div');
+              const val = state.targetMatrix[r][c];
+              if (val === null) {
+                cell.className = 'pixel-cell uncolored-outside';
+              } else if (val === 'W') {
+                cell.className = 'pixel-cell painted-white';
+              } else {
+                cell.className = 'pixel-cell';
+                cell.style.backgroundColor = COLOR_MAP[val].hex;
+              }
+              refFrag.appendChild(cell);
+            }
+          }
+          els.referenceGrid.appendChild(refFrag);
+          renderSilhouetteSvg(els.referenceSilhouette, state.outlineEdges, n);
+        } else {
+          els.referenceGrid.innerHTML = '';
+          els.referenceSilhouette.innerHTML = '';
+        }
+
+        renderPreviewOverlay();
+      }
+
+      function renderStudentCells(popKeys) {
+        const popSet = popKeys ? new Set(popKeys) : null;
+        const n = state.gridSize;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const el = studentCellEls[r]?.[c];
+            if (!el) continue;
+            const val = state.canvasMatrix[r][c];
+            const isInsideTarget = state.mode === 'challenge' && state.targetMatrix && state.targetMatrix[r][c] !== null;
+
+            el.className = 'pixel-cell';
+            el.style.backgroundColor = '';
+
+            if (val === null) {
+              el.classList.add(isInsideTarget ? 'uncolored-inside' : 'uncolored-outside');
+            } else if (val === 'W') {
+              el.classList.add('painted-white');
+            } else {
+              el.style.backgroundColor = COLOR_MAP[val].hex;
+            }
+
+            if (popSet && popSet.has(`${r},${c}`)) {
+              void el.offsetWidth;
+              el.classList.add('just-placed');
+            }
+          }
+        }
+      }
+
+      function renderPreviewOverlay() {
+        els.previewOverlay.innerHTML = '';
+        if (!state.previewAnchor) return;
+
+        const { row, col, valid } = state.previewAnchor;
+        const n = state.gridSize;
+        const endRow = Math.min(n, row + state.pieceRows);
+        const endCol = Math.min(n, col + state.pieceCols);
+        if (row < 0 || col < 0 || row >= n || col >= n) return;
+
+        const box = document.createElement('div');
+        box.className = 'preview-box' + (valid ? '' : ' invalid');
+        box.style.gridRow = `${row + 1} / ${endRow + 1}`;
+        box.style.gridColumn = `${col + 1} / ${endCol + 1}`;
+
+        if (valid) {
+          if (state.selectedColor) {
+            const hex = COLOR_MAP[state.selectedColor].hex;
+            box.style.backgroundColor = hexToRgba(hex, state.selectedColor === 'W' ? 0.72 : 0.48);
+          } else {
+            box.style.background = 'repeating-linear-gradient(-45deg, rgba(255,255,255,0.75), rgba(255,255,255,0.75) 5px, rgba(203,213,225,0.65) 5px, rgba(203,213,225,0.65) 10px)';
+          }
+        }
+        els.previewOverlay.appendChild(box);
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function updateAllMetaUI() {
+        const n = state.gridSize;
+        if (state.mode === 'challenge') {
+          const pic = PICTURE_MAP[state.pictureId];
+          els.studentBoardTitle.textContent = `🎨 내 그림판 (${pic.name})`;
+          els.studentBoardMeta.textContent = `${n} × ${n} · 도전 ${state.attemptNumber}회`;
+        } else {
+          els.studentBoardTitle.textContent = '🎨 나만의 그림판';
+          els.studentBoardMeta.textContent = `${n} × ${n} · 자유 색칠`;
+        }
+
+        els.btnUndo.disabled = state.undoStack.length === 0;
+        els.btnRedo.disabled = state.redoStack.length === 0;
+
+        renderHistoryUI();
+        renderCelebrationOrReflectionUI();
+        renderComparisonUI();
+        renderPictureStrip();
+      }
+
+      function renderHistoryUI() {
+        const summary = summarizeActivePieces(state.undoStack);
+        const uniqueCells = countDistinctColoredCells(state.canvasMatrix);
+
+        els.historySummaryPill.textContent = `총 사용한 조각: ${summary.totalPieces}개`;
+        els.statTotalPieces.textContent = `${summary.totalPieces}개`;
+        els.statAttemptedArea.textContent = `${summary.attemptedAreaSum}칸`;
+        els.statUniqueCells.textContent = `${uniqueCells}칸`;
+
+        const hasMismatch = summary.attemptedAreaSum !== uniqueCells && summary.totalPieces > 0;
+        els.overlapNote.classList.toggle('hidden', !hasMismatch);
+
+        if (summary.breakdown.length === 0) {
+          els.historyTableBody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#64748b;padding:0.9rem;">아직 놓은 곱셈 조각이 없어요.</td></tr>';
+        } else {
+          els.historyTableBody.innerHTML = summary.breakdown
+            .map((item) => {
+              const iconCols = Math.min(item.cols, 6);
+              const iconRows = Math.min(item.rows, 6);
+              const px = Math.max(3, Math.min(6, Math.floor(24 / Math.max(iconCols, iconRows))));
+              const label = item.isEraser ? `${item.rows} × ${item.cols} (지우기)` : `${item.rows} × ${item.cols}`;
+              return `
+                <tr>
+                  <td>
+                    <span class="piece-chip-inline">
+                      <span class="mini-rect-icon" style="grid-template-columns:repeat(${iconCols},${px}px);grid-template-rows:repeat(${iconRows},${px}px);${item.isEraser ? 'background:#f1f5f9;' : ''}"></span>
+                      ${label}
+                    </span>
+                  </td>
+                  <td class="num">${item.count}번</td>
+                  <td class="num">${item.totalArea}칸</td>
+                </tr>`;
+            })
+            .join('');
+        }
+
+        els.actionLogCount.textContent = String(state.allActions.length);
+        if (state.allActions.length === 0) {
+          els.actionLogList.innerHTML = '<li style="color:#64748b;font-size:0.8rem;padding:0.4rem;">기록이 아직 없어요.</li>';
+        } else {
+          els.actionLogList.innerHTML = state.allActions
+            .map((act) => {
+              const swatchStyle = act.colorId
+                ? `background:${COLOR_MAP[act.colorId].hex}`
+                : 'background:repeating-linear-gradient(-45deg,#f8fafc,#f8fafc 3px,#cbd5e1 3px,#cbd5e1 6px)';
+              const statusTag = act.undone ? ' (되돌림)' : '';
+              return `
+                <li class="action-log-item${act.undone ? ' undone' : ''}">
+                  <span><span class="log-swatch" style="${swatchStyle}"></span>${act.order}번째 · ${act.colorName} ${act.rows} × ${act.cols} (${act.area}칸)${statusTag}</span>
+                  <span style="color:#64748b;">${act.row + 1}행 ${act.col + 1}열</span>
+                </li>`;
+            })
+            .join('');
+        }
+      }
+
+      function renderCelebrationOrReflectionUI() {
+        if (state.mode === 'challenge' && state.completed) {
+          els.celebrationBanner.classList.remove('hidden');
+          els.celebrationTitle.textContent = '와! 그림을 완성했어!';
+          els.celebrationSub.textContent = '어떤 곱셈 조각을 사용했는지 살펴볼까?';
+          els.celebrationActions.classList.remove('hidden');
+          els.freeReflectionPrompts.classList.add('hidden');
+        } else if (state.mode === 'free' && state.freeReflected) {
+          els.celebrationBanner.classList.remove('hidden');
+          els.celebrationTitle.textContent = '멋진 그림이 완성되었네!';
+          els.celebrationSub.textContent = '어떤 곱셈 조각으로 그림을 만들었어?';
+          els.celebrationActions.classList.add('hidden');
+          els.freeReflectionPrompts.classList.remove('hidden');
+        } else {
+          els.celebrationBanner.classList.add('hidden');
+        }
+      }
+
+      function renderComparisonUI() {
+        if (state.mode !== 'challenge') {
+          els.comparisonSection.classList.add('hidden');
+          return;
+        }
+        const attempts = state.completedAttemptsByPic[state.pictureId] || [];
+        if (attempts.length < 2) {
+          els.comparisonSection.classList.add('hidden');
+          return;
+        }
+
+        els.comparisonSection.classList.remove('hidden');
+        els.comparisonGrid.innerHTML = attempts
+          .map((att) => {
+            const listHtml = att.breakdown
+              .map((b) => `<li>${b.rows} × ${b.cols}${b.isEraser ? ' (지우기)' : ''} : ${b.count}번 (${b.totalArea}칸)</li>`)
+              .join('');
+            return `
+              <div class="attempt-col">
+                <div class="attempt-col-head">
+                  <span>도전 ${att.attemptNumber}회</span>
+                  <span style="font-size:0.8rem;color:#0f766e;">총 ${att.totalPieces}개 조각</span>
+                </div>
+                <div style="font-size:0.78rem;color:#64748b;font-weight:750;">
+                  시도한 칸 합계: ${att.attemptedAreaSum}칸 · 색칠된 칸: ${att.uniqueColoredCells}칸
+                </div>
+                <ul class="attempt-pieces-list">${listHtml}</ul>
+              </div>`;
+          })
+          .join('');
+      }
+
+      function triggerConfetti() {
+        els.confettiLayer.innerHTML = '';
+        const palette = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#f472b6'];
+        for (let i = 0; i < 24; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'confetti-piece';
+          dot.style.left = `${(i * 4.2 + Math.random() * 4) % 98}%`;
+          dot.style.backgroundColor = palette[i % palette.length];
+          dot.style.animationDelay = `${(i % 6) * 0.08}s`;
+          els.confettiLayer.appendChild(dot);
+        }
+      }
+
+      /* =========================================================================
+       * 9. POINTER INTERACTIONS: HOVER, TAP-TO-PLACE, AND DRAG-AND-DROP
+       * ========================================================================= */
+      function getGridCellFromPoint(clientX, clientY) {
+        const rect = els.studentGrid.getBoundingClientRect();
+        if (
+          clientX < rect.left ||
+          clientX > rect.right ||
+          clientY < rect.top ||
+          clientY > rect.bottom
+        ) {
+          return null;
+        }
+        const n = state.gridSize;
+        const col = Math.min(n - 1, Math.max(0, Math.floor(((clientX - rect.left) / rect.width) * n)));
+        const row = Math.min(n - 1, Math.max(0, Math.floor(((clientY - rect.top) / rect.height) * n)));
+        return { row, col };
+      }
+
+      function showDragGhost(clientX, clientY) {
+        const rect = els.studentGrid.getBoundingClientRect();
+        const cellPx = Math.max(12, Math.min(36, rect.width / state.gridSize));
+        const ghost = els.dragGhost;
+        ghost.style.gridTemplateColumns = `repeat(${state.pieceCols}, ${cellPx}px)`;
+        ghost.style.gridTemplateRows = `repeat(${state.pieceRows}, ${cellPx}px)`;
+        ghost.innerHTML = '';
+
+        const isErase = state.selectedColor === null;
+        const hex = state.selectedColor ? COLOR_MAP[state.selectedColor].hex : null;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < state.pieceRows * state.pieceCols; i++) {
+          const cell = document.createElement('div');
+          cell.style.borderRight = '1px solid rgba(255,255,255,0.45)';
+          cell.style.borderBottom = '1px solid rgba(255,255,255,0.45)';
+          if (isErase) {
+            cell.style.background = 'repeating-linear-gradient(-45deg,#f8fafc,#f8fafc 4px,#e2e8f0 4px,#e2e8f0 8px)';
+          } else {
+            cell.style.backgroundColor = hex;
+          }
+          frag.appendChild(cell);
+        }
+        ghost.appendChild(frag);
+        ghost.style.left = `${clientX}px`;
+        ghost.style.top = `${clientY}px`;
+        ghost.classList.remove('hidden');
+      }
+
+      function hideDragGhost() {
+        els.dragGhost.classList.add('hidden');
+        els.dragGhost.innerHTML = '';
+      }
+
+      /**
+       * Computes snapped top-left anchor from pointer center when dragging from preview box.
+       */
+      function getSnappedAnchorFromDragPoint(clientX, clientY) {
+        const rect = els.studentGrid.getBoundingClientRect();
+        if (
+          clientX < rect.left - 12 ||
+          clientX > rect.right + 12 ||
+          clientY < rect.top - 12 ||
+          clientY > rect.bottom + 12
+        ) {
+          return null;
+        }
+        const n = state.gridSize;
+        const cellW = rect.width / n;
+        const cellH = rect.height / n;
+        const floatCol = (clientX - rect.left) / cellW - state.pieceCols / 2;
+        const floatRow = (clientY - rect.top) / cellH - state.pieceRows / 2;
+        const row = Math.round(floatRow);
+        const col = Math.round(floatCol);
+        return {
+          row,
+          col,
+          valid: canPlaceAt(row, col)
+        };
+      }
+
+      // Drag from piece preview box -> canvas
+      els.pieceDragSource.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        state.isDraggingPiece = true;
+        state.dragSource = 'preview';
+        els.pieceDragSource.classList.add('dragging-source');
+        showDragGhost(e.clientX, e.clientY);
+
+        const onMove = (moveEvent) => {
+          moveEvent.preventDefault();
+          els.dragGhost.style.left = `${moveEvent.clientX}px`;
+          els.dragGhost.style.top = `${moveEvent.clientY}px`;
+          const anchor = getSnappedAnchorFromDragPoint(moveEvent.clientX, moveEvent.clientY);
+          state.previewAnchor = anchor;
+          renderPreviewOverlay();
+        };
+
+        const onEnd = (upEvent) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onEnd);
+          window.removeEventListener('pointercancel', onEnd);
+          state.isDraggingPiece = false;
+          state.dragSource = null;
+          els.pieceDragSource.classList.remove('dragging-source');
+          hideDragGhost();
+
+          const anchor = getSnappedAnchorFromDragPoint(upEvent.clientX, upEvent.clientY);
+          if (anchor) {
+            if (anchor.valid) {
+              placePiece(anchor.row, anchor.col);
+              state.previewAnchor = null;
+              renderPreviewOverlay();
+            } else {
+              state.previewAnchor = anchor;
+              renderPreviewOverlay();
+              setFeedback('조각이 그림판 밖으로 나가요. 안쪽 칸에 놓아볼까?', 'hint');
+            }
+          } else {
+            state.previewAnchor = null;
+            renderPreviewOverlay();
+          }
+        };
+
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+      });
+
+      // Desktop hover preview on student grid
+      els.studentGrid.addEventListener('pointermove', (e) => {
+        if (state.isDraggingPiece) return;
+        if (e.pointerType === 'mouse') {
+          const cell = getGridCellFromPoint(e.clientX, e.clientY);
+          if (!cell) {
+            state.previewAnchor = null;
+          } else {
+            state.previewAnchor = {
+              row: cell.row,
+              col: cell.col,
+              valid: canPlaceAt(cell.row, cell.col)
+            };
+          }
+          renderPreviewOverlay();
+        }
+      });
+
+      els.studentGrid.addEventListener('pointerleave', () => {
+        if (!state.isDraggingPiece) {
+          state.previewAnchor = null;
+          renderPreviewOverlay();
+        }
+      });
+
+      // Click / Tap / Touch-slide placement on student grid
+      els.studentGrid.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const startCell = getGridCellFromPoint(e.clientX, e.clientY);
+        if (!startCell) return;
+
+        e.preventDefault();
+        state.isDraggingPiece = true;
+        state.dragSource = 'canvas';
+        let latestCell = startCell;
+
+        state.previewAnchor = {
+          row: startCell.row,
+          col: startCell.col,
+          valid: canPlaceAt(startCell.row, startCell.col)
+        };
+        renderPreviewOverlay();
+
+        const onMove = (moveEvent) => {
+          const movedCell = getGridCellFromPoint(moveEvent.clientX, moveEvent.clientY);
+          if (movedCell) {
+            latestCell = movedCell;
+            state.previewAnchor = {
+              row: movedCell.row,
+              col: movedCell.col,
+              valid: canPlaceAt(movedCell.row, movedCell.col)
+            };
+          } else {
+            latestCell = null;
+            state.previewAnchor = null;
+          }
+          renderPreviewOverlay();
+        };
+
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          state.isDraggingPiece = false;
+          state.dragSource = null;
+
+          if (latestCell) {
+            placePiece(latestCell.row, latestCell.col);
+            if (e.pointerType !== 'mouse') {
+              state.previewAnchor = null;
+              renderPreviewOverlay();
+            }
+          }
+        };
+
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+
+      /* =========================================================================
+       * 10. EXPORT: PNG AND STRUCTURED JSON
+       * ========================================================================= */
+      function renderExportCanvas() {
+        const n = state.gridSize;
+        const pad = 28;
+        const boardPx = 640;
+        const cellPx = boardPx / n;
+        const totalSize = boardPx + pad * 2;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = totalSize;
+        canvas.height = totalSize;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, totalSize, totalSize);
+
+        // Cells
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const x = pad + c * cellPx;
+            const y = pad + r * cellPx;
+            const val = state.canvasMatrix[r][c];
+            const isInsideTarget = state.mode === 'challenge' && state.targetMatrix && state.targetMatrix[r][c] !== null;
+
+            if (val === null) {
+              ctx.fillStyle = isInsideTarget ? '#f8f4ea' : '#eaf0f6';
+            } else {
+              ctx.fillStyle = COLOR_MAP[val].hex;
+            }
+            ctx.fillRect(x, y, cellPx, cellPx);
+
+            // Subtle unit gridline
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.25)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x, y, cellPx, cellPx);
+          }
+        }
+
+        // Outer border of grid
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pad, pad, boardPx, boardPx);
+
+        // Calculated picture silhouette outline (Challenge mode)
+        if (state.mode === 'challenge' && state.outlineEdges && state.outlineEdges.length > 0) {
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = Math.max(3, Math.round(cellPx * 0.1));
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          for (const e of state.outlineEdges) {
+            ctx.moveTo(pad + e.x1 * cellPx, pad + e.y1 * cellPx);
+            ctx.lineTo(pad + e.x2 * cellPx, pad + e.y2 * cellPx);
+          }
+          ctx.stroke();
+        }
+
+        return canvas;
+      }
+
+      function exportPng() {
+        const canvas = renderExportCanvas();
+        const dataUrl = canvas.toDataURL('image/png');
+        const picPart = state.mode === 'challenge' ? state.pictureId : `free-${state.gridSize}x${state.gridSize}`;
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = `multiplication-pixel-art-${picPart}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setFeedback('그림을 PNG 이미지로 저장했어요!', 'success');
+        return dataUrl;
+      }
+
+      function buildExportJson() {
+        const summary = summarizeActivePieces(state.undoStack);
+        const pic = state.mode === 'challenge' ? PICTURE_MAP[state.pictureId] : null;
+        return {
+          app: '그림을 완성해볼까? (Multiplication Pixel Art Explorer)',
+          exportedAt: new Date().toISOString(),
+          mode: state.mode,
+          picture: pic ? { id: pic.id, name: pic.name, gridSize: pic.gridSize } : null,
+          gridSize: state.gridSize,
+          initialTargetMatrix: state.targetMatrix ? cloneMatrix(state.targetMatrix) : null,
+          finalCanvasMatrix: cloneMatrix(state.canvasMatrix),
+          completionStatus: state.mode === 'challenge' ? state.completed : null,
+          currentAttempt: {
+            attemptNumber: state.attemptNumber,
+            totalPiecesUsed: summary.totalPieces,
+            attemptedAreaSum: summary.attemptedAreaSum,
+            uniqueColoredCells: countDistinctColoredCells(state.canvasMatrix),
+            pieceBreakdown: summary.breakdown,
+            placementActions: state.allActions.map((a) => ({
+              actionId: a.actionId,
+              order: a.order,
+              timestamp: a.timestamp,
+              colorId: a.colorId,
+              colorName: a.colorName,
+              rows: a.rows,
+              cols: a.cols,
+              area: a.area,
+              row: a.row,
+              col: a.col,
+              undone: a.undone
+            })),
+            interactionLog: state.eventLog.slice()
+          },
+          completedAttempts: state.mode === 'challenge'
+            ? (state.completedAttemptsByPic[state.pictureId] || [])
+            : []
+        };
+      }
+
+      function exportJson() {
+        const payload = buildExportJson();
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const picPart = state.mode === 'challenge' ? state.pictureId : `free-${state.gridSize}x${state.gridSize}`;
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `multiplication-pixel-art-log-${picPart}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setFeedback('활동 기록을 JSON 파일로 저장했어요!', 'success');
+        return payload;
+      }
+
+      /* =========================================================================
+       * 11. EVENT LISTENERS
+       * ========================================================================= */
+      els.btnModeChallenge.addEventListener('click', () => switchModeWithGuard('challenge'));
+      els.btnModeFree.addEventListener('click', () => switchModeWithGuard('free'));
+
+      els.btnNewPicture.addEventListener('click', pickNewPicture);
+      els.btnCelebrationNewPic.addEventListener('click', pickNewPicture);
+
+      els.btnRetryAnotherWay.addEventListener('click', () => {
+        resetCurrentCanvas(true);
+      });
+
+      els.gridSizeGroup.querySelectorAll('.size-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const newSize = Number(btn.dataset.size);
+          if (state.mode === 'free' && state.gridSize === newSize) return;
+          const proceed = () => enterFreeMode(newSize);
+          if (hasUnfinishedDrawing()) {
+            openConfirmModal(
+              '그림판 크기를 바꿀까요?',
+              `${newSize} × ${newSize} 그림판으로 바꾸면 지금 색칠하던 그림이 비워져요.`,
+              '크기 바꾸기',
+              proceed
+            );
+          } else {
+            proceed();
+          }
+        });
+      });
+
+      els.btnFreeFinish.addEventListener('click', () => {
+        state.freeReflected = true;
+        els.historyCard.classList.add('open');
+        els.btnHistoryToggle.setAttribute('aria-expanded', 'true');
+        updateAllMetaUI();
+        setFeedback('어떤 곱셈 조각으로 그림을 만들었는지 아래에서 살펴볼까?', 'success');
+      });
+
+      els.btnEraser.addEventListener('click', () => selectColor(null));
+
+      // Dimension stepper & validated text inputs
+      els.btnRowsMinus.addEventListener('click', () => setPieceDimensions(state.pieceRows - 1, state.pieceCols));
+      els.btnRowsPlus.addEventListener('click', () => setPieceDimensions(state.pieceRows + 1, state.pieceCols));
+      els.btnColsMinus.addEventListener('click', () => setPieceDimensions(state.pieceRows, state.pieceCols - 1));
+      els.btnColsPlus.addEventListener('click', () => setPieceDimensions(state.pieceRows, state.pieceCols + 1));
+
+      function handleDimInput(inputEl, isRows) {
+        const raw = inputEl.value.trim();
+        // Reject decimals, negatives, zero, letters, or out-of-range
+        if (!/^\d+$/.test(raw)) {
+          inputEl.value = String(isRows ? state.pieceRows : state.pieceCols);
+          setFeedback(`1부터 ${state.gridSize} 사이의 자연수만 입력할 수 있어요.`, 'hint');
+          return;
+        }
+        const val = parseInt(raw, 10);
+        if (val < 1 || val > state.gridSize) {
+          inputEl.value = String(isRows ? state.pieceRows : state.pieceCols);
+          setFeedback(`1부터 ${state.gridSize} 사이의 자연수만 입력할 수 있어요.`, 'hint');
+          return;
+        }
+        if (isRows) {
+          setPieceDimensions(val, state.pieceCols);
+        } else {
+          setPieceDimensions(state.pieceRows, val);
+        }
+      }
+
+      els.inputRows.addEventListener('change', () => handleDimInput(els.inputRows, true));
+      els.inputCols.addEventListener('change', () => handleDimInput(els.inputCols, false));
+      els.inputRows.addEventListener('blur', () => handleDimInput(els.inputRows, true));
+      els.inputCols.addEventListener('blur', () => handleDimInput(els.inputCols, false));
+
+      els.btnRotate.addEventListener('click', () => {
+        setPieceDimensions(state.pieceCols, state.pieceRows);
+        setFeedback(`조각을 회전했어요! 이제 ${state.pieceRows} × ${state.pieceCols} (${state.pieceRows * state.pieceCols}칸) 조각이에요.`, '');
+      });
+
+      els.btnUndo.addEventListener('click', undoLastPlacement);
+      els.btnRedo.addEventListener('click', redoLastPlacement);
+
+      els.btnClear.addEventListener('click', () => {
+        if (state.undoStack.length === 0) {
+          setFeedback('그림판이 이미 비어 있어요.', '');
+          return;
+        }
+        openConfirmModal(
+          '처음부터 다시 색칠할까요?',
+          '지금 그림판에 색칠한 내용이 모두 지워지고 새로 시작해요.',
+          '다시 색칠하기',
+          () => resetCurrentCanvas(false)
+        );
+      });
+
+      els.btnExportPng.addEventListener('click', exportPng);
+      els.btnExportJson.addEventListener('click', exportJson);
+
+      els.btnHistoryToggle.addEventListener('click', () => {
+        const isOpen = els.historyCard.classList.toggle('open');
+        els.btnHistoryToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      els.btnModalCancel.addEventListener('click', closeConfirmModal);
+      els.btnModalConfirm.addEventListener('click', () => {
+        const fn = pendingModalConfirm;
+        closeConfirmModal();
+        if (typeof fn === 'function') fn();
+      });
+      els.confirmModal.addEventListener('click', (e) => {
+        if (e.target === els.confirmModal) closeConfirmModal();
+      });
+
+      // Keyboard shortcuts (Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo)
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redoLastPlacement();
+          else undoLastPlacement();
+        } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          redoLastPlacement();
+        }
+      });
+
+      /* =========================================================================
+       * 12. INITIALIZE & EXPOSE READ/TEST HOOK
+       * ========================================================================= */
+      buildPalette();
+      loadPicture(PICTURES[0].id);
+      updateModeVisibility();
+
+      // Expose clean read/verification API for automated testing
+      window.__pixelArtApp = {
+        getState: () => state,
+        getPictures: () => PICTURES,
+        setPieceDimensions,
+        selectColor,
+        placePiece,
+        undoLastPlacement,
+        redoLastPlacement,
+        loadPicture,
+        enterFreeMode,
+        resetCurrentCanvas,
+        renderExportCanvas,
+        buildExportJson
+      };
+    })();
+  </script>
+</body>
+</html>
