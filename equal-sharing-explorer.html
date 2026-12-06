@@ -20,6 +20,22 @@
       --box-border: #94a3b8;
       --box-hover-border: #3b82f6;
       --box-hover-bg: #eff6ff;
+
+      /* Diagram theme colors */
+      --total-bg: #fffbeb;
+      --total-border: #f59e0b;
+      --total-ink: #92400e;
+      --total-accent: #fef3c7;
+
+      --boxes-bg: #eff6ff;
+      --boxes-border: #3b82f6;
+      --boxes-ink: #1e40af;
+      --boxes-accent: #dbeafe;
+
+      --perbox-bg: #ecfdf5;
+      --perbox-border: #10b981;
+      --perbox-ink: #065f46;
+      --perbox-accent: #d1fae5;
     }
 
     * {
@@ -44,22 +60,22 @@
     .app-shell {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 0.9rem 1.1rem;
+      padding: 0.85rem 1.05rem;
       display: flex;
       flex-direction: column;
-      gap: 0.95rem;
+      gap: 0.9rem;
     }
 
-    /* 1. HEADER & CONTROLS BAR */
+    /* 1. HEADER & OBJECT TYPE BAR */
     .top-header-card {
       background: rgba(255, 253, 249, 0.96);
       border: 3px solid var(--border-soft);
       border-radius: 26px;
-      padding: 0.95rem 1.3rem;
+      padding: 0.9rem 1.25rem;
       box-shadow: 0 8px 22px rgba(92, 64, 51, 0.06);
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.75rem;
     }
 
     .header-top-row {
@@ -77,43 +93,70 @@
     }
 
     .title-icon-circle {
-      width: 50px;
-      height: 50px;
+      width: 48px;
+      height: 48px;
       border-radius: 16px;
       background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
       border: 2.5px solid #f59e0b;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.7rem;
+      font-size: 1.65rem;
       flex-shrink: 0;
     }
 
     .app-title {
       margin: 0;
       font-family: 'Jua', sans-serif;
-      font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+      font-size: clamp(1.42rem, 2.7vw, 1.82rem);
       font-weight: 400;
       color: #1e3a5f;
     }
 
     .app-subtitle {
-      margin: 0.12rem 0 0 0;
-      font-size: 0.92rem;
+      margin: 0.1rem 0 0 0;
+      font-size: 0.9rem;
       font-weight: 800;
       color: var(--ink-muted);
     }
 
-    .setup-controls-strip {
+    .back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 #94a3b8;
+      color: #334155;
+      font-size: 0.88rem;
+      font-weight: 900;
+      text-decoration: none;
+      transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .back-home-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .back-home-btn:active {
+      transform: translateY(2px);
+    }
+
+    .object-selector-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.85rem;
+      gap: 0.75rem;
       flex-wrap: wrap;
       background: #f8fafc;
       border: 2px solid #e2e8f0;
-      border-radius: 20px;
-      padding: 0.65rem 0.95rem;
+      border-radius: 18px;
+      padding: 0.55rem 0.9rem;
     }
 
     .control-cluster {
@@ -138,7 +181,7 @@
     }
 
     .obj-type-btn {
-      padding: 0.4rem 0.72rem;
+      padding: 0.4rem 0.75rem;
       border-radius: 14px;
       border: 2px solid #cbd5e1;
       background: #ffffff;
@@ -152,6 +195,7 @@
       gap: 0.3rem;
       transition: all 0.14s ease;
       user-select: none;
+      min-height: 38px;
     }
 
     .obj-type-btn:hover {
@@ -166,6 +210,24 @@
       box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
     }
 
+    /* FALLBACK QUANTITY CONTROLS (shown ONLY when relationship diagram is turned OFF) */
+    .fallback-quantity-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      background: #ffffff;
+      border: 2.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 0.7rem 1rem;
+      box-shadow: 0 6px 16px rgba(92, 64, 51, 0.05);
+    }
+
+    .fallback-quantity-bar.is-visible {
+      display: flex;
+    }
+
     .stepper-group {
       display: inline-flex;
       align-items: center;
@@ -177,13 +239,13 @@
     }
 
     .stepper-btn {
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       border: none;
       background: #e2e8f0;
       color: #0f172a;
-      font-size: 1.05rem;
+      font-size: 1.15rem;
       font-weight: 900;
       cursor: pointer;
       display: inline-flex;
@@ -197,13 +259,13 @@
     }
 
     .stepper-btn:disabled {
-      opacity: 0.4;
+      opacity: 0.38;
       cursor: not-allowed;
     }
 
     .stepper-select {
       font-family: inherit;
-      font-size: 0.96rem;
+      font-size: 1rem;
       font-weight: 900;
       color: #0f172a;
       border: none;
@@ -213,7 +275,314 @@
       text-align: center;
     }
 
-    /* 2. ACTION TOOLBAR */
+    /* 2. PROMINENT MULTIPLICATIVE RELATIONSHIP DIAGRAM */
+    .relationship-diagram-section {
+      background: rgba(255, 253, 249, 0.98);
+      border: 3px solid var(--border-soft);
+      border-radius: 26px;
+      padding: 0.95rem 1.25rem 1.05rem;
+      box-shadow: 0 10px 26px rgba(92, 64, 51, 0.08), inset 0 2px 0 #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .diagram-canvas {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .diagram-top-row {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .diagram-card {
+      border-radius: 22px;
+      padding: 0.7rem 1rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .diagram-card-total {
+      background: linear-gradient(180deg, #fffdf2 0%, var(--total-bg) 100%);
+      border: 3px solid var(--total-border);
+      min-width: min(300px, 100%);
+    }
+
+    .diagram-card-boxes {
+      background: linear-gradient(180deg, #f5f9ff 0%, var(--boxes-bg) 100%);
+      border: 3px solid var(--boxes-border);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .diagram-card-perbox {
+      background: linear-gradient(180deg, #f2fdf8 0%, var(--perbox-bg) 100%);
+      border: 3px solid var(--perbox-border);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .diagram-card-perbox.is-established {
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      border-color: #059669;
+    }
+
+    .diagram-card-label {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .diagram-card-total .diagram-card-label { color: var(--total-ink); }
+    .diagram-card-boxes .diagram-card-label { color: var(--boxes-ink); }
+    .diagram-card-perbox .diagram-card-label { color: var(--perbox-ink); }
+
+    .diagram-control-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+    }
+
+    .diagram-step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 2.5px solid transparent;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+
+    .diagram-step-btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.96);
+    }
+
+    .diagram-step-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    .diagram-card-total .diagram-step-btn {
+      background: var(--total-accent);
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 3px 0 #d97706;
+    }
+
+    .diagram-card-boxes .diagram-step-btn {
+      background: var(--boxes-accent);
+      border-color: #3b82f6;
+      color: #1e40af;
+      box-shadow: 0 3px 0 #2563eb;
+    }
+
+    .diagram-number-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid rgba(15, 23, 42, 0.1);
+      padding: 0 0.35rem;
+    }
+
+    .diagram-number-select {
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+      text-align: center;
+      text-align-last: center;
+      background: transparent;
+      border: none;
+      width: 100%;
+      height: 100%;
+      padding: 0 1rem 0 0.35rem;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    .diagram-card-total .diagram-number-select { color: #92400e; }
+    .diagram-card-boxes .diagram-number-select { color: #1e3a8a; }
+
+    .diagram-select-caret {
+      position: absolute;
+      right: 7px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .diagram-perbox-value-box {
+      min-width: 84px;
+      height: 48px;
+      padding: 0 0.85rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px dashed #6ee7b7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 2.05rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #64748b;
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+    }
+
+    .diagram-card-perbox.is-established .diagram-perbox-value-box {
+      border-style: solid;
+      border-color: #10b981;
+      background: #ffffff;
+      color: #047857;
+    }
+
+    .diagram-perbox-value-box.animate-reveal {
+      animation: perBoxRevealPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes perBoxRevealPop {
+      0% { transform: scale(0.75); background-color: #d1fae5; }
+      60% { transform: scale(1.12); background-color: #a7f3d0; }
+      100% { transform: scale(1); }
+    }
+
+    /* Tree Connector between Top Card and Bottom Row */
+    .diagram-connector-wrap {
+      width: 100%;
+      height: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .diagram-connector-svg {
+      width: 100%;
+      height: 30px;
+      display: block;
+      overflow: visible;
+    }
+
+    .diagram-bottom-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .diagram-multiply-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 2.5px solid #94a3b8;
+      color: #1e293b;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .diagram-multiply-badge.is-established {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    /* 3. OPTIONAL MATHEMATICAL EXPRESSIONS STRIP */
+    .math-expressions-card {
+      width: 100%;
+      max-width: 780px;
+      margin-top: 0.85rem;
+      padding: 0.78rem 1.1rem;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+      border: 2.5px solid #6ee7b7;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.42rem;
+      text-align: center;
+      animation: softFadeSlide 0.24s ease;
+    }
+
+    .math-expressions-card.is-visible {
+      display: flex;
+    }
+
+    @keyframes softFadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .repeated-addition-line {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: clamp(1.02rem, 2.2vw, 1.24rem);
+      font-weight: 800;
+      color: #1e40af;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 0.35rem 0.8rem;
+      line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+
+    .multiplication-equation-line {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: clamp(1.38rem, 3vw, 1.72rem);
+      font-weight: 900;
+      color: #065f46;
+      letter-spacing: 0.02em;
+    }
+
+    .multiplication-verbal-line {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    /* 4. ACTION TOOLBAR */
     .manipulative-toolbar {
       display: flex;
       align-items: center;
@@ -226,22 +595,23 @@
     .toolbar-right-actions {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.5rem;
       flex-wrap: wrap;
     }
 
     .action-btn {
-      padding: 0.58rem 1.05rem;
+      padding: 0.56rem 0.98rem;
       border-radius: 16px;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       font-weight: 900;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.38rem;
       transition: transform 0.12s ease, background-color 0.12s ease;
       user-select: none;
+      min-height: 42px;
     }
 
     .action-btn:active:not(:disabled) {
@@ -261,6 +631,13 @@
     }
 
     .btn-gather-all {
+      background: #fffbeb;
+      color: #b45309;
+      border: 2px solid #fcd34d;
+      box-shadow: 0 3px 0 #d97706;
+    }
+
+    .btn-new-activity {
       background: #fff1f2;
       color: #be123c;
       border: 2px solid #fda4af;
@@ -285,12 +662,12 @@
       background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
       border: 2.5px solid #60a5fa;
       border-radius: 20px;
-      padding: 0.85rem 1.2rem;
+      padding: 0.82rem 1.15rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 800;
       color: #1e3a8a;
       line-height: 1.5;
@@ -310,18 +687,18 @@
       flex-shrink: 0;
     }
 
-    /* 3. MAIN WORKSPACE (A. 물건 모음 + B. 상자들) */
+    /* 5. MAIN WORKSPACE (A. 물건 모음 + B. 상자들) */
     .workspace-container {
       display: flex;
       flex-direction: column;
-      gap: 1.05rem;
+      gap: 1rem;
     }
 
     .collection-zone-card {
       background: var(--collection-bg);
       border: 3.5px solid var(--collection-border);
       border-radius: 26px;
-      padding: 1rem 1.2rem 1.15rem;
+      padding: 0.95rem 1.15rem 1.1rem;
       box-shadow: 0 10px 24px rgba(234, 179, 8, 0.1), inset 0 2px 0 #ffffff;
       transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -337,7 +714,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.7rem;
       flex-wrap: wrap;
     }
 
@@ -346,7 +723,7 @@
       align-items: center;
       gap: 0.45rem;
       font-family: 'Jua', sans-serif;
-      font-size: 1.22rem;
+      font-size: 1.2rem;
       color: #78350f;
     }
 
@@ -354,26 +731,26 @@
       display: inline-flex;
       align-items: center;
       gap: 0.3rem;
-      padding: 0.28rem 0.8rem;
+      padding: 0.26rem 0.78rem;
       border-radius: 999px;
       background: #fef3c7;
       border: 2px solid #f59e0b;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 900;
       color: #92400e;
     }
 
     .collection-items-tray {
-      min-height: 112px;
+      min-height: 102px;
       background: rgba(255, 255, 255, 0.78);
       border: 2.5px dashed #fcd34d;
       border-radius: 20px;
-      padding: 0.8rem 0.95rem;
+      padding: 0.75rem 0.9rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       align-content: flex-start;
-      gap: 0.65rem;
+      gap: 0.6rem;
     }
 
     .tray-empty-hint {
@@ -382,21 +759,21 @@
       color: #a16207;
       font-size: 0.9rem;
       font-weight: 800;
-      padding: 1.4rem 0.5rem;
+      padding: 1.15rem 0.5rem;
       pointer-events: none;
     }
 
     .boxes-zone-card {
       background: rgba(255, 253, 249, 0.96);
-      border: 3.5px solid var(--border-soft);
+      border: 3.5px solid #93c5fd;
       border-radius: 26px;
-      padding: 1rem 1.2rem 1.25rem;
-      box-shadow: 0 12px 28px rgba(92, 64, 51, 0.08), inset 0 2px 0 #ffffff;
+      padding: 0.95rem 1.15rem 1.2rem;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.08), inset 0 2px 0 #ffffff;
     }
 
     .boxes-grid {
       display: grid;
-      gap: 0.9rem;
+      gap: 0.88rem;
       width: 100%;
     }
 
@@ -418,12 +795,17 @@
       background: var(--box-bg);
       border: 3px solid var(--box-border);
       border-radius: 22px;
-      padding: 0.75rem 0.85rem 0.9rem;
-      min-height: 170px;
+      padding: 0.72rem 0.82rem 0.88rem;
+      min-height: 164px;
       display: flex;
       flex-direction: column;
       transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
       position: relative;
+    }
+
+    .sharing-box-container.is-equal-complete {
+      border-color: #34d399;
+      background: #f6fef9;
     }
 
     .sharing-box-container.drop-target-active {
@@ -432,20 +814,29 @@
       box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.24);
     }
 
+    .sharing-box-container.box-enter {
+      animation: boxPopIn 0.26s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    @keyframes boxPopIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
     .box-header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.4rem;
-      margin-bottom: 0.55rem;
-      padding-bottom: 0.4rem;
+      margin-bottom: 0.52rem;
+      padding-bottom: 0.38rem;
       border-bottom: 2px dashed #cbd5e1;
       pointer-events: none;
     }
 
     .box-title-label {
       font-family: 'Jua', sans-serif;
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       color: #1e3a5f;
       display: inline-flex;
       align-items: center;
@@ -461,18 +852,23 @@
       font-weight: 900;
     }
 
+    .sharing-box-container.is-equal-complete .box-count-badge {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
     .box-items-area {
       flex: 1;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       align-content: flex-start;
-      gap: 0.5rem;
-      min-height: 105px;
-      padding: 0.25rem;
+      gap: 0.48rem;
+      min-height: 100px;
+      padding: 0.22rem;
     }
 
-    /* 4. INDIVIDUAL DRAGGABLE OBJECT TOKEN */
+    /* 6. INDIVIDUAL DRAGGABLE OBJECT TOKEN */
     .draggable-object-token {
       width: 56px;
       height: 56px;
@@ -491,6 +887,24 @@
       touch-action: none;
       transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, border-color 0.14s ease;
       position: relative;
+    }
+
+    .draggable-object-token.token-enter {
+      animation: tokenPopIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .draggable-object-token.token-returned {
+      animation: tokenReturnedPulse 0.42s ease;
+    }
+
+    @keyframes tokenPopIn {
+      0% { opacity: 0; transform: scale(0.6); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes tokenReturnedPulse {
+      0% { transform: scale(0.86); box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.35); border-color: #f59e0b; }
+      100% { transform: scale(1); box-shadow: 0 4px 8px rgba(15, 23, 42, 0.08); }
     }
 
     .draggable-object-token:hover {
@@ -525,7 +939,7 @@
       transform: translate(-50%, -50%) scale(1.12);
     }
 
-    /* 5. COLLAPSIBLE PANELS */
+    /* 7. COLLAPSIBLE PANELS */
     .collapsible-panel-card {
       background: rgba(255, 253, 249, 0.96);
       border: 2.5px solid var(--border-soft);
@@ -582,7 +996,7 @@
       background: #f8fafc;
       border: 2px solid #cbd5e1;
       border-radius: 16px;
-      padding: 0.7rem 0.95rem;
+      padding: 0.72rem 0.95rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -598,10 +1012,51 @@
       border-color: #86efac;
     }
 
+    .snapshot-main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .snapshot-expressions-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .snapshot-expr-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+
+    .snapshot-expr-chip.mult {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1.5px solid #34d399;
+    }
+
+    .snapshot-expr-chip.add {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1.5px solid #93c5fd;
+    }
+
+    .snapshot-expr-chip.perbox {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #fcd34d;
+    }
+
     .snapshot-tag {
       font-size: 0.78rem;
       font-weight: 900;
-      padding: 0.2rem 0.65rem;
+      padding: 0.22rem 0.65rem;
       border-radius: 999px;
       background: #e2e8f0;
       color: #334155;
@@ -612,23 +1067,47 @@
       color: #166534;
     }
 
+    .snapshot-tag.partial-equal-tag {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .prompts-group-title {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #475569;
+      margin: 0.2rem 0 0.55rem;
+    }
+
     .prompts-cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 0.65rem;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.62rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .prompts-cards-grid:last-child {
+      margin-bottom: 0;
     }
 
     .reflection-prompt-item {
       background: #fffbeb;
       border: 2px solid #fde68a;
       border-radius: 16px;
-      padding: 0.75rem 0.95rem;
-      font-size: 0.92rem;
+      padding: 0.72rem 0.92rem;
+      font-size: 0.9rem;
       font-weight: 800;
       color: #78350f;
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      align-items: flex-start;
+      gap: 0.48rem;
+      line-height: 1.42;
+    }
+
+    .reflection-prompt-item.mult-prompt {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #14532d;
     }
 
     .researcher-panel-card {
@@ -648,8 +1127,8 @@
 
     .researcher-settings-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 0.68rem;
       margin-bottom: 1rem;
     }
 
@@ -657,19 +1136,26 @@
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 14px;
-      padding: 0.7rem 0.85rem;
+      padding: 0.68rem 0.85rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
-      font-size: 0.84rem;
+      gap: 0.55rem;
+      font-size: 0.83rem;
       font-weight: 800;
+      cursor: pointer;
+    }
+
+    .res-toggle-box.highlight-setting {
+      border-color: #38bdf8;
+      background: #172554;
     }
 
     .res-checkbox {
       width: 20px;
       height: 20px;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .res-log-preview-box {
@@ -677,11 +1163,60 @@
       border: 1px solid #334155;
       border-radius: 14px;
       padding: 0.75rem;
-      max-height: 220px;
+      max-height: 230px;
       overflow-y: auto;
       font-family: monospace;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: #93c5fd;
+    }
+
+    /* 8. CONFIRMATION MODAL (for 새롭게 시작하기) */
+    .confirm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 10000;
+    }
+
+    .confirm-modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .confirm-modal-card {
+      background: #ffffff;
+      border: 3px solid var(--border-soft);
+      border-radius: 24px;
+      max-width: 400px;
+      width: 100%;
+      padding: 1.35rem 1.4rem;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.25);
+      text-align: center;
+    }
+
+    .confirm-modal-title {
+      margin: 0 0 0.45rem 0;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.3rem;
+      color: #1e3a5f;
+    }
+
+    .confirm-modal-desc {
+      margin: 0 0 1.1rem 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.48;
+    }
+
+    .confirm-modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
     }
 
     @media (max-width: 960px) {
@@ -691,10 +1226,60 @@
     }
 
     @media (max-width: 720px) {
+      .app-shell {
+        padding: 0.65rem 0.7rem;
+        gap: 0.75rem;
+      }
+
+      .relationship-diagram-section {
+        padding: 0.8rem 0.75rem 0.9rem;
+      }
+
+      .diagram-card {
+        padding: 0.6rem 0.65rem 0.7rem;
+        border-radius: 18px;
+      }
+
+      .diagram-card-total {
+        min-width: min(260px, 100%);
+      }
+
+      .diagram-card-label {
+        font-size: 0.92rem;
+      }
+
+      .diagram-step-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 1.35rem;
+      }
+
+      .diagram-number-select-wrap {
+        min-width: 64px;
+        height: 42px;
+      }
+
+      .diagram-number-select,
+      .diagram-perbox-value-box {
+        font-size: 1.65rem;
+        height: 42px;
+      }
+
+      .diagram-multiply-badge {
+        width: 34px;
+        height: 34px;
+        font-size: 1.35rem;
+      }
+
+      .diagram-bottom-row {
+        gap: 0.45rem;
+      }
+
       .boxes-grid.cols-3,
       .boxes-grid.cols-4 {
-        grid-template-columns: repeat(2, minmax(150px, 1fr));
+        grid-template-columns: repeat(2, minmax(145px, 1fr));
       }
+
       .draggable-object-token {
         width: 50px;
         height: 50px;
@@ -703,6 +1288,65 @@
     }
 
     @media (max-width: 460px) {
+      .diagram-card {
+        padding: 0.5rem 0.45rem 0.58rem;
+        border-radius: 16px;
+        gap: 0.3rem;
+      }
+
+      .diagram-card-total {
+        min-width: min(230px, 100%);
+      }
+
+      .diagram-card-label {
+        font-size: 0.78rem;
+        gap: 0.22rem;
+      }
+
+      .diagram-control-row {
+        gap: 0.28rem;
+      }
+
+      .diagram-step-btn {
+        width: 32px;
+        height: 34px;
+        font-size: 1.2rem;
+        border-radius: 10px;
+      }
+
+      .diagram-number-select-wrap {
+        min-width: 52px;
+        height: 36px;
+        padding: 0 0.2rem;
+      }
+
+      .diagram-number-select {
+        font-size: 1.38rem;
+        padding: 0 0.75rem 0 0.2rem;
+      }
+
+      .diagram-perbox-value-box {
+        min-width: 62px;
+        height: 36px;
+        font-size: 1.42rem;
+        padding: 0 0.5rem;
+      }
+
+      .diagram-bottom-row {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 0.3rem;
+      }
+
+      .diagram-multiply-badge {
+        width: 28px;
+        height: 28px;
+        font-size: 1.15rem;
+      }
+
+      .diagram-connector-wrap {
+        height: 22px;
+      }
+
       .boxes-grid.cols-2,
       .boxes-grid.cols-3,
       .boxes-grid.cols-4 {
@@ -713,85 +1357,198 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- 1. HEADER & OBJECT / QUANTITY / BOX SELECTORS -->
+    <!-- 1. HEADER & OBJECT TYPE SELECTOR -->
     <header class="top-header-card">
       <div class="header-top-row">
         <div class="brand-title-group">
           <div class="title-icon-circle" id="header-main-icon" aria-hidden="true">🍎</div>
           <div>
             <h1 class="app-title">똑같이 나눠볼까?</h1>
-            <p class="app-subtitle">물건을 하나씩 옮겨서 상자에 담아보자!</p>
+            <p class="app-subtitle">물건을 하나씩 옮겨 상자에 담으며 전체 개수와 상자, 한 상자당 개수의 관계를 살펴보자!</p>
           </div>
         </div>
+        <a href="./index.html" id="btn-back-home" class="back-home-btn" aria-label="홈으로 돌아가기">
+          <span>⬅️</span>
+          <span>돌아가기</span>
+        </a>
       </div>
 
-      <div class="setup-controls-strip" aria-label="탐색 조건 설정">
+      <div class="object-selector-strip" aria-label="물건 종류 선택">
         <div class="control-cluster">
           <span class="control-label">무엇을 나눌까?</span>
           <div class="object-type-pills" id="object-type-selector" role="radiogroup" aria-label="물건 종류 선택"></div>
         </div>
-
-        <div class="control-cluster">
-          <label class="control-label" for="select-total-quantity">물건은 몇 개?</label>
-          <div class="stepper-group">
-            <button
-              type="button"
-              id="btn-qty-minus"
-              class="stepper-btn"
-              aria-label="물건 개수 1개 줄이기"
-              onclick="changeTotalQuantity(appState.totalQuantity - 1)"
-            >
-              −
-            </button>
-            <select
-              id="select-total-quantity"
-              class="stepper-select"
-              onchange="changeTotalQuantity(Number(this.value))"
-            ></select>
-            <button
-              type="button"
-              id="btn-qty-plus"
-              class="stepper-btn"
-              aria-label="물건 개수 1개 늘리기"
-              onclick="changeTotalQuantity(appState.totalQuantity + 1)"
-            >
-              +
-            </button>
-          </div>
-        </div>
-
-        <div class="control-cluster">
-          <label class="control-label" for="select-box-count">상자는 몇 개?</label>
-          <div class="stepper-group">
-            <button
-              type="button"
-              id="btn-box-minus"
-              class="stepper-btn"
-              aria-label="상자 개수 1개 줄이기"
-              onclick="changeBoxCount(appState.boxCount - 1)"
-            >
-              −
-            </button>
-            <select
-              id="select-box-count"
-              class="stepper-select"
-              onchange="changeBoxCount(Number(this.value))"
-            ></select>
-            <button
-              type="button"
-              id="btn-box-plus"
-              class="stepper-btn"
-              aria-label="상자 개수 1개 늘리기"
-              onclick="changeBoxCount(appState.boxCount + 1)"
-            >
-              +
-            </button>
-          </div>
-        </div>
       </div>
     </header>
 
-    <!-- 2. MANIPULATIVE ACTION TOOLBAR -->
+    <!-- 2. LARGE MULTIPLICATIVE RELATIONSHIP DIAGRAM -->
+    <section
+      id="relationship-diagram-section"
+      class="relationship-diagram-section"
+      aria-label="전체 물건 개수와 상자 개수, 한 상자당 물건 개수의 곱셈 관계 도식"
+    >
+      <div class="diagram-canvas">
+        <div class="diagram-top-row">
+          <div class="diagram-card diagram-card-total" id="diagram-card-total">
+            <span class="diagram-card-label">
+              <span aria-hidden="true">🧺</span>
+              <span>전체 물건 개수</span>
+            </span>
+            <div class="diagram-control-row">
+              <button
+                type="button"
+                id="btn-qty-minus"
+                class="diagram-step-btn"
+                aria-label="전체 물건 개수 1개 줄이기"
+                onclick="changeTotalQuantity(appState.totalQuantity - 1)"
+              >−</button>
+              <div class="diagram-number-select-wrap">
+                <select
+                  id="select-total-quantity"
+                  class="diagram-number-select"
+                  aria-label="전체 물건 개수 직접 선택"
+                  onchange="changeTotalQuantity(Number(this.value))"
+                ></select>
+                <span class="diagram-select-caret" aria-hidden="true">▾</span>
+              </div>
+              <button
+                type="button"
+                id="btn-qty-plus"
+                class="diagram-step-btn"
+                aria-label="전체 물건 개수 1개 늘리기"
+                onclick="changeTotalQuantity(appState.totalQuantity + 1)"
+              >+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="diagram-connector-wrap" aria-hidden="true">
+          <svg class="diagram-connector-svg" viewBox="0 0 600 30" preserveAspectRatio="none">
+            <line x1="300" y1="0" x2="300" y2="14" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+            <line x1="145" y1="14" x2="455" y2="14" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+            <line x1="145" y1="14" x2="145" y2="30" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" />
+            <line x1="455" y1="14" x2="455" y2="30" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="diagram-bottom-row">
+          <div class="diagram-card diagram-card-boxes" id="diagram-card-boxes">
+            <span class="diagram-card-label">
+              <span aria-hidden="true">📦</span>
+              <span>상자 개수</span>
+            </span>
+            <div class="diagram-control-row">
+              <button
+                type="button"
+                id="btn-box-minus"
+                class="diagram-step-btn"
+                aria-label="상자 개수 1개 줄이기"
+                onclick="changeBoxCount(appState.boxCount - 1)"
+              >−</button>
+              <div class="diagram-number-select-wrap">
+                <select
+                  id="select-box-count"
+                  class="diagram-number-select"
+                  aria-label="상자 개수 직접 선택"
+                  onchange="changeBoxCount(Number(this.value))"
+                ></select>
+                <span class="diagram-select-caret" aria-hidden="true">▾</span>
+              </div>
+              <button
+                type="button"
+                id="btn-box-plus"
+                class="diagram-step-btn"
+                aria-label="상자 개수 1개 늘리기"
+                onclick="changeBoxCount(appState.boxCount + 1)"
+              >+</button>
+            </div>
+          </div>
+
+          <div id="diagram-multiply-badge" class="diagram-multiply-badge" aria-label="곱하기">×</div>
+
+          <div class="diagram-card diagram-card-perbox" id="diagram-card-perbox">
+            <span class="diagram-card-label">
+              <span aria-hidden="true">🧩</span>
+              <span>한 상자당 물건 개수</span>
+            </span>
+            <div
+              id="diagram-perbox-value"
+              class="diagram-perbox-value-box"
+              aria-live="polite"
+              aria-label="한 상자당 물건 개수"
+            >?</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. OPTIONAL MATHEMATICAL EXPRESSIONS -->
+      <div id="math-expressions-card" class="math-expressions-card" aria-live="polite">
+        <div id="repeated-addition-line" class="repeated-addition-line" style="display: none;"></div>
+        <div id="multiplication-equation-line" class="multiplication-equation-line" style="display: none;"></div>
+        <div id="multiplication-verbal-line" class="multiplication-verbal-line" style="display: none;"></div>
+      </div>
+    </section>
+
+    <!-- FALLBACK QUANTITY CONTROLS (visible only if diagram is disabled in Facilitator Settings) -->
+    <section
+      id="fallback-quantity-bar"
+      class="fallback-quantity-bar"
+      aria-label="물건 개수 및 상자 개수 조절"
+    >
+      <div class="control-cluster">
+        <label class="control-label" for="fallback-select-total">전체 물건 개수</label>
+        <div class="stepper-group">
+          <button
+            type="button"
+            id="fallback-btn-qty-minus"
+            class="stepper-btn"
+            aria-label="전체 물건 개수 1개 줄이기"
+            onclick="changeTotalQuantity(appState.totalQuantity - 1)"
+          >−</button>
+          <select
+            id="fallback-select-total"
+            class="stepper-select"
+            onchange="changeTotalQuantity(Number(this.value))"
+          ></select>
+          <button
+            type="button"
+            id="fallback-btn-qty-plus"
+            class="stepper-btn"
+            aria-label="전체 물건 개수 1개 늘리기"
+            onclick="changeTotalQuantity(appState.totalQuantity + 1)"
+          >+</button>
+        </div>
+      </div>
+
+      <div class="control-cluster">
+        <label class="control-label" for="fallback-select-box">상자 개수</label>
+        <div class="stepper-group">
+          <button
+            type="button"
+            id="fallback-btn-box-minus"
+            class="stepper-btn"
+            aria-label="상자 개수 1개 줄이기"
+            onclick="changeBoxCount(appState.boxCount - 1)"
+          >−</button>
+          <select
+            id="fallback-select-box"
+            class="stepper-select"
+            onchange="changeBoxCount(Number(this.value))"
+          ></select>
+          <button
+            type="button"
+            id="fallback-btn-box-plus"
+            class="stepper-btn"
+            aria-label="상자 개수 1개 늘리기"
+            onclick="changeBoxCount(appState.boxCount + 1)"
+          >+</button>
+        </div>
+      </div>
+
+      <div id="fallback-expressions-host" style="width:100%; display:none; justify-content:center;"></div>
+    </section>
+
+    <!-- 4. MANIPULATIVE ACTION TOOLBAR -->
     <div class="manipulative-toolbar">
       <div class="toolbar-left-actions">
         <button
@@ -813,6 +1570,16 @@
         >
           <span>🔄</span>
           <span>모두 다시 모으기</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-start-new-activity"
+          class="action-btn btn-new-activity"
+          onclick="requestStartNewActivity()"
+        >
+          <span>✨</span>
+          <span>새롭게 시작하기</span>
         </button>
       </div>
 
@@ -850,7 +1617,7 @@
       <button type="button" class="observation-close-btn" onclick="hideObservationSummary()">닫기</button>
     </div>
 
-    <!-- 3. MAIN WORKSPACE: A. 물건 모음 & B. 상자들 -->
+    <!-- 5. MAIN WORKSPACE: A. 물건 모음 & B. 상자들 -->
     <main class="workspace-container" aria-label="물건 나누기 활동판">
       <section
         id="dropzone-collection"
@@ -884,7 +1651,7 @@
       </section>
     </main>
 
-    <!-- 4. COLLAPSIBLE SECTION: 내가 해본 나누기 -->
+    <!-- 6. COLLAPSIBLE SECTION: 내가 해본 나누기 -->
     <section id="section-exploration-history" class="collapsible-panel-card" aria-label="내가 해본 나누기">
       <button type="button" class="panel-toggle-header" onclick="toggleCollapsiblePanel('history')">
         <span class="panel-header-title">
@@ -904,7 +1671,7 @@
       </div>
     </section>
 
-    <!-- 5. COLLAPSIBLE SECTION: 생각 이야기하기 -->
+    <!-- 7. COLLAPSIBLE SECTION: 생각 이야기하기 -->
     <section id="section-reflection-prompts" class="collapsible-panel-card" aria-label="생각 이야기하기">
       <button type="button" class="panel-toggle-header" onclick="toggleCollapsiblePanel('prompts')">
         <span class="panel-header-title">
@@ -914,18 +1681,32 @@
       </button>
 
       <div id="panel-body-prompts" class="panel-body-content" style="display: none;">
+        <p class="prompts-group-title">🌱 세 가지 수의 관계 살펴보기</p>
         <div class="prompts-cards-grid">
-          <div class="reflection-prompt-item">💡 "왜 이렇게 담아봤어?"</div>
-          <div class="reflection-prompt-item">💡 "상자 수가 달라지면 어떻게 될까?"</div>
-          <div class="reflection-prompt-item">💡 "어떤 방법으로 담으면 똑같아질까?"</div>
-          <div class="reflection-prompt-item">💡 "남은 물건은 어떻게 할 수 있을까?"</div>
-          <div class="reflection-prompt-item">💡 "다시 모두 꺼내면 몇 개일까?"</div>
-          <div class="reflection-prompt-item">💡 "다른 방법으로도 나눌 수 있을까?"</div>
+          <div class="reflection-prompt-item mult-prompt"><span>🧩</span><span>"상자 하나에는 물건이 몇 개씩 들어 있어?"</span></div>
+          <div class="reflection-prompt-item mult-prompt"><span>📦</span><span>"그런 상자가 모두 몇 개 있어?"</span></div>
+          <div class="reflection-prompt-item mult-prompt"><span>🔗</span><span>"상자 개수와 한 상자에 들어 있는 물건 개수는 전체 물건 개수와 어떤 관계가 있을까?"</span></div>
+          <div class="reflection-prompt-item mult-prompt"><span>➕</span><span>"모든 상자에 물건을 하나씩 더 담으려면 몇 개가 더 필요할까?"</span></div>
+          <div class="reflection-prompt-item mult-prompt"><span>📈</span><span>"상자 개수는 그대로인데 한 상자에 들어 있는 물건이 늘어나면 전체 물건은 어떻게 달라질까?"</span></div>
+          <div class="reflection-prompt-item mult-prompt"><span>🔄</span><span>"물건 개수는 그대로 두고 상자 개수를 늘리면 어떻게 될까?"</span></div>
+          <div class="reflection-prompt-item mult-prompt"><span>✖️</span><span>"지금 나눈 모습을 곱셈식으로 나타낼 수 있을까?"</span></div>
+          <div class="reflection-prompt-item mult-prompt"><span>✨</span><span>"이전에 나눈 모습을 모두 꺼내지 않고 새로운 방법으로 바꿀 수 있을까?"</span></div>
+          <div class="reflection-prompt-item mult-prompt"><span>🔎</span><span>"곱셈식에서 각각의 숫자는 무엇을 나타낼까?"</span></div>
+        </div>
+
+        <p class="prompts-group-title">💡 나누기 과정 이야기하기</p>
+        <div class="prompts-cards-grid">
+          <div class="reflection-prompt-item"><span>💡</span><span>"왜 이렇게 담아봤어?"</span></div>
+          <div class="reflection-prompt-item"><span>💡</span><span>"상자 수가 달라지면 어떻게 될까?"</span></div>
+          <div class="reflection-prompt-item"><span>💡</span><span>"어떤 방법으로 담으면 똑같아질까?"</span></div>
+          <div class="reflection-prompt-item"><span>💡</span><span>"남은 물건은 어떻게 할 수 있을까?"</span></div>
+          <div class="reflection-prompt-item"><span>💡</span><span>"다시 모두 꺼내면 몇 개일까?"</span></div>
+          <div class="reflection-prompt-item"><span>💡</span><span>"다른 방법으로도 나눌 수 있을까?"</span></div>
         </div>
       </div>
     </section>
 
-    <!-- 6. COLLAPSIBLE SECTION: 진행자 설정 -->
+    <!-- 8. COLLAPSIBLE SECTION: 진행자 설정 -->
     <section id="section-researcher-settings" class="collapsible-panel-card researcher-panel-card" aria-label="진행자 설정">
       <button type="button" class="panel-toggle-header" onclick="toggleCollapsiblePanel('researcher')">
         <span class="panel-header-title">
@@ -936,6 +1717,22 @@
 
       <div id="panel-body-researcher" class="panel-body-content" style="display: none; border-top-color: #334155;">
         <div class="researcher-settings-grid">
+          <label class="res-toggle-box highlight-setting">
+            <span>전체량–상자–상자당 개수 관계 도식 표시</span>
+            <input type="checkbox" id="chk-show-diagram" class="res-checkbox" checked onchange="updateResearcherSettings()" />
+          </label>
+          <label class="res-toggle-box highlight-setting">
+            <span>한 상자당 물건 개수 자동 표시</span>
+            <input type="checkbox" id="chk-auto-perbox" class="res-checkbox" checked onchange="updateResearcherSettings()" />
+          </label>
+          <label class="res-toggle-box highlight-setting">
+            <span>곱셈식 자동 표시</span>
+            <input type="checkbox" id="chk-show-multiplication" class="res-checkbox" onchange="updateResearcherSettings()" />
+          </label>
+          <label class="res-toggle-box highlight-setting">
+            <span>반복 덧셈식 표시</span>
+            <input type="checkbox" id="chk-show-repeated-addition" class="res-checkbox" onchange="updateResearcherSettings()" />
+          </label>
           <label class="res-toggle-box">
             <span>숫자 개수 표시 보이기</span>
             <input type="checkbox" id="chk-show-counts" class="res-checkbox" checked onchange="updateResearcherSettings()" />
@@ -963,16 +1760,16 @@
               type="button"
               id="btn-run-self-tests"
               class="action-btn"
-              style="background:#38bdf8; color:#082f49; border:none; padding:0.45rem 0.9rem; font-size:0.8rem;"
-              onclick="runAllTwelveVerificationTests()"
+              style="background:#38bdf8; color:#082f49; border:none; padding:0.45rem 0.9rem; font-size:0.8rem; min-height:36px;"
+              onclick="runAllTwentyFourVerificationTests()"
             >
-              ✅ 12개 필수 검증 테스트 실행
+              ✅ 24개 필수 검증 테스트 실행
             </button>
             <button
               type="button"
               id="btn-export-session-json"
               class="action-btn"
-              style="background:#10b981; color:#052e16; border:none; padding:0.45rem 0.9rem; font-size:0.8rem;"
+              style="background:#10b981; color:#052e16; border:none; padding:0.45rem 0.9rem; font-size:0.8rem; min-height:36px;"
               onclick="exportInteractionLogJson()"
             >
               📥 세션 로그 JSON 내보내기
@@ -981,7 +1778,7 @@
               type="button"
               id="btn-clear-session-log"
               class="action-btn"
-              style="background:#ef4444; color:#ffffff; border:none; padding:0.45rem 0.9rem; font-size:0.8rem;"
+              style="background:#ef4444; color:#ffffff; border:none; padding:0.45rem 0.9rem; font-size:0.8rem; min-height:36px;"
               onclick="clearInteractionLog()"
             >
               🗑️ 로그 비우기
@@ -989,13 +1786,48 @@
           </div>
         </div>
 
-        <div id="res-self-test-report" style="display:none; background:#064e3b; border:1px solid #10b981; color:#ecfdf5; border-radius:12px; padding:0.65rem 0.85rem; margin-bottom:0.65rem; font-size:0.8rem; font-weight:800; line-height:1.5;"></div>
+        <div id="res-self-test-report" style="display:none; background:#064e3b; border:1px solid #10b981; color:#ecfdf5; border-radius:12px; padding:0.65rem 0.85rem; margin-bottom:0.65rem; font-size:0.8rem; font-weight:800; line-height:1.55;"></div>
 
         <div id="res-log-preview" class="res-log-preview-box">
-          아직 기록된 이동 이벤트가 없습니다.
+          아직 기록된 이벤트가 없습니다.
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- CONFIRMATION MODAL FOR [새롭게 시작하기] -->
+  <div
+    id="confirm-new-activity-modal"
+    class="confirm-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirm-modal-title"
+  >
+    <div class="confirm-modal-card">
+      <h2 id="confirm-modal-title" class="confirm-modal-title">✨ 새롭게 시작하기</h2>
+      <p class="confirm-modal-desc">
+        지금 나눈 모습을 초기화하고 새롭게 시작할까?<br />
+        (사과 8개, 빈 상자 3개로 돌아가고, 저장한 기록은 그대로 남아 있어요.)
+      </p>
+      <div class="confirm-modal-actions">
+        <button
+          type="button"
+          id="btn-confirm-new-cancel"
+          class="action-btn btn-undo"
+          onclick="closeNewActivityModal()"
+        >
+          계속 탐색하기
+        </button>
+        <button
+          type="button"
+          id="btn-confirm-new-ok"
+          class="action-btn btn-new-activity"
+          onclick="confirmStartNewActivity()"
+        >
+          새롭게 시작하기
+        </button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1012,28 +1844,58 @@
       '일곱 번째', '여덟 번째', '아홉 번째', '열 번째', '열한 번째', '열두 번째'
     ];
 
-    const appState = {
-      sessionStartTimeMs: Date.now(),
+    const DEFAULTS = {
       objectType: 'apple',
       totalQuantity: 8,
-      boxCount: 3,
+      boxCount: 3
+    };
+
+    const appState = {
+      sessionStartTimeMs: Date.now(),
+      objectType: DEFAULTS.objectType,
+      totalQuantity: DEFAULTS.totalQuantity,
+      boxCount: DEFAULTS.boxCount,
+      nextObjectUid: 0,
+      nextBoxUid: 0,
+      placementSeqCounter: 0,
+      boxes: [],
       objects: [],
       undoStack: [],
       snapshots: [],
       interactionLogs: [],
       observationVisible: false,
+      lastRenderedPerBoxDisplay: '?',
       panelsOpen: {
         history: true,
         prompts: false,
         researcher: false
       },
       researcherSettings: {
+        showRelationshipDiagram: true,
+        autoShowQuantityPerBox: true,
+        showMultiplicationExpr: false,
+        showRepeatedAdditionExpr: false,
         showCounts: true,
         showObserveButton: true,
         showHistorySection: true,
         showPromptsSection: true
       }
     };
+
+    // Transient animation flags (never stored in undo snapshots)
+    let transientAnim = {
+      addedObjectIds: new Set(),
+      returnedObjectIds: new Set(),
+      addedBoxIds: new Set()
+    };
+
+    function resetTransientAnimations() {
+      transientAnim = {
+        addedObjectIds: new Set(),
+        returnedObjectIds: new Set(),
+        addedBoxIds: new Set()
+      };
+    }
 
     function getObjectMeta(typeId) {
       return OBJECT_TYPES.find((t) => t.id === typeId) || OBJECT_TYPES[0];
@@ -1043,30 +1905,90 @@
       return Number(((Date.now() - appState.sessionStartTimeMs) / 1000).toFixed(2));
     }
 
-    // Mathematical State & Object Conservation Validator
+    function createUniqueObject(typeId, location = 'COLLECTION') {
+      appState.nextObjectUid += 1;
+      const uid = appState.nextObjectUid;
+      return {
+        id: `obj-${uid}`,
+        uid,
+        type: typeId,
+        location,
+        placementOrder: null
+      };
+    }
+
+    function createUniqueBox() {
+      appState.nextBoxUid += 1;
+      const uid = appState.nextBoxUid;
+      return {
+        id: `box-${uid}`,
+        uid
+      };
+    }
+
+    function captureMathSnapshot(actionLabel = '') {
+      return {
+        actionLabel,
+        objectType: appState.objectType,
+        totalQuantity: appState.totalQuantity,
+        boxCount: appState.boxCount,
+        boxes: appState.boxes.map((b) => ({ ...b })),
+        objects: appState.objects.map((o) => ({ ...o }))
+      };
+    }
+
+    function summarizeStateForLog(verification) {
+      return {
+        objectType: appState.objectType,
+        totalQuantity: verification.totalQuantity,
+        boxCount: verification.boxCount,
+        boxIds: [...verification.boxIds],
+        boxCounts: [...verification.boxCounts],
+        collectionCount: verification.collectionCount,
+        allBoxesEqual: verification.allBoxesEqual,
+        allObjectsDistributed: verification.allObjectsDistributed,
+        equalSharingComplete: verification.equalSharingComplete,
+        quantityPerBox: verification.quantityPerBox,
+        multiplicativeRelationshipEstablished: verification.multiplicativeRelationshipEstablished
+      };
+    }
+
+    // Mathematical State, Object Conservation & Multiplicative Relationship Validator
     function validateMathematicalState() {
-      const validBoxIds = new Set();
-      for (let i = 1; i <= appState.boxCount; i++) {
-        validBoxIds.add(`BOX_${i}`);
+      if (appState.boxes.length !== appState.boxCount) {
+        throw new Error(
+          `Box conservation violation: expected ${appState.boxCount} boxes, found ${appState.boxes.length}`
+        );
       }
 
-      const seenIds = new Set();
+      const validBoxIndexMap = new Map();
+      const boxIds = [];
+      for (let i = 0; i < appState.boxes.length; i++) {
+        const box = appState.boxes[i];
+        if (!box || !box.id || validBoxIndexMap.has(box.id)) {
+          throw new Error(`Box identity violation: duplicate or missing box ID (${box?.id})`);
+        }
+        validBoxIndexMap.set(box.id, i);
+        boxIds.push(box.id);
+      }
+
+      const seenObjIds = new Set();
       let collectionCount = 0;
       const boxCounts = Array(appState.boxCount).fill(0);
 
       for (const obj of appState.objects) {
-        if (!obj || !obj.id || seenIds.has(obj.id)) {
+        if (!obj || !obj.id || seenObjIds.has(obj.id)) {
           throw new Error(`Object conservation violation: duplicate or missing object ID (${obj?.id})`);
         }
-        seenIds.add(obj.id);
+        seenObjIds.add(obj.id);
 
         if (obj.location === 'COLLECTION') {
           collectionCount += 1;
-        } else if (validBoxIds.has(obj.location)) {
-          const boxIdx = Number(obj.location.replace('BOX_', '')) - 1;
+        } else if (validBoxIndexMap.has(obj.location)) {
+          const boxIdx = validBoxIndexMap.get(obj.location);
           boxCounts[boxIdx] += 1;
         } else {
-          throw new Error(`Object conservation violation: invalid location ${obj.location}`);
+          throw new Error(`Object conservation violation: object ${obj.id} references invalid/removed box ${obj.location}`);
         }
       }
 
@@ -1075,155 +1997,468 @@
 
       if (totalAccounted !== appState.totalQuantity || appState.objects.length !== appState.totalQuantity) {
         throw new Error(
-          `Object conservation invariant failed! Expected ${appState.totalQuantity}, found ${totalAccounted}`
+          `Object conservation invariant failed! Expected ${appState.totalQuantity}, found ${totalAccounted} (array=${appState.objects.length})`
         );
       }
 
-      const allBoxesEqual =
-        appState.boxCount > 0 && boxCounts.every((c) => c === boxCounts[0]);
+      const allBoxesEqual = appState.boxCount > 0 && boxCounts.every((c) => c === boxCounts[0]);
+      const allObjectsDistributed = collectionCount === 0;
+      const equalSharingComplete = allBoxesEqual && allObjectsDistributed;
+      const quantityPerBox = equalSharingComplete ? boxCounts[0] : null;
+      const multiplicativeRelationshipEstablished = equalSharingComplete;
+
+      if (equalSharingComplete) {
+        if (appState.totalQuantity !== appState.boxCount * quantityPerBox) {
+          throw new Error(
+            `Multiplicative invariant failed! ${appState.totalQuantity} !== ${appState.boxCount} * ${quantityPerBox}`
+          );
+        }
+      }
 
       return {
         valid: true,
         totalQuantity: appState.totalQuantity,
         boxCount: appState.boxCount,
-        collectionCount,
+        boxIds,
         boxCounts,
+        collectionCount,
         sumInBoxes,
-        allBoxesEqual
+        allBoxesEqual,
+        allObjectsDistributed,
+        equalSharingComplete,
+        quantityPerBox,
+        multiplicativeRelationshipEstablished,
+        multiplicationExpression: equalSharingComplete
+          ? `${appState.boxCount} × ${quantityPerBox} = ${appState.totalQuantity}`
+          : null,
+        repeatedAdditionExpression: equalSharingComplete
+          ? `${boxCounts.join(' + ')} = ${appState.totalQuantity}`
+          : null
       };
     }
 
-    function createObjectsInCollection(quantity, typeId) {
-      const list = [];
-      for (let i = 1; i <= quantity; i++) {
-        list.push({
-          id: `obj-${i}`,
-          index: i,
-          type: typeId,
-          location: 'COLLECTION'
-        });
-      }
-      return list;
-    }
-
-    function cloneObjectsArray(objectsArr) {
-      return objectsArr.map((o) => ({ ...o }));
-    }
-
-    function recordInteractionEvent(eventType, details = {}) {
+    function recordInteractionEvent(eventType, details = {}, beforeSummary = null) {
       const verification = validateMathematicalState();
+      const afterSummary = summarizeStateForLog(verification);
+
       const entry = {
         eventNumber: appState.interactionLogs.length + 1,
         relativeTimestampSec: getRelativeTimestampSec(),
         isoTimestamp: new Date().toISOString(),
-        eventType,
-        ...details,
-        totalQuantity: appState.totalQuantity,
-        currentBoxCount: appState.boxCount,
-        configurationAfter: {
-          collectionCount: verification.collectionCount,
-          boxCounts: [...verification.boxCounts],
-          allBoxesEqual: verification.allBoxesEqual
-        }
+        eventType
       };
+
+      if (beforeSummary) {
+        entry.totalQuantityBefore = beforeSummary.totalQuantity;
+        entry.totalQuantityAfter = afterSummary.totalQuantity;
+        entry.boxCountBefore = beforeSummary.boxCount;
+        entry.boxCountAfter = afterSummary.boxCount;
+        entry.boxCountsBefore = [...beforeSummary.boxCounts];
+        entry.boxCountsAfter = [...afterSummary.boxCounts];
+        entry.boxIdsBefore = [...beforeSummary.boxIds];
+        entry.boxIdsAfter = [...afterSummary.boxIds];
+        entry.collectionCountBefore = beforeSummary.collectionCount;
+        entry.collectionCountAfter = afterSummary.collectionCount;
+      } else {
+        entry.totalQuantityAfter = afterSummary.totalQuantity;
+        entry.boxCountAfter = afterSummary.boxCount;
+        entry.boxCountsAfter = [...afterSummary.boxCounts];
+        entry.boxIdsAfter = [...afterSummary.boxIds];
+        entry.collectionCountAfter = afterSummary.collectionCount;
+      }
+
+      // Attach only relevant provided fields
+      Object.keys(details).forEach((key) => {
+        if (details[key] !== undefined) {
+          entry[key] = details[key];
+        }
+      });
+
+      entry.allBoxesEqual = verification.allBoxesEqual;
+      entry.allObjectsDistributed = verification.allObjectsDistributed;
+      entry.equalSharingComplete = verification.equalSharingComplete;
+      entry.quantityPerBox = verification.quantityPerBox;
+      entry.multiplicativeRelationshipEstablished = verification.multiplicativeRelationshipEstablished;
+
+      entry.representationSettings = {
+        showRelationshipDiagram: appState.researcherSettings.showRelationshipDiagram,
+        autoShowQuantityPerBox: appState.researcherSettings.autoShowQuantityPerBox,
+        showMultiplicationExpr: appState.researcherSettings.showMultiplicationExpr,
+        showRepeatedAdditionExpr: appState.researcherSettings.showRepeatedAdditionExpr,
+        showCounts: appState.researcherSettings.showCounts
+      };
+
+      entry.boxesStateAfter = appState.boxes.map((b, idx) => ({
+        id: b.id,
+        displayNumber: idx + 1
+      }));
+      entry.objectsStateAfter = appState.objects.map((o) => ({
+        id: o.id,
+        location: o.location,
+        placementOrder: o.placementOrder
+      }));
+
       appState.interactionLogs.push(entry);
       renderResearcherLogPreview();
       return entry;
     }
 
+    // Resolve either a stable box ID ('box-2') or legacy 1-based ('BOX_2') for compatibility
+    function resolveDestinationLocation(dest) {
+      if (dest === 'COLLECTION') return 'COLLECTION';
+      if (appState.boxes.some((b) => b.id === dest)) return dest;
+      if (typeof dest === 'string' && dest.startsWith('BOX_')) {
+        const idx = Number(dest.replace('BOX_', '')) - 1;
+        if (idx >= 0 && idx < appState.boxes.length) {
+          return appState.boxes[idx].id;
+        }
+      }
+      return null;
+    }
+
+    // PART B: Arrangement-Preserving Object Type Change
     function changeObjectType(newTypeId) {
-      if (!OBJECT_TYPES.some((t) => t.id === newTypeId)) return;
+      if (!OBJECT_TYPES.some((t) => t.id === newTypeId)) return false;
+      if (newTypeId === appState.objectType) return false;
+
+      const beforeSummary = summarizeStateForLog(validateMathematicalState());
+      const previousObjectType = appState.objectType;
+
+      appState.undoStack.push(captureMathSnapshot('CHANGE_OBJECT_TYPE'));
+      resetTransientAnimations();
+
       appState.objectType = newTypeId;
-      appState.objects = createObjectsInCollection(appState.totalQuantity, appState.objectType);
-      appState.undoStack = [];
-      appState.observationVisible = false;
+      appState.objects = appState.objects.map((o) => ({ ...o, type: newTypeId }));
 
-      recordInteractionEvent('CHANGE_OBJECT_TYPE', { objectType: newTypeId });
+      validateMathematicalState();
+      recordInteractionEvent(
+        'CHANGE_OBJECT_TYPE',
+        { previousObjectType, newObjectType: newTypeId },
+        beforeSummary
+      );
       renderAll();
+      return true;
     }
 
+    // PART B: Arrangement-Preserving Total Quantity Change
     function changeTotalQuantity(newQty) {
-      const clamped = Math.max(1, Math.min(36, Math.round(Number(newQty) || 8)));
-      appState.totalQuantity = clamped;
-      appState.objects = createObjectsInCollection(appState.totalQuantity, appState.objectType);
-      appState.undoStack = [];
-      appState.observationVisible = false;
+      const clamped = Math.max(1, Math.min(36, Math.round(Number(newQty) || DEFAULTS.totalQuantity)));
+      if (clamped === appState.totalQuantity) {
+        renderAll();
+        return false;
+      }
 
-      recordInteractionEvent('CHANGE_TOTAL_QUANTITY', { newTotalQuantity: clamped });
+      const beforeSummary = summarizeStateForLog(validateMathematicalState());
+      appState.undoStack.push(captureMathSnapshot('CHANGE_TOTAL_QUANTITY'));
+      resetTransientAnimations();
+
+      const delta = clamped - appState.totalQuantity;
+      const addedObjectIds = [];
+      const removedObjectIds = [];
+
+      if (delta > 0) {
+        for (let i = 0; i < delta; i++) {
+          const created = createUniqueObject(appState.objectType, 'COLLECTION');
+          appState.objects.push(created);
+          addedObjectIds.push(created.id);
+          transientAnim.addedObjectIds.add(created.id);
+        }
+      } else {
+        let toRemove = Math.abs(delta);
+        while (toRemove > 0) {
+          // Priority 1: Undistributed objects in COLLECTION first
+          let candidateIdx = -1;
+          for (let i = appState.objects.length - 1; i >= 0; i--) {
+            if (appState.objects[i].location === 'COLLECTION') {
+              candidateIdx = i;
+              break;
+            }
+          }
+
+          if (candidateIdx === -1) {
+            // Priority 2: Most recently placed distributed object (highest placementOrder)
+            let bestOrder = -Infinity;
+            let bestUid = -Infinity;
+            for (let i = 0; i < appState.objects.length; i++) {
+              const obj = appState.objects[i];
+              if (obj.location !== 'COLLECTION') {
+                const order = typeof obj.placementOrder === 'number' ? obj.placementOrder : -1;
+                if (order > bestOrder || (order === bestOrder && obj.uid > bestUid)) {
+                  bestOrder = order;
+                  bestUid = obj.uid;
+                  candidateIdx = i;
+                }
+              }
+            }
+          }
+
+          if (candidateIdx === -1) break;
+          const [removed] = appState.objects.splice(candidateIdx, 1);
+          removedObjectIds.push(removed.id);
+          toRemove -= 1;
+        }
+      }
+
+      appState.totalQuantity = clamped;
+      validateMathematicalState();
+
+      const details = {};
+      if (addedObjectIds.length > 0) details.addedObjectIds = addedObjectIds;
+      if (removedObjectIds.length > 0) details.removedObjectIds = removedObjectIds;
+
+      recordInteractionEvent('CHANGE_TOTAL_QUANTITY', details, beforeSummary);
       renderAll();
+      return true;
     }
 
+    // PART B: Arrangement-Preserving Box Count Change
     function changeBoxCount(newBoxCount) {
-      const clamped = Math.max(1, Math.min(12, Math.round(Number(newBoxCount) || 3)));
-      appState.boxCount = clamped;
-      appState.objects = appState.objects
-        .map((o) => ({ ...o, location: 'COLLECTION' }))
-        .sort((a, b) => a.index - b.index);
-      appState.undoStack = [];
-      appState.observationVisible = false;
+      const clamped = Math.max(1, Math.min(12, Math.round(Number(newBoxCount) || DEFAULTS.boxCount)));
+      if (clamped === appState.boxCount) {
+        renderAll();
+        return false;
+      }
 
-      recordInteractionEvent('CHANGE_BOX_COUNT', { newBoxCount: clamped });
+      const beforeSummary = summarizeStateForLog(validateMathematicalState());
+      appState.undoStack.push(captureMathSnapshot('CHANGE_BOX_COUNT'));
+      resetTransientAnimations();
+
+      const addedBoxIds = [];
+      const removedBoxIds = [];
+      const returnedObjectIds = [];
+
+      if (clamped > appState.boxCount) {
+        const toAdd = clamped - appState.boxCount;
+        for (let i = 0; i < toAdd; i++) {
+          const newBox = createUniqueBox();
+          appState.boxes.push(newBox);
+          addedBoxIds.push(newBox.id);
+          transientAnim.addedBoxIds.add(newBox.id);
+        }
+      } else {
+        let toRemove = appState.boxCount - clamped;
+        while (toRemove > 0 && appState.boxes.length > 1) {
+          // Priority 1: Last empty box in displayed order
+          let removeIdx = -1;
+          for (let i = appState.boxes.length - 1; i >= 0; i--) {
+            const boxId = appState.boxes[i].id;
+            const hasObjects = appState.objects.some((o) => o.location === boxId);
+            if (!hasObjects) {
+              removeIdx = i;
+              break;
+            }
+          }
+
+          // Priority 2: If no empty box exists, remove the last box in displayed order
+          if (removeIdx === -1) {
+            removeIdx = appState.boxes.length - 1;
+          }
+
+          const [removedBox] = appState.boxes.splice(removeIdx, 1);
+          removedBoxIds.push(removedBox.id);
+
+          // Return any objects inside the removed box back to COLLECTION
+          for (let j = 0; j < appState.objects.length; j++) {
+            if (appState.objects[j].location === removedBox.id) {
+              appState.objects[j] = {
+                ...appState.objects[j],
+                location: 'COLLECTION',
+                placementOrder: null
+              };
+              returnedObjectIds.push(appState.objects[j].id);
+              transientAnim.returnedObjectIds.add(appState.objects[j].id);
+            }
+          }
+
+          toRemove -= 1;
+        }
+      }
+
+      appState.boxCount = appState.boxes.length;
+      validateMathematicalState();
+
+      const details = {};
+      if (addedBoxIds.length > 0) details.addedBoxIds = addedBoxIds;
+      if (removedBoxIds.length > 0) details.removedBoxIds = removedBoxIds;
+      if (returnedObjectIds.length > 0) details.returnedObjectIds = returnedObjectIds;
+
+      recordInteractionEvent('CHANGE_BOX_COUNT', details, beforeSummary);
       renderAll();
+      return true;
     }
 
     function moveSingleObject(objectId, destinationLocation) {
       const targetIndex = appState.objects.findIndex((o) => o.id === objectId);
       if (targetIndex === -1) return false;
 
-      const validDestinations = new Set(['COLLECTION']);
-      for (let i = 1; i <= appState.boxCount; i++) {
-        validDestinations.add(`BOX_${i}`);
-      }
-      if (!validDestinations.has(destinationLocation)) return false;
+      const resolvedDest = resolveDestinationLocation(destinationLocation);
+      if (!resolvedDest) return false;
 
       const currentObj = appState.objects[targetIndex];
       const sourceLocation = currentObj.location;
-      if (sourceLocation === destinationLocation) return false;
+      if (sourceLocation === resolvedDest) return false;
 
-      appState.undoStack.push(cloneObjectsArray(appState.objects));
+      const beforeSummary = summarizeStateForLog(validateMathematicalState());
+      appState.undoStack.push(captureMathSnapshot('DRAG_MOVE_OBJECT'));
+      resetTransientAnimations();
 
-      const updatedObj = { ...currentObj, location: destinationLocation };
+      let nextPlacementOrder = null;
+      if (resolvedDest !== 'COLLECTION') {
+        appState.placementSeqCounter += 1;
+        nextPlacementOrder = appState.placementSeqCounter;
+      }
+
+      const updatedObj = {
+        ...currentObj,
+        location: resolvedDest,
+        placementOrder: nextPlacementOrder
+      };
+
       const nextObjects = appState.objects.filter((o) => o.id !== objectId);
       nextObjects.push(updatedObj);
       appState.objects = nextObjects;
 
       validateMathematicalState();
-      recordInteractionEvent('DRAG_MOVE_OBJECT', {
-        objectId,
-        sourceLocation,
-        destinationLocation
-      });
+      recordInteractionEvent(
+        'DRAG_MOVE_OBJECT',
+        {
+          objectId,
+          sourceLocation,
+          destinationLocation: resolvedDest,
+          placementOrder: nextPlacementOrder
+        },
+        beforeSummary
+      );
 
       renderAll();
       return true;
     }
 
+    // PART H: Extended Full Mathematical-State Undo
     function undoLastMove() {
       if (appState.undoStack.length === 0) return false;
-      appState.objects = appState.undoStack.pop();
+
+      const beforeSummary = summarizeStateForLog(validateMathematicalState());
+      const prev = appState.undoStack.pop();
+      resetTransientAnimations();
+
+      appState.objectType = prev.objectType;
+      appState.totalQuantity = prev.totalQuantity;
+      appState.boxCount = prev.boxCount;
+      appState.boxes = prev.boxes.map((b) => ({ ...b }));
+      appState.objects = prev.objects.map((o) => ({ ...o }));
+
       validateMathematicalState();
-      recordInteractionEvent('UNDO_MOVE');
+      recordInteractionEvent(
+        'UNDO_ACTION',
+        { undoneAction: prev.actionLabel || 'UNKNOWN' },
+        beforeSummary
+      );
       renderAll();
       return true;
     }
 
+    // PART C (11): [모두 다시 모으기] — preserves totalQuantity, boxCount, boxes, objectType
     function resetAllObjectsToCollection(triggerSource = 'USER_BUTTON') {
-      const anyInBox = appState.objects.some((o) => o.location !== 'COLLECTION');
-      if (anyInBox) {
-        appState.undoStack.push(cloneObjectsArray(appState.objects));
+      const beforeSummary = summarizeStateForLog(validateMathematicalState());
+      const returnedObjectIds = appState.objects
+        .filter((o) => o.location !== 'COLLECTION')
+        .map((o) => o.id);
+
+      resetTransientAnimations();
+      if (returnedObjectIds.length > 0) {
+        appState.undoStack.push(captureMathSnapshot('RESET_TO_COLLECTION'));
+        returnedObjectIds.forEach((id) => transientAnim.returnedObjectIds.add(id));
       }
+
       appState.objects = appState.objects
-        .map((o) => ({ ...o, location: 'COLLECTION' }))
-        .sort((a, b) => a.index - b.index);
+        .map((o) => ({ ...o, location: 'COLLECTION', placementOrder: null }))
+        .sort((a, b) => a.uid - b.uid);
 
       validateMathematicalState();
-      recordInteractionEvent('RESET_TO_COLLECTION', { triggerSource });
+      const details = { triggerSource };
+      if (returnedObjectIds.length > 0) details.returnedObjectIds = returnedObjectIds;
+
+      recordInteractionEvent('RESET_TO_COLLECTION', details, beforeSummary);
       renderAll();
+      return true;
     }
 
+    // PART C (12): [새롭게 시작하기] — restores initial defaults (apple, 8, 3), preserves snapshots & logs
+    function hasActiveDistribution() {
+      return appState.objects.some((o) => o.location !== 'COLLECTION');
+    }
+
+    function requestStartNewActivity() {
+      if (hasActiveDistribution()) {
+        const modal = document.getElementById('confirm-new-activity-modal');
+        if (modal) {
+          modal.classList.add('is-open');
+          return;
+        }
+      }
+      startNewActivity({ triggerSource: 'USER_BUTTON' });
+    }
+
+    function closeNewActivityModal() {
+      const modal = document.getElementById('confirm-new-activity-modal');
+      if (modal) modal.classList.remove('is-open');
+    }
+
+    function confirmStartNewActivity() {
+      closeNewActivityModal();
+      startNewActivity({ triggerSource: 'USER_BUTTON_CONFIRMED' });
+    }
+
+    function startNewActivity(options = {}) {
+      const triggerSource = options.triggerSource || 'PROGRAMMATIC';
+      const beforeSummary = summarizeStateForLog(validateMathematicalState());
+      resetTransientAnimations();
+
+      appState.objectType = DEFAULTS.objectType;
+      appState.totalQuantity = DEFAULTS.totalQuantity;
+      appState.boxCount = DEFAULTS.boxCount;
+
+      appState.boxes = [];
+      for (let i = 0; i < DEFAULTS.boxCount; i++) {
+        const b = createUniqueBox();
+        appState.boxes.push(b);
+      }
+
+      appState.objects = [];
+      for (let i = 0; i < DEFAULTS.totalQuantity; i++) {
+        const obj = createUniqueObject(DEFAULTS.objectType, 'COLLECTION');
+        appState.objects.push(obj);
+      }
+
+      appState.undoStack = [];
+      appState.observationVisible = false;
+
+      validateMathematicalState();
+      recordInteractionEvent(
+        'START_NEW_ACTIVITY',
+        {
+          triggerSource,
+          restoredDefaults: { ...DEFAULTS }
+        },
+        beforeSummary
+      );
+      renderAll();
+      return true;
+    }
+
+    // Neutral Observation Text (Section 19)
     function buildNeutralObservationText() {
       const v = validateMathematicalState();
       const meta = getObjectMeta(appState.objectType);
+
+      if (v.equalSharingComplete) {
+        return `상자 ${v.boxCount}개에 ${meta.nameKo}가 똑같이 ${v.quantityPerBox}개씩 들어 있고, 밖에 남은 ${meta.nameKo}는 없어.`;
+      }
+
+      if (v.allBoxesEqual && v.boxCounts[0] > 0 && v.collectionCount > 0) {
+        return `상자마다 ${meta.nameKo}가 ${v.boxCounts[0]}개씩 들어 있고, 밖에는 ${meta.nameKo}가 ${v.collectionCount}개 남아 있어.`;
+      }
 
       const boxPhrases = v.boxCounts.map((count, idx) => {
         const ordinal = ORDINAL_BOX_NAMES[idx] || `${idx + 1}번째`;
@@ -1245,10 +2480,6 @@
         sentence += ` 밖에 남은 ${meta.nameKo}는 없어.`;
       }
 
-      if (v.allBoxesEqual && v.boxCounts[0] > 0) {
-        sentence += ` 모든 상자에 똑같이 ${v.boxCounts[0]}개씩 들어 있네!`;
-      }
-
       return sentence;
     }
 
@@ -1265,6 +2496,7 @@
       renderAll();
     }
 
+    // PART J (27): Extended Saved Arrangement Snapshots
     function recordCurrentSnapshot() {
       const v = validateMathematicalState();
       const meta = getObjectMeta(appState.objectType);
@@ -1273,22 +2505,34 @@
         id: `snap-${Date.now()}-${appState.snapshots.length + 1}`,
         index: appState.snapshots.length + 1,
         relativeTimestampSec: getRelativeTimestampSec(),
+        isoTimestamp: new Date().toISOString(),
         objectType: appState.objectType,
         objectNameKo: meta.nameKo,
         objectEmoji: meta.emoji,
         totalQuantity: v.totalQuantity,
         boxCount: v.boxCount,
         boxCounts: [...v.boxCounts],
+        remainingObjects: v.collectionCount,
         ungroupedCount: v.collectionCount,
         allBoxesEqual: v.allBoxesEqual,
-        formattedSummary: `${meta.nameKo} ${v.totalQuantity}개 | 상자 ${v.boxCount}개 | [${v.boxCounts.join(', ')}] | 남은 ${meta.nameKo} ${v.collectionCount}개`
+        allObjectsDistributed: v.allObjectsDistributed,
+        equalSharingComplete: v.equalSharingComplete,
+        quantityPerBox: v.quantityPerBox,
+        multiplicationExpression: v.multiplicationExpression,
+        repeatedAdditionExpression: v.repeatedAdditionExpression,
+        formattedSummary: v.collectionCount === 0
+          ? `${meta.nameKo} ${v.totalQuantity}개 | 상자 ${v.boxCount}개 | [${v.boxCounts.join(', ')}]`
+          : `${meta.nameKo} ${v.totalQuantity}개 | 상자 ${v.boxCount}개 | [${v.boxCounts.join(', ')}] | 남은 ${meta.nameKo} ${v.collectionCount}개`
       };
 
       appState.snapshots.unshift(snapshot);
       appState.panelsOpen.history = true;
 
       recordInteractionEvent('SAVE_ARRANGEMENT_SNAPSHOT', {
-        snapshotSummary: snapshot.formattedSummary
+        snapshotId: snapshot.id,
+        snapshotSummary: snapshot.formattedSummary,
+        snapshotMultiplicationExpression: snapshot.multiplicationExpression,
+        snapshotRepeatedAdditionExpression: snapshot.repeatedAdditionExpression
       });
 
       renderAll();
@@ -1394,26 +2638,68 @@
       renderAll();
     }
 
-    function updateResearcherSettings() {
-      appState.researcherSettings.showCounts = document.getElementById('chk-show-counts').checked;
-      appState.researcherSettings.showObserveButton = document.getElementById('chk-show-observe').checked;
-      appState.researcherSettings.showHistorySection = document.getElementById('chk-show-history').checked;
-      appState.researcherSettings.showPromptsSection = document.getElementById('chk-show-prompts').checked;
+    function syncResearcherCheckboxesFromState() {
+      const s = appState.researcherSettings;
+      const map = [
+        ['chk-show-diagram', s.showRelationshipDiagram],
+        ['chk-auto-perbox', s.autoShowQuantityPerBox],
+        ['chk-show-multiplication', s.showMultiplicationExpr],
+        ['chk-show-repeated-addition', s.showRepeatedAdditionExpr],
+        ['chk-show-counts', s.showCounts],
+        ['chk-show-observe', s.showObserveButton],
+        ['chk-show-history', s.showHistorySection],
+        ['chk-show-prompts', s.showPromptsSection]
+      ];
+      map.forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = Boolean(val);
+      });
+    }
+
+    function updateResearcherSettings(overridePartial = null) {
+      const prevSettings = { ...appState.researcherSettings };
+      if (overridePartial && typeof overridePartial === 'object') {
+        Object.assign(appState.researcherSettings, overridePartial);
+        syncResearcherCheckboxesFromState();
+      } else {
+        appState.researcherSettings.showRelationshipDiagram = document.getElementById('chk-show-diagram').checked;
+        appState.researcherSettings.autoShowQuantityPerBox = document.getElementById('chk-auto-perbox').checked;
+        appState.researcherSettings.showMultiplicationExpr = document.getElementById('chk-show-multiplication').checked;
+        appState.researcherSettings.showRepeatedAdditionExpr = document.getElementById('chk-show-repeated-addition').checked;
+        appState.researcherSettings.showCounts = document.getElementById('chk-show-counts').checked;
+        appState.researcherSettings.showObserveButton = document.getElementById('chk-show-observe').checked;
+        appState.researcherSettings.showHistorySection = document.getElementById('chk-show-history').checked;
+        appState.researcherSettings.showPromptsSection = document.getElementById('chk-show-prompts').checked;
+      }
+
+      recordInteractionEvent('CHANGE_REPRESENTATION_SETTINGS', {
+        previousSettings: prevSettings,
+        newSettings: { ...appState.researcherSettings }
+      });
       renderAll();
     }
 
     function buildExportableSessionData() {
       const verification = validateMathematicalState();
       return {
-        applicationTitle: '똑같이 나눠볼까? (Equal Sharing Explorer)',
+        applicationTitle: '똑같이 나눠볼까? (Equal Sharing Explorer V2)',
+        version: '2.0',
         exportedAt: new Date().toISOString(),
         currentSettings: {
           objectType: appState.objectType,
           totalQuantity: appState.totalQuantity,
-          boxCount: appState.boxCount
+          boxCount: appState.boxCount,
+          facilitatorSettings: { ...appState.researcherSettings }
         },
         currentMathematicalState: verification,
-        savedExplorationSnapshots: appState.snapshots,
+        currentBoxes: appState.boxes.map((b, idx) => ({ id: b.id, displayNumber: idx + 1 })),
+        currentObjects: appState.objects.map((o) => ({
+          id: o.id,
+          type: o.type,
+          location: o.location,
+          placementOrder: o.placementOrder
+        })),
+        savedExplorationSnapshots: appState.snapshots.map((s) => ({ ...s, boxCounts: [...s.boxCounts] })),
         interactionEvents: appState.interactionLogs
       };
     }
@@ -1441,20 +2727,31 @@
 
       countEl.textContent = String(appState.interactionLogs.length);
       if (appState.interactionLogs.length === 0) {
-        previewEl.textContent = '아직 기록된 이동 이벤트가 없습니다.';
+        previewEl.textContent = '아직 기록된 이벤트가 없습니다.';
         return;
       }
 
-      const recent = appState.interactionLogs.slice(-15).reverse();
+      const recent = appState.interactionLogs.slice(-18).reverse();
       previewEl.innerHTML = recent
-        .map(
-          (evt) =>
+        .map((evt) => {
+          let extra = '';
+          if (evt.objectId) {
+            extra = `(${evt.objectId}: ${evt.sourceLocation} → ${evt.destinationLocation}) `;
+          } else if (evt.eventType === 'CHANGE_TOTAL_QUANTITY') {
+            extra = `(${evt.totalQuantityBefore} → ${evt.totalQuantityAfter}) `;
+          } else if (evt.eventType === 'CHANGE_BOX_COUNT') {
+            extra = `(상자 ${evt.boxCountBefore} → ${evt.boxCountAfter}) `;
+          } else if (evt.eventType === 'UNDO_ACTION') {
+            extra = `(되돌림: ${evt.undoneAction}) `;
+          }
+          const perBoxTxt = evt.equalSharingComplete ? ` | ${evt.boxCountAfter}×${evt.quantityPerBox}=${evt.totalQuantityAfter}` : '';
+          return (
             `<div style="margin-bottom:4px; border-bottom:1px solid #334155; padding-bottom:3px;">` +
-            `[+${evt.relativeTimestampSec}s] <strong>${evt.eventType}</strong> ` +
-            (evt.objectId ? `(${evt.objectId}: ${evt.sourceLocation} → ${evt.destinationLocation}) ` : '') +
-            `| 모음:${evt.configurationAfter.collectionCount}, 상자:[${evt.configurationAfter.boxCounts.join(',')}]` +
+            `[+${evt.relativeTimestampSec}s] <strong>${evt.eventType}</strong> ${extra}` +
+            `| 모음:${evt.collectionCountAfter}, 상자:[${(evt.boxCountsAfter || []).join(',')}]${perBoxTxt}` +
             `</div>`
-        )
+          );
+        })
         .join('');
     }
 
@@ -1462,12 +2759,21 @@
       const meta = getObjectMeta(obj.type);
       const token = document.createElement('div');
       token.id = `token-${obj.id}`;
-      token.className = 'draggable-object-token';
+      let cls = 'draggable-object-token';
+      if (transientAnim.addedObjectIds.has(obj.id)) cls += ' token-enter';
+      else if (transientAnim.returnedObjectIds.has(obj.id)) cls += ' token-returned';
+      token.className = cls;
       token.setAttribute('data-object-id', obj.id);
       token.setAttribute('data-location', obj.location);
       token.setAttribute('role', 'button');
       token.setAttribute('tabindex', '0');
-      token.setAttribute('aria-label', `${meta.nameKo} ${obj.index}번 (${obj.location === 'COLLECTION' ? '물건 모음' : obj.location})`);
+
+      let locLabel = '물건 모음';
+      if (obj.location !== 'COLLECTION') {
+        const boxIdx = appState.boxes.findIndex((b) => b.id === obj.location);
+        locLabel = boxIdx >= 0 ? `상자 ${boxIdx + 1}` : obj.location;
+      }
+      token.setAttribute('aria-label', `${meta.nameKo} ${obj.uid}번 (${locLabel})`);
       token.textContent = meta.emoji;
 
       token.addEventListener('pointerdown', (e) => handleObjectPointerDown(e, obj.id));
@@ -1481,11 +2787,28 @@
       return 'cols-4';
     }
 
-    function renderSelectors() {
+    function ensureSelectOptions(selectEl, minVal, maxVal, suffix = '') {
+      if (!selectEl) return;
+      const expectedLen = maxVal - minVal + 1;
+      if (selectEl.options.length !== expectedLen) {
+        selectEl.innerHTML = '';
+        for (let n = minVal; n <= maxVal; n++) {
+          const opt = document.createElement('option');
+          opt.value = String(n);
+          opt.textContent = `${n}${suffix}`;
+          selectEl.appendChild(opt);
+        }
+      }
+    }
+
+    function renderSelectorsAndDiagram(verification) {
       const currentMeta = getObjectMeta(appState.objectType);
+      const s = appState.researcherSettings;
+
       const headerIconEl = document.getElementById('header-main-icon');
       if (headerIconEl) headerIconEl.textContent = currentMeta.emoji;
 
+      // Object-type buttons
       const typeContainer = document.getElementById('object-type-selector');
       typeContainer.innerHTML = '';
       OBJECT_TYPES.forEach((t) => {
@@ -1493,42 +2816,116 @@
         btn.type = 'button';
         btn.id = `btn-obj-type-${t.id}`;
         btn.className = `obj-type-btn ${appState.objectType === t.id ? 'active' : ''}`;
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', String(appState.objectType === t.id));
         btn.innerHTML = `<span>${t.emoji}</span><span>${t.nameKo}</span>`;
         btn.onclick = () => changeObjectType(t.id);
         typeContainer.appendChild(btn);
       });
 
+      // Toggle diagram vs fallback quantity controls (never show redundant controls simultaneously)
+      const diagramSection = document.getElementById('relationship-diagram-section');
+      const fallbackBar = document.getElementById('fallback-quantity-bar');
+      diagramSection.style.display = s.showRelationshipDiagram ? 'flex' : 'none';
+      fallbackBar.classList.toggle('is-visible', !s.showRelationshipDiagram);
+
+      // Diagram controls
       const qtySelect = document.getElementById('select-total-quantity');
-      if (qtySelect.options.length !== 36) {
-        qtySelect.innerHTML = '';
-        for (let n = 1; n <= 36; n++) {
-          const opt = document.createElement('option');
-          opt.value = String(n);
-          opt.textContent = `${n}개`;
-          qtySelect.appendChild(opt);
-        }
-      }
+      ensureSelectOptions(qtySelect, 1, 36, '');
       qtySelect.value = String(appState.totalQuantity);
       document.getElementById('btn-qty-minus').disabled = appState.totalQuantity <= 1;
       document.getElementById('btn-qty-plus').disabled = appState.totalQuantity >= 36;
 
       const boxSelect = document.getElementById('select-box-count');
-      if (boxSelect.options.length !== 12) {
-        boxSelect.innerHTML = '';
-        for (let m = 1; m <= 12; m++) {
-          const opt = document.createElement('option');
-          opt.value = String(m);
-          opt.textContent = `${m}개`;
-          boxSelect.appendChild(opt);
-        }
-      }
+      ensureSelectOptions(boxSelect, 1, 12, '');
       boxSelect.value = String(appState.boxCount);
       document.getElementById('btn-box-minus').disabled = appState.boxCount <= 1;
       document.getElementById('btn-box-plus').disabled = appState.boxCount >= 12;
+
+      // Fallback controls (synced cleanly)
+      const fbQtySelect = document.getElementById('fallback-select-total');
+      ensureSelectOptions(fbQtySelect, 1, 36, '개');
+      fbQtySelect.value = String(appState.totalQuantity);
+      document.getElementById('fallback-btn-qty-minus').disabled = appState.totalQuantity <= 1;
+      document.getElementById('fallback-btn-qty-plus').disabled = appState.totalQuantity >= 36;
+
+      const fbBoxSelect = document.getElementById('fallback-select-box');
+      ensureSelectOptions(fbBoxSelect, 1, 12, '개');
+      fbBoxSelect.value = String(appState.boxCount);
+      document.getElementById('fallback-btn-box-minus').disabled = appState.boxCount <= 1;
+      document.getElementById('fallback-btn-box-plus').disabled = appState.boxCount >= 12;
+
+      // Dynamic Quantity per Box (Part E)
+      const revealPerBox = verification.equalSharingComplete && s.autoShowQuantityPerBox;
+      const nextPerBoxDisplay = revealPerBox ? String(verification.quantityPerBox) : '?';
+
+      const perBoxCard = document.getElementById('diagram-card-perbox');
+      const perBoxValueEl = document.getElementById('diagram-perbox-value');
+      const multBadge = document.getElementById('diagram-multiply-badge');
+
+      perBoxCard.classList.toggle('is-established', revealPerBox);
+      multBadge.classList.toggle('is-established', revealPerBox);
+      perBoxValueEl.textContent = nextPerBoxDisplay;
+
+      if (revealPerBox && appState.lastRenderedPerBoxDisplay !== nextPerBoxDisplay) {
+        perBoxValueEl.classList.remove('animate-reveal');
+        void perBoxValueEl.offsetWidth;
+        perBoxValueEl.classList.add('animate-reveal');
+      } else if (!revealPerBox) {
+        perBoxValueEl.classList.remove('animate-reveal');
+      }
+      appState.lastRenderedPerBoxDisplay = nextPerBoxDisplay;
+
+      // Optional Multiplication & Repeated Addition Expressions (Part F)
+      const exprCard = document.getElementById('math-expressions-card');
+      const fallbackHost = document.getElementById('fallback-expressions-host');
+      const addLine = document.getElementById('repeated-addition-line');
+      const multLine = document.getElementById('multiplication-equation-line');
+      const verbalLine = document.getElementById('multiplication-verbal-line');
+
+      const showAnyExpr =
+        verification.equalSharingComplete &&
+        (s.showMultiplicationExpr || s.showRepeatedAdditionExpr);
+
+      if (s.showRelationshipDiagram) {
+        if (exprCard.parentElement !== diagramSection) {
+          diagramSection.appendChild(exprCard);
+        }
+        fallbackHost.style.display = 'none';
+      } else {
+        if (exprCard.parentElement !== fallbackHost) {
+          fallbackHost.appendChild(exprCard);
+        }
+        fallbackHost.style.display = showAnyExpr ? 'flex' : 'none';
+      }
+
+      exprCard.classList.toggle('is-visible', showAnyExpr);
+
+      if (showAnyExpr) {
+        if (s.showRepeatedAdditionExpr) {
+          addLine.style.display = 'block';
+          addLine.textContent = verification.repeatedAdditionExpression;
+        } else {
+          addLine.style.display = 'none';
+        }
+
+        if (s.showMultiplicationExpr) {
+          multLine.style.display = 'block';
+          multLine.textContent = verification.multiplicationExpression;
+          verbalLine.style.display = 'block';
+          verbalLine.textContent = `상자 ${verification.boxCount}개에 ${verification.quantityPerBox}개씩 담으면 모두 ${verification.totalQuantity}개야.`;
+        } else {
+          multLine.style.display = 'none';
+          verbalLine.style.display = 'none';
+        }
+      } else {
+        addLine.style.display = 'none';
+        multLine.style.display = 'none';
+        verbalLine.style.display = 'none';
+      }
     }
 
-    function renderWorkspace() {
-      const verification = validateMathematicalState();
+    function renderWorkspace(verification) {
       const meta = getObjectMeta(appState.objectType);
       const showCounts = appState.researcherSettings.showCounts;
 
@@ -1573,21 +2970,26 @@
       boxesGrid.className = `boxes-grid ${getResponsiveGridColumnsClass(appState.boxCount)}`;
       boxesGrid.innerHTML = '';
 
-      for (let i = 1; i <= appState.boxCount; i++) {
-        const boxLocationId = `BOX_${i}`;
-        const objectsInThisBox = appState.objects.filter((o) => o.location === boxLocationId);
+      appState.boxes.forEach((box, idx) => {
+        const displayNum = idx + 1;
+        const objectsInThisBox = appState.objects.filter((o) => o.location === box.id);
 
         const boxCard = document.createElement('div');
-        boxCard.id = `dropzone-box-${i}`;
-        boxCard.className = 'sharing-box-container';
-        boxCard.setAttribute('data-drop-location', boxLocationId);
-        boxCard.setAttribute('aria-label', `${i}번 상자`);
+        boxCard.id = `dropzone-${box.id}`;
+        let boxCls = 'sharing-box-container';
+        if (verification.equalSharingComplete) boxCls += ' is-equal-complete';
+        if (transientAnim.addedBoxIds.has(box.id)) boxCls += ' box-enter';
+        boxCard.className = boxCls;
+        boxCard.setAttribute('data-drop-location', box.id);
+        boxCard.setAttribute('data-box-id', box.id);
+        boxCard.setAttribute('data-box-display-number', String(displayNum));
+        boxCard.setAttribute('aria-label', `${displayNum}번 상자`);
 
         const headerRow = document.createElement('div');
         headerRow.className = 'box-header-row';
         headerRow.innerHTML = `
-          <span class="box-title-label">📦 상자 ${i}</span>
-          ${showCounts ? `<span class="box-count-badge" id="box-count-${i}">${objectsInThisBox.length}개</span>` : ''}
+          <span class="box-title-label">📦 상자 ${displayNum}</span>
+          ${showCounts ? `<span class="box-count-badge" id="box-count-${displayNum}">${objectsInThisBox.length}개</span>` : ''}
         `;
         boxCard.appendChild(headerRow);
 
@@ -1597,12 +2999,13 @@
 
         boxCard.appendChild(itemsArea);
         boxesGrid.appendChild(boxCard);
-      }
+      });
     }
 
     function renderCollapsiblePanels() {
+      const s = appState.researcherSettings;
       const historySection = document.getElementById('section-exploration-history');
-      historySection.style.display = appState.researcherSettings.showHistorySection ? 'block' : 'none';
+      historySection.style.display = s.showHistorySection ? 'block' : 'none';
       document.getElementById('panel-body-history').style.display =
         appState.panelsOpen.history ? 'block' : 'none';
       document.getElementById('history-toggle-label').textContent =
@@ -1620,22 +3023,47 @@
         historyListEl.innerHTML = '';
         appState.snapshots.forEach((snap) => {
           const row = document.createElement('div');
-          row.className = `snapshot-row-item ${snap.allBoxesEqual ? 'is-equal-boxes' : ''}`;
+          row.className = `snapshot-row-item ${snap.equalSharingComplete ? 'is-equal-boxes' : ''}`;
+
+          const chips = [];
+          if (snap.equalSharingComplete) {
+            if (s.autoShowQuantityPerBox) {
+              chips.push(`<span class="snapshot-expr-chip perbox">한 상자당 ${snap.quantityPerBox}개</span>`);
+            }
+            if (s.showRepeatedAdditionExpr && snap.repeatedAdditionExpression) {
+              chips.push(`<span class="snapshot-expr-chip add">${snap.repeatedAdditionExpression}</span>`);
+            }
+            if (s.showMultiplicationExpr && snap.multiplicationExpression) {
+              chips.push(`<span class="snapshot-expr-chip mult">${snap.multiplicationExpression}</span>`);
+            }
+          }
+
+          let tagClass = 'snapshot-tag';
+          let tagText = '상자마다 다른 수';
+          if (snap.equalSharingComplete) {
+            tagClass = 'snapshot-tag equal-tag';
+            tagText = '똑같이 모두 나눔';
+          } else if (snap.allBoxesEqual) {
+            tagClass = 'snapshot-tag partial-equal-tag';
+            tagText = '상자마다 같은 수 (남은 물건 있음)';
+          }
+
           row.innerHTML = `
-            <div>
-              <span style="margin-right:0.4rem;">${snap.objectEmoji}</span>
-              <span>${snap.formattedSummary}</span>
+            <div class="snapshot-main-col">
+              <div>
+                <span style="margin-right:0.4rem;">${snap.objectEmoji}</span>
+                <span>${snap.formattedSummary}</span>
+              </div>
+              ${chips.length > 0 ? `<div class="snapshot-expressions-row">${chips.join('')}</div>` : ''}
             </div>
-            <span class="snapshot-tag ${snap.allBoxesEqual ? 'equal-tag' : ''}">
-              ${snap.allBoxesEqual ? '상자마다 같은 수' : '상자마다 다른 수'}
-            </span>
+            <span class="${tagClass}">${tagText}</span>
           `;
           historyListEl.appendChild(row);
         });
       }
 
       const promptsSection = document.getElementById('section-reflection-prompts');
-      promptsSection.style.display = appState.researcherSettings.showPromptsSection ? 'block' : 'none';
+      promptsSection.style.display = s.showPromptsSection ? 'block' : 'none';
       document.getElementById('panel-body-prompts').style.display =
         appState.panelsOpen.prompts ? 'block' : 'none';
       document.getElementById('prompts-toggle-label').textContent =
@@ -1648,134 +3076,508 @@
     }
 
     function renderAll() {
-      renderSelectors();
-      renderWorkspace();
+      const verification = validateMathematicalState();
+      renderSelectorsAndDiagram(verification);
+      renderWorkspace(verification);
       renderCollapsiblePanels();
+      resetTransientAnimations();
     }
 
-    function runAllTwelveVerificationTests() {
+    // PART L: 24 Required Functional & Mathematical Verification Tests (with complete state isolation)
+    function runAllTwentyFourVerificationTests() {
+      // Save complete original state to guarantee strict isolation
+      const backup = {
+        sessionStartTimeMs: appState.sessionStartTimeMs,
+        objectType: appState.objectType,
+        totalQuantity: appState.totalQuantity,
+        boxCount: appState.boxCount,
+        nextObjectUid: appState.nextObjectUid,
+        nextBoxUid: appState.nextBoxUid,
+        placementSeqCounter: appState.placementSeqCounter,
+        boxes: appState.boxes.map((b) => ({ ...b })),
+        objects: appState.objects.map((o) => ({ ...o })),
+        undoStack: appState.undoStack.map((snap) => ({
+          ...snap,
+          boxes: snap.boxes.map((b) => ({ ...b })),
+          objects: snap.objects.map((o) => ({ ...o }))
+        })),
+        snapshots: appState.snapshots.map((s) => ({ ...s, boxCounts: [...s.boxCounts] })),
+        interactionLogs: appState.interactionLogs.slice(),
+        observationVisible: appState.observationVisible,
+        lastRenderedPerBoxDisplay: appState.lastRenderedPerBoxDisplay,
+        panelsOpen: { ...appState.panelsOpen },
+        researcherSettings: { ...appState.researcherSettings }
+      };
+
       const results = [];
+      let conservationChecks = 0;
+
       function assert(condition, testName) {
         if (!condition) throw new Error(`FAILED: ${testName}`);
         results.push(`✔ ${testName}`);
       }
 
-      changeObjectType('apple');
-      changeTotalQuantity(8);
-      changeBoxCount(3);
-      appState.snapshots = [];
-      appState.interactionLogs = [];
-
-      // Test 1
-      moveSingleObject('obj-1', 'BOX_1');
-      moveSingleObject('obj-2', 'BOX_2');
-      let v = validateMathematicalState();
-      assert(v.boxCounts[0] === 1 && v.boxCounts[1] === 1 && v.boxCounts[2] === 0 && v.collectionCount === 6, 'Test 1: Basic dragging (1 object moved at a time)');
-
-      // Test 2
-      moveSingleObject('obj-3', 'BOX_1');
-      moveSingleObject('obj-4', 'BOX_1');
-      moveSingleObject('obj-5', 'BOX_2');
-      moveSingleObject('obj-6', 'BOX_2');
-      moveSingleObject('obj-7', 'BOX_3');
-      moveSingleObject('obj-8', 'BOX_3');
-      v = validateMathematicalState();
-      assert(v.boxCounts[0] === 3 && v.boxCounts[1] === 3 && v.boxCounts[2] === 2 && v.collectionCount === 0 && !v.allBoxesEqual, 'Test 2: Unequal arrangement (3, 3, 2 permitted without error)');
-
-      // Test 3
-      moveSingleObject('obj-4', 'COLLECTION');
-      moveSingleObject('obj-6', 'COLLECTION');
-      v = validateMathematicalState();
-      assert(v.boxCounts[0] === 2 && v.boxCounts[1] === 2 && v.boxCounts[2] === 2 && v.collectionCount === 2 && v.allBoxesEqual, 'Test 3: Equal arrangement with leftovers ([2, 2, 2] + 2 remaining)');
-
-      // Test 4
-      moveSingleObject('obj-1', 'BOX_3');
-      v = validateMathematicalState();
-      assert(v.boxCounts[0] === 1 && v.boxCounts[1] === 2 && v.boxCounts[2] === 3 && v.collectionCount === 2, 'Test 4: Move objects between boxes (Box 1 -> Box 3)');
-
-      // Test 5
-      moveSingleObject('obj-2', 'COLLECTION');
-      v = validateMathematicalState();
-      assert(v.boxCounts[0] === 1 && v.boxCounts[1] === 1 && v.boxCounts[2] === 3 && v.collectionCount === 3 && v.totalQuantity === 8, 'Test 5: Move object from Box 2 back to Collection');
-
-      // Test 6
-      undoLastMove();
-      undoLastMove();
-      v = validateMathematicalState();
-      assert(v.boxCounts[0] === 2 && v.boxCounts[1] === 2 && v.boxCounts[2] === 2 && v.collectionCount === 2, 'Test 6: Multi-step Undo restores exact earlier configurations');
-
-      // Test 7
-      resetAllObjectsToCollection('TEST_7');
-      v = validateMathematicalState();
-      assert(v.collectionCount === 8 && v.sumInBoxes === 0, 'Test 7: Reset ("모두 다시 모으기") returns all 8 apples to collection');
-
-      // Test 8
-      moveSingleObject('obj-1', 'BOX_1');
-      changeBoxCount(4);
-      v = validateMathematicalState();
-      assert(v.boxCount === 4 && v.collectionCount === 8 && v.sumInBoxes === 0, 'Test 8: Changing box count (3 -> 4) displays 4 empty boxes and returns all 8 apples');
-
-      // Test 9
-      changeTotalQuantity(36);
-      changeBoxCount(12);
-      v = validateMathematicalState();
-      const renderedTokensCount = document.querySelectorAll('.draggable-object-token').length;
-      const renderedBoxesCount = document.querySelectorAll('.sharing-box-container').length;
-      assert(v.totalQuantity === 36 && v.boxCount === 12 && renderedTokensCount === 36 && renderedBoxesCount === 12, 'Test 9: Maximum quantity (36 objects and 12 boxes rendered and visible)');
-
-      // Test 10
-      const firstToken = document.querySelector('.draggable-object-token');
-      const tokenTouchAction = window.getComputedStyle(firstToken).touchAction;
-      const bodyTouchAction = window.getComputedStyle(document.body).touchAction;
-      assert(tokenTouchAction === 'none' && bodyTouchAction !== 'none', 'Test 10: Touchscreen behavior (touch-action: none on tokens, page scrolling preserved)');
-
-      // Test 11
-      changeTotalQuantity(8);
-      changeBoxCount(3);
-      moveSingleObject('obj-1', 'BOX_1');
-      moveSingleObject('obj-2', 'BOX_1');
-      moveSingleObject('obj-3', 'BOX_2');
-      moveSingleObject('obj-4', 'BOX_2');
-      moveSingleObject('obj-5', 'BOX_3');
-      moveSingleObject('obj-6', 'BOX_3');
-      v = validateMathematicalState();
-      assert(v.collectionCount + v.sumInBoxes === v.totalQuantity && v.totalQuantity === 8, 'Test 11: Mathematical integrity (Collection + Boxes === Total Quantity)');
-
-      // Test 12
-      const snap1 = recordCurrentSnapshot();
-      changeBoxCount(4);
-      moveSingleObject('obj-1', 'BOX_1');
-      moveSingleObject('obj-2', 'BOX_2');
-      moveSingleObject('obj-3', 'BOX_3');
-      moveSingleObject('obj-4', 'BOX_4');
-      const snap2 = recordCurrentSnapshot();
-      const exported = buildExportableSessionData();
-      assert(
-        exported.savedExplorationSnapshots.length === 2 &&
-          exported.interactionEvents.length >= 10 &&
-          snap1.formattedSummary.includes('[2, 2, 2]') &&
-          snap2.formattedSummary.includes('[1, 1, 1, 1]'),
-        'Test 12: Research log & 2 saved snapshots accurately recorded in JSON export'
-      );
-
-      appState.snapshots = [];
-      appState.interactionLogs = [];
-      changeObjectType('apple');
-      changeTotalQuantity(8);
-      changeBoxCount(3);
-
-      const reportEl = document.getElementById('res-self-test-report');
-      if (reportEl) {
-        reportEl.style.display = 'block';
-        reportEl.innerHTML = `<strong>모든 12개 필수 테스트 통과 완료!</strong><br/>` + results.join('<br/>');
+      function checkConservation() {
+        const v = validateMathematicalState();
+        if (v.collectionCount + v.sumInBoxes !== v.totalQuantity) {
+          throw new Error('Conservation check failed');
+        }
+        conservationChecks += 1;
+        return v;
       }
 
-      return { passed: true, results };
+      function setupClean(qty, boxes) {
+        appState.objectType = 'apple';
+        appState.totalQuantity = qty;
+        appState.boxCount = boxes;
+        appState.boxes = [];
+        for (let i = 0; i < boxes; i++) appState.boxes.push(createUniqueBox());
+        appState.objects = [];
+        for (let i = 0; i < qty; i++) appState.objects.push(createUniqueObject('apple', 'COLLECTION'));
+        appState.undoStack = [];
+        appState.observationVisible = false;
+        renderAll();
+      }
+
+      function distributeEqual(perBox, boxIndices = null) {
+        const indices = boxIndices || appState.boxes.map((_, idx) => idx);
+        for (let round = 0; round < perBox; round++) {
+          for (const idx of indices) {
+            const avail = appState.objects.find((o) => o.location === 'COLLECTION');
+            if (!avail) return;
+            moveSingleObject(avail.id, appState.boxes[idx].id);
+          }
+        }
+      }
+
+      function arraysEqual(a, b) {
+        return a.length === b.length && a.every((v, i) => v === b[i]);
+      }
+
+      let testError = null;
+      try {
+        // Reset facilitator settings to default for deterministic UI checks
+        appState.researcherSettings = {
+          showRelationshipDiagram: true,
+          autoShowQuantityPerBox: true,
+          showMultiplicationExpr: false,
+          showRepeatedAdditionExpr: false,
+          showCounts: true,
+          showObserveButton: true,
+          showHistorySection: true,
+          showPromptsSection: true
+        };
+        syncResearcherCheckboxesFromState();
+        appState.snapshots = [];
+        appState.interactionLogs = [];
+
+        // Test 1 — Increase Object Quantity
+        setupClean(8, 4);
+        distributeEqual(2);
+        changeTotalQuantity(10);
+        let v = checkConservation();
+        assert(
+          v.totalQuantity === 10 && arraysEqual(v.boxCounts, [2, 2, 2, 2]) && v.collectionCount === 2,
+          'Test 1: 물건 개수 늘리기 (8→10 시 기존 [2,2,2,2] 보존, 새 물건 2개 모음에 추가)'
+        );
+
+        // Test 2 — Remove Undistributed Objects First
+        changeTotalQuantity(8);
+        v = checkConservation();
+        assert(
+          v.totalQuantity === 8 && arraysEqual(v.boxCounts, [2, 2, 2, 2]) && v.collectionCount === 0,
+          'Test 2: 모음의 남은 물건 우선 제거 (10→8 시 상자 [2,2,2,2] 보존)'
+        );
+
+        // Test 3 — Remove Most Recently Distributed Object
+        setupClean(8, 4);
+        // Place objects so that Box 2 (index 1) receives the very last placement
+        const objsT3 = appState.objects.map((o) => o.id);
+        moveSingleObject(objsT3[0], appState.boxes[0].id);
+        moveSingleObject(objsT3[1], appState.boxes[0].id);
+        moveSingleObject(objsT3[2], appState.boxes[2].id);
+        moveSingleObject(objsT3[3], appState.boxes[2].id);
+        moveSingleObject(objsT3[4], appState.boxes[3].id);
+        moveSingleObject(objsT3[5], appState.boxes[3].id);
+        moveSingleObject(objsT3[6], appState.boxes[1].id);
+        moveSingleObject(objsT3[7], appState.boxes[1].id); // most recently placed in Box 2
+        changeTotalQuantity(7);
+        v = checkConservation();
+        assert(
+          v.totalQuantity === 7 && arraysEqual(v.boxCounts, [2, 1, 2, 2]) && v.collectionCount === 0,
+          'Test 3: 모음이 비어 있을 때 가장 최근 배치된 물건 제거 (Box 2 → [2,1,2,2])'
+        );
+
+        // Test 4 — Remove Objects Across Both Locations
+        setupClean(8, 4);
+        distributeEqual(2);
+        const lastPlacedId = appState.objects.reduce((best, o) =>
+          (o.placementOrder || -1) > (best.placementOrder || -1) ? o : best
+        ).id;
+        changeTotalQuantity(10); // +2 in collection
+        changeTotalQuantity(7); // remove 2 from collection + 1 most recently placed
+        v = checkConservation();
+        assert(
+          v.totalQuantity === 7 &&
+            v.collectionCount === 0 &&
+            v.sumInBoxes === 7 &&
+            !appState.objects.some((o) => o.id === lastPlacedId),
+          'Test 4: 모음과 상자를 걸친 다중 감소 (10→7 시 모음 2개 먼저 제거 후 최근 배치 1개 제거)'
+        );
+
+        // Test 5 — Increase Box Count
+        setupClean(8, 4);
+        distributeEqual(2);
+        changeBoxCount(5);
+        v = checkConservation();
+        assert(
+          v.boxCount === 5 && arraysEqual(v.boxCounts, [2, 2, 2, 2, 0]) && v.collectionCount === 0,
+          'Test 5: 상자 개수 늘리기 (4→5 시 기존 [2,2,2,2] 보존, 새 빈 상자 1개 추가)'
+        );
+
+        // Test 6 — Remove an Empty Box from the Middle
+        setupClean(8, 5);
+        distributeEqual(2, [0, 2, 3, 4]); // [2, 0, 2, 2, 2]
+        const survivingBoxIdsBefore = [
+          appState.boxes[0].id,
+          appState.boxes[2].id,
+          appState.boxes[3].id,
+          appState.boxes[4].id
+        ];
+        const objInThirdBoxBefore = appState.objects.find((o) => o.location === appState.boxes[2].id).id;
+        changeBoxCount(4);
+        v = checkConservation();
+        const survivingBoxIdsAfter = appState.boxes.map((b) => b.id);
+        const objAfter = appState.objects.find((o) => o.id === objInThirdBoxBefore);
+        assert(
+          v.boxCount === 4 &&
+            arraysEqual(v.boxCounts, [2, 2, 2, 2]) &&
+            v.collectionCount === 0 &&
+            arraysEqual(survivingBoxIdsBefore, survivingBoxIdsAfter) &&
+            objAfter.location === survivingBoxIdsBefore[1],
+          'Test 6: 가운데 빈 상자 제거 ([2,0,2,2,2]→[2,2,2,2], 남은 상자 ID 및 소속 유지)'
+        );
+
+        // Test 7 — Remove a Non-Empty Box
+        setupClean(8, 4);
+        distributeEqual(2);
+        changeBoxCount(3);
+        v = checkConservation();
+        assert(
+          v.totalQuantity === 8 &&
+            v.boxCount === 3 &&
+            arraysEqual(v.boxCounts, [2, 2, 2]) &&
+            v.collectionCount === 2,
+          'Test 7: 물건이 들어 있는 상자 제거 (4→3 시 [2,2,2] 보존, 2개 모음으로 반환)'
+        );
+
+        // Test 8 — Multiple-Box Reduction
+        setupClean(8, 6);
+        distributeEqual(2, [0, 2, 4, 5]); // [2, 0, 2, 0, 2, 2]
+        changeBoxCount(3); // removes 2 empty boxes first, then last non-empty box
+        v = checkConservation();
+        assert(
+          v.totalQuantity === 8 &&
+            v.boxCount === 3 &&
+            arraysEqual(v.boxCounts, [2, 2, 2]) &&
+            v.collectionCount === 2,
+          'Test 8: 상자 다중 감소 (빈 상자 우선 제거 후 마지막 비어있지 않은 상자 물건 반환)'
+        );
+
+        // Test 9 — Change Object Type
+        setupClean(8, 4);
+        distributeEqual(2);
+        const locsBeforeType = appState.objects.map((o) => `${o.id}:${o.location}`).join('|');
+        changeObjectType('cookie');
+        v = checkConservation();
+        const locsAfterType = appState.objects.map((o) => `${o.id}:${o.location}`).join('|');
+        assert(
+          appState.objectType === 'cookie' &&
+            locsBeforeType === locsAfterType &&
+            arraysEqual(v.boxCounts, [2, 2, 2, 2]),
+          'Test 9: 물건 종류 변경 (사과→쿠키 변경 시 배치와 수량 그대로 유지)'
+        );
+
+        // Test 10 — Gather All Objects ([모두 다시 모으기])
+        setupClean(12, 4);
+        distributeEqual(3);
+        resetAllObjectsToCollection('TEST_10');
+        v = checkConservation();
+        assert(
+          v.totalQuantity === 12 &&
+            v.boxCount === 4 &&
+            arraysEqual(v.boxCounts, [0, 0, 0, 0]) &&
+            v.collectionCount === 12,
+          'Test 10: [모두 다시 모으기] (총 12개·상자 4개 유지, 모든 물건 모음으로 반환)'
+        );
+
+        // Test 11 — Start New Activity ([새롭게 시작하기])
+        recordCurrentSnapshot();
+        const snapsBeforeNew = appState.snapshots.length;
+        const logsBeforeNew = appState.interactionLogs.length;
+        changeObjectType('star');
+        changeTotalQuantity(14);
+        changeBoxCount(5);
+        startNewActivity({ triggerSource: 'TEST_11' });
+        v = checkConservation();
+        assert(
+          appState.objectType === 'apple' &&
+            v.totalQuantity === 8 &&
+            v.boxCount === 3 &&
+            arraysEqual(v.boxCounts, [0, 0, 0]) &&
+            v.collectionCount === 8 &&
+            appState.snapshots.length === snapsBeforeNew &&
+            appState.interactionLogs.length > logsBeforeNew,
+          'Test 11: [새롭게 시작하기] (사과 8개·빈 상자 3개 복원, 저장 기록 및 로그 보존)'
+        );
+
+        // Test 12 — Undo Object Quantity Increase
+        setupClean(8, 4);
+        distributeEqual(2);
+        const idsBeforeInc = appState.objects.map((o) => o.id).join(',');
+        changeTotalQuantity(11);
+        undoLastMove();
+        v = checkConservation();
+        assert(
+          v.totalQuantity === 8 &&
+            arraysEqual(v.boxCounts, [2, 2, 2, 2]) &&
+            appState.objects.map((o) => o.id).join(',') === idsBeforeInc,
+          'Test 12: 물건 개수 증가 되돌리기 (이전 총량·물건 ID·배치 완벽 복원)'
+        );
+
+        // Test 13 — Undo Object Quantity Decrease
+        setupClean(8, 4);
+        distributeEqual(2);
+        const snapshotBeforeDec = appState.objects.map((o) => `${o.id}:${o.location}:${o.placementOrder}`).join('|');
+        changeTotalQuantity(6);
+        undoLastMove();
+        v = checkConservation();
+        const snapshotAfterUndoDec = appState.objects.map((o) => `${o.id}:${o.location}:${o.placementOrder}`).join('|');
+        assert(
+          v.totalQuantity === 8 && snapshotBeforeDec === snapshotAfterUndoDec,
+          'Test 13: 물건 개수 감소 되돌리기 (제거된 물건의 원래 위치와 배치 순서 복원)'
+        );
+
+        // Test 14 — Undo Box Removal
+        setupClean(8, 4);
+        distributeEqual(2);
+        const boxIdsBeforeRem = appState.boxes.map((b) => b.id).join(',');
+        const objsBeforeRem = appState.objects.map((o) => `${o.id}:${o.location}`).join('|');
+        changeBoxCount(3);
+        undoLastMove();
+        v = checkConservation();
+        assert(
+          v.boxCount === 4 &&
+            appState.boxes.map((b) => b.id).join(',') === boxIdsBeforeRem &&
+            appState.objects.map((o) => `${o.id}:${o.location}`).join('|') === objsBeforeRem,
+          'Test 14: 상자 제거 되돌리기 (제거된 상자 ID·순서·내용물 복원)'
+        );
+
+        // Test 15 — Incomplete Sharing Diagram
+        setupClean(8, 4);
+        v = checkConservation();
+        assert(
+          !v.equalSharingComplete &&
+            v.quantityPerBox === null &&
+            document.getElementById('diagram-perbox-value').textContent === '?',
+          'Test 15: 미완성 나누기 도식 (8개·빈 상자 4개 시 한 상자당 개수 "?" 표시)'
+        );
+
+        // Test 16 — Equal Sharing Completion
+        distributeEqual(2);
+        v = checkConservation();
+        assert(
+          v.equalSharingComplete &&
+            v.quantityPerBox === 2 &&
+            document.getElementById('diagram-perbox-value').textContent === '2',
+          'Test 16: 똑같이 나누기 완성 ([2,2,2,2], 남음 0 시 한 상자당 개수 "2" 표시)'
+        );
+
+        // Test 17 — Equal Groups with Remaining Objects
+        changeTotalQuantity(10); // [2,2,2,2] + 2 in collection
+        v = checkConservation();
+        assert(
+          v.allBoxesEqual &&
+            !v.equalSharingComplete &&
+            v.quantityPerBox === null &&
+            document.getElementById('diagram-perbox-value').textContent === '?',
+          'Test 17: 남은 물건이 있는 같은 묶음 ([2,2,2,2] + 남음 2 시 "?" 표시)'
+        );
+
+        // Test 18 — Unequal Groups Without Remaining Objects
+        setupClean(8, 3);
+        const o18 = appState.objects.map((o) => o.id);
+        moveSingleObject(o18[0], appState.boxes[0].id);
+        moveSingleObject(o18[1], appState.boxes[0].id);
+        moveSingleObject(o18[2], appState.boxes[0].id);
+        moveSingleObject(o18[3], appState.boxes[1].id);
+        moveSingleObject(o18[4], appState.boxes[1].id);
+        moveSingleObject(o18[5], appState.boxes[1].id);
+        moveSingleObject(o18[6], appState.boxes[2].id);
+        moveSingleObject(o18[7], appState.boxes[2].id);
+        v = checkConservation();
+        assert(
+          arraysEqual(v.boxCounts, [3, 3, 2]) &&
+            v.collectionCount === 0 &&
+            !v.equalSharingComplete &&
+            document.getElementById('diagram-perbox-value').textContent === '?',
+          'Test 18: 남은 물건 없는 서로 다른 묶음 ([3,3,2] 시 "?" 표시)'
+        );
+
+        // Test 19 — Dynamic Relationship Changes (8=4×2 -> 12 -> ? -> +1 each -> 12=4×3)
+        setupClean(8, 4);
+        distributeEqual(2);
+        const step1Ok = document.getElementById('diagram-perbox-value').textContent === '2';
+        changeTotalQuantity(12);
+        const step2Ok = document.getElementById('diagram-perbox-value').textContent === '?';
+        distributeEqual(1);
+        v = checkConservation();
+        const step3Ok =
+          v.equalSharingComplete &&
+          v.quantityPerBox === 3 &&
+          document.getElementById('diagram-perbox-value').textContent === '3';
+        assert(
+          step1Ok && step2Ok && step3Ok,
+          'Test 19: 동적 관계 변화 (4×2=8 → 12로 증가 시 "?" → 각 상자에 1개씩 추가 → 4×3=12)'
+        );
+
+        // Test 20 — Facilitator Settings
+        updateResearcherSettings({
+          showRelationshipDiagram: true,
+          autoShowQuantityPerBox: false,
+          showMultiplicationExpr: true,
+          showRepeatedAdditionExpr: true
+        });
+        const hiddenPerBoxOk = document.getElementById('diagram-perbox-value').textContent === '?';
+        const multTextOk = document.getElementById('multiplication-equation-line').textContent === '4 × 3 = 12';
+        const addTextOk = document.getElementById('repeated-addition-line').textContent === '3 + 3 + 3 + 3 = 12';
+        updateResearcherSettings({ showRelationshipDiagram: false });
+        const fallbackVisibleOk = document.getElementById('fallback-quantity-bar').classList.contains('is-visible');
+        updateResearcherSettings({
+          showRelationshipDiagram: true,
+          autoShowQuantityPerBox: true,
+          showMultiplicationExpr: false,
+          showRepeatedAdditionExpr: false
+        });
+        assert(
+          hiddenPerBoxOk && multTextOk && addTextOk && fallbackVisibleOk,
+          'Test 20: 진행자 설정 독립 제어 (도식/상자당 자동표시/곱셈식/반복덧셈식/대체조절)'
+        );
+
+        // Test 21 — Object Conservation
+        assert(
+          conservationChecks >= 15,
+          `Test 21: 모든 상태 변경 동작 후 물건 보존성 검증 통과 (${conservationChecks}회 연속 검증)`
+        );
+
+        // Test 22 — Maximum Supported Configuration (36 objects, 12 boxes)
+        setupClean(36, 12);
+        v = checkConservation();
+        const renderedTokens = document.querySelectorAll('.draggable-object-token').length;
+        const renderedBoxes = document.querySelectorAll('.sharing-box-container').length;
+        assert(
+          v.totalQuantity === 36 && v.boxCount === 12 && renderedTokens === 36 && renderedBoxes === 12,
+          'Test 22: 최대 설정 확인 (물건 36개·상자 12개 정상 렌더링 및 보존)'
+        );
+
+        // Test 23 — Mobile and Touchscreen Interaction
+        const firstToken = document.querySelector('.draggable-object-token');
+        const tokenTouchAction = window.getComputedStyle(firstToken).touchAction;
+        const bodyTouchAction = window.getComputedStyle(document.body).touchAction;
+        const noHorizontalOverflow = document.documentElement.scrollWidth <= window.innerWidth + 2;
+        assert(
+          tokenTouchAction === 'none' && bodyTouchAction !== 'none' && noHorizontalOverflow,
+          'Test 23: 터치스크린 및 레이아웃 확인 (토큰 touch-action:none, 페이지 스크롤 유지, 가로 넘침 없음)'
+        );
+
+        // Test 24 — Research Data Export
+        setupClean(8, 4);
+        distributeEqual(2);
+        const snapExport = recordCurrentSnapshot();
+        changeTotalQuantity(10);
+        changeTotalQuantity(7);
+        changeBoxCount(3);
+        undoLastMove();
+        const exported = buildExportableSessionData();
+        const hasQtyEvt = exported.interactionEvents.some(
+          (e) => e.eventType === 'CHANGE_TOTAL_QUANTITY' && e.totalQuantityBefore === 8 && e.totalQuantityAfter === 10
+        );
+        const hasBoxEvt = exported.interactionEvents.some(
+          (e) => e.eventType === 'CHANGE_BOX_COUNT' && Array.isArray(e.removedBoxIds) && e.removedBoxIds.length === 1
+        );
+        const hasUndoEvt = exported.interactionEvents.some((e) => e.eventType === 'UNDO_ACTION');
+        assert(
+          hasQtyEvt &&
+            hasBoxEvt &&
+            hasUndoEvt &&
+            snapExport.multiplicationExpression === '4 × 2 = 8' &&
+            snapExport.repeatedAdditionExpression === '2 + 2 + 2 + 2 = 8' &&
+            exported.savedExplorationSnapshots.some((s) => s.id === snapExport.id),
+          'Test 24: 연구용 JSON 내보내기 (전후 상태·수량/상자 변경·되돌리기·저장 스냅샷 수식 포함)'
+        );
+      } catch (err) {
+        testError = err;
+      } finally {
+        // Restore student's exact original state cleanly
+        appState.sessionStartTimeMs = backup.sessionStartTimeMs;
+        appState.objectType = backup.objectType;
+        appState.totalQuantity = backup.totalQuantity;
+        appState.boxCount = backup.boxCount;
+        appState.nextObjectUid = backup.nextObjectUid;
+        appState.nextBoxUid = backup.nextBoxUid;
+        appState.placementSeqCounter = backup.placementSeqCounter;
+        appState.boxes = backup.boxes;
+        appState.objects = backup.objects;
+        appState.undoStack = backup.undoStack;
+        appState.snapshots = backup.snapshots;
+        appState.interactionLogs = backup.interactionLogs;
+        appState.observationVisible = backup.observationVisible;
+        appState.lastRenderedPerBoxDisplay = backup.lastRenderedPerBoxDisplay;
+        appState.panelsOpen = backup.panelsOpen;
+        appState.researcherSettings = backup.researcherSettings;
+        syncResearcherCheckboxesFromState();
+        resetTransientAnimations();
+        renderAll();
+        renderResearcherLogPreview();
+      }
+
+      const reportEl = document.getElementById('res-self-test-report');
+      if (testError) {
+        if (reportEl) {
+          reportEl.style.display = 'block';
+          reportEl.style.background = '#7f1d1d';
+          reportEl.style.borderColor = '#ef4444';
+          reportEl.innerHTML = `<strong>테스트 실패:</strong> ${testError.message}<br/>` + results.join('<br/>');
+        }
+        throw testError;
+      }
+
+      if (reportEl) {
+        reportEl.style.display = 'block';
+        reportEl.style.background = '#064e3b';
+        reportEl.style.borderColor = '#10b981';
+        reportEl.innerHTML =
+          `<strong>모든 24개 필수 검증 테스트 통과 완료! (현재 활동 상태와 기록은 그대로 보존됨)</strong><br/>` +
+          results.join('<br/>');
+      }
+
+      return { passed: true, total: results.length, results };
     }
 
     function initEqualSharingApp() {
-      appState.objects = createObjectsInCollection(appState.totalQuantity, appState.objectType);
+      appState.objectType = DEFAULTS.objectType;
+      appState.totalQuantity = DEFAULTS.totalQuantity;
+      appState.boxCount = DEFAULTS.boxCount;
+      appState.boxes = [];
+      for (let i = 0; i < DEFAULTS.boxCount; i++) {
+        appState.boxes.push(createUniqueBox());
+      }
+      appState.objects = [];
+      for (let i = 0; i < DEFAULTS.totalQuantity; i++) {
+        appState.objects.push(createUniqueObject(DEFAULTS.objectType, 'COLLECTION'));
+      }
       appState.undoStack = [];
+      syncResearcherCheckboxesFromState();
       validateMathematicalState();
       recordInteractionEvent('SESSION_START');
       renderAll();
@@ -1790,11 +3592,14 @@
       moveSingleObject,
       undoLastMove,
       resetAllObjectsToCollection,
+      requestStartNewActivity,
+      startNewActivity,
       recordCurrentSnapshot,
       buildNeutralObservationText,
+      updateResearcherSettings,
       validateMathematicalState,
       buildExportableSessionData,
-      runAllTwelveVerificationTests
+      runAllTwentyFourVerificationTests
     };
 
     window.addEventListener('DOMContentLoaded', initEqualSharingApp);
