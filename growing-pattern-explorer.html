@@ -1,0 +1,2655 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>자라나는 모양! | Radix Math Lab</title>
+  <meta name="description" content="자라나는 도형 패턴을 직접 키우고, 만들고, 색칠하고, 예상하며 수학적 규칙과 일반화를 탐구하는 인터랙티브 교구" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #fcf9f2;
+      --card-bg: #fffdf9;
+      --border-soft: #d7ccb8;
+      --ink-dark: #1e293b;
+      --ink-navy: #1b3b4b;
+      --ink-muted: #5a6d7c;
+      --green-main: #0f766e;
+      --green-soft: #ecfdf5;
+      --green-border: #6ee7b7;
+      --block-base: #3b82f6;
+      --block-base-stroke: #1d4ed8;
+      --block-new: #f97316;
+      --block-new-stroke: #c2410c;
+      --block-neutral: #94a3b8;
+      --block-neutral-stroke: #475569;
+      --block-student: #10b981;
+      --block-student-stroke: #047857;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      color: var(--ink-dark);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(187, 247, 208, 0.42) 0%, transparent 44%),
+        radial-gradient(circle at 88% 12%, rgba(254, 240, 138, 0.38) 0%, transparent 44%),
+        radial-gradient(circle at 50% 94%, rgba(191, 219, 254, 0.36) 0%, transparent 50%),
+        var(--bg-cream);
+      padding-bottom: 2.8rem;
+      overflow-x: hidden;
+      word-break: keep-all;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.78rem 1rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* HEADER & PERMANENT NAVIGATION */
+    .top-header {
+      background: var(--card-bg);
+      border: 3px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 0.75rem 1.15rem;
+      box-shadow: 0 8px 20px rgba(60, 72, 66, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 0.72rem; min-width: 0; }
+    .brand-icon {
+      width: 48px; height: 48px; border-radius: 15px;
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      border: 2.5px solid #10b981;
+      display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0;
+    }
+    .title-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .app-title { margin: 0; font-family: 'Jua', sans-serif; font-size: clamp(1.34rem, 2.5vw, 1.75rem); font-weight: 400; color: var(--ink-navy); line-height: 1.15; }
+    .mode-pill { display: inline-flex; align-items: center; padding: 0.2rem 0.68rem; border-radius: 999px; font-size: 0.78rem; font-weight: 900; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46; }
+
+    .header-nav { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .nav-btn, .back-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+      padding: 0.46rem 0.92rem; border-radius: 14px; font-family: inherit; font-size: 0.86rem; font-weight: 900;
+      text-decoration: none; cursor: pointer; user-select: none; min-height: 40px;
+      transition: transform 0.1s ease, background-color 0.12s ease;
+    }
+    .nav-btn:active, .back-button:active { transform: translateY(2px); }
+    .btn-internal-home { background: #fffbeb; color: #92400e; border: 2px solid #fcd34d; box-shadow: 0 3px 0 #d97706; }
+    .back-button { background: #ffffff; color: #334155; border: 2px solid #cbd5e1; box-shadow: 0 3px 0 #94a3b8; }
+    .back-button:hover { background: #f8fafc; }
+
+    /* GENERIC SURFACES & BUTTONS */
+    .card {
+      background: var(--card-bg);
+      border: 3px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 1.05rem 1.2rem;
+      box-shadow: 0 8px 22px rgba(60, 72, 66, 0.06);
+    }
+
+    .btn {
+      font-family: inherit; font-weight: 900; border-radius: 14px; padding: 0.52rem 0.98rem;
+      font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      gap: 0.35rem; min-height: 40px; user-select: none; text-decoration: none;
+      transition: transform 0.1s ease, opacity 0.14s ease;
+    }
+    .btn:active:not(:disabled) { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: #0f766e; color: #ffffff; border: 2px solid #115e59; box-shadow: 0 3px 0 #134e4a; }
+    .btn-blue { background: #2563eb; color: #ffffff; border: 2px solid #1d4ed8; box-shadow: 0 3px 0 #1e40af; }
+    .btn-orange { background: #f97316; color: #ffffff; border: 2px solid #ea580c; box-shadow: 0 3px 0 #c2410c; }
+    .btn-purple { background: #7c3aed; color: #ffffff; border: 2px solid #6d28d9; box-shadow: 0 3px 0 #5b21b6; }
+    .btn-amber { background: #fffbeb; color: #92400e; border: 2px solid #fcd34d; box-shadow: 0 3px 0 #d97706; }
+    .btn-soft { background: #ffffff; color: #334155; border: 2px solid #cbd5e1; box-shadow: 0 3px 0 #94a3b8; }
+    .btn-danger-soft { background: #fef2f2; color: #b91c1c; border: 2px solid #fca5a5; box-shadow: 0 2px 0 #ef4444; }
+    .btn-sm { min-height: 34px; padding: 0.32rem 0.72rem; font-size: 0.8rem; border-radius: 11px; }
+
+    /* MAIN MENU */
+    .menu-intro { text-align: center; margin-bottom: 1.05rem; }
+    .menu-intro h2 { margin: 0 0 0.3rem; font-family: 'Jua', sans-serif; font-size: clamp(1.32rem, 2.5vw, 1.7rem); font-weight: 400; color: var(--ink-navy); }
+    .menu-intro p { margin: 0; font-size: 0.94rem; font-weight: 800; color: var(--ink-muted); }
+
+    .mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .mode-card {
+      background: #ffffff; border: 3px solid #cbd5e1; border-radius: 24px; padding: 1.25rem;
+      text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 0.85rem;
+      cursor: pointer; font-family: inherit; transition: transform 0.14s ease, box-shadow 0.16s ease;
+    }
+    .mode-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(27, 59, 75, 0.1); }
+    .mode-card.m1 { background: linear-gradient(180deg, #f0fdf8 0%, #ecfdf5 100%); border-color: #6ee7b7; }
+    .mode-card.m2 { background: linear-gradient(180deg, #f4f9ff 0%, #eff6ff 100%); border-color: #93c5fd; }
+    .mode-card.m3 { background: linear-gradient(180deg, #faf5ff 0%, #f5f3ff 100%); border-color: #c4b5fd; }
+    .mode-card.m4 { background: linear-gradient(180deg, #fffaf2 0%, #fff7ed 100%); border-color: #fdba74; }
+
+    .mode-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .mode-badge-num { padding: 0.22rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 900; background: rgba(255,255,255,0.9); border: 1.5px solid rgba(15,23,42,0.12); color: #334155; }
+    .mode-card h3 { margin: 0.45rem 0 0.25rem; font-family: 'Jua', sans-serif; font-size: 1.42rem; font-weight: 400; color: var(--ink-navy); }
+    .mode-card p { margin: 0; font-size: 0.92rem; font-weight: 800; color: #475569; line-height: 1.46; word-break: keep-all; }
+    .mode-card-cta { font-size: 0.9rem; font-weight: 900; color: #0f766e; }
+
+    /* SUB-TABS & TOOLBAR */
+    .subtab-bar {
+      display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;
+      background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 18px; padding: 0.45rem 0.65rem;
+    }
+    .subtab-btn {
+      padding: 0.46rem 0.9rem; border-radius: 13px; border: 2px solid transparent;
+      background: transparent; color: #475569; font-family: inherit; font-size: 0.86rem; font-weight: 900;
+      cursor: pointer; min-height: 38px;
+    }
+    .subtab-btn.active { background: #0f766e; color: #ffffff; box-shadow: 0 2px 6px rgba(15, 118, 110, 0.24); }
+
+    .pattern-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
+      background: var(--card-bg); border: 2.5px solid var(--border-soft); border-radius: 20px; padding: 0.65rem 0.95rem;
+    }
+    .pattern-info-group { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+    .pattern-name-tag { font-family: 'Jua', sans-serif; font-size: 1.18rem; color: var(--ink-navy); }
+    .level-chip { padding: 0.2rem 0.62rem; border-radius: 999px; font-size: 0.76rem; font-weight: 900; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1d4ed8; }
+    .seed-chip { padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: #f1f5f9; color: #475569; font-family: monospace; }
+
+    /* STAGE STEPPER */
+    .stage-stepper-row {
+      display: flex; align-items: center; justify-content: center; gap: 0.85rem; flex-wrap: wrap;
+    }
+    .step-btn {
+      width: 48px; height: 48px; border-radius: 15px; border: 2.5px solid #0f766e;
+      background: #ccfbf1; color: #115e59; font-family: 'Nunito', sans-serif; font-size: 1.75rem; font-weight: 900;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 0 #0f766e; user-select: none; touch-action: manipulation;
+    }
+    .step-btn:active:not(:disabled) { transform: translateY(2px); }
+    .step-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .stage-label-pill {
+      min-width: 148px; height: 48px; padding: 0 1.1rem; border-radius: 15px;
+      background: #ffffff; border: 2.5px solid #94a3b8;
+      font-family: 'Jua', sans-serif; font-size: 1.35rem; color: var(--ink-navy);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* OPTIONAL INFO CHIPS */
+    .optional-info-strip {
+      display: flex; align-items: center; justify-content: center; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.5rem;
+    }
+    .info-chip {
+      padding: 0.3rem 0.82rem; border-radius: 999px; font-size: 0.86rem; font-weight: 900;
+      background: #f1f5f9; border: 1.5px solid #cbd5e1; color: #1e293b;
+    }
+    .info-chip.growth { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
+    .info-chip.formula { background: #f5f3ff; border-color: #c4b5fd; color: #5b21b6; }
+
+    /* SVG WORKSPACE STAGE */
+    .canvas-stage-wrap {
+      background: #ffffff; border: 2.5px dashed #cbd5e1; border-radius: 20px;
+      padding: 1rem; min-height: 240px; display: flex; align-items: center; justify-content: center;
+      overflow: auto; position: relative;
+    }
+    .canvas-stage-wrap.touch-draw { touch-action: none; }
+
+    .pattern-svg { display: block; overflow: visible; user-select: none; }
+    .block-rect { transition: opacity 0.18s ease, fill 0.14s ease; }
+    .block-rect.animate-pop { animation: blockPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1); transform-box: fill-box; transform-origin: center; }
+    @keyframes blockPop { 0% { opacity: 0; transform: scale(0.5); } 100% { opacity: 1; transform: scale(1); } }
+
+    .side-by-side-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+    .stage-panel-box {
+      background: #ffffff; border: 2.5px solid #e2e8f0; border-radius: 18px; padding: 0.75rem;
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem; overflow: auto;
+    }
+    .stage-panel-title { font-family: 'Jua', sans-serif; font-size: 1.05rem; color: var(--ink-navy); }
+
+    /* COMPARISON SNAPSHOT STRIP */
+    .comparison-scroll {
+      display: flex; gap: 0.75rem; overflow-x: auto; padding: 0.4rem 0.2rem 0.6rem; align-items: flex-end;
+    }
+    .snapshot-card {
+      flex: 0 0 auto; background: #ffffff; border: 2.5px solid #cbd5e1; border-radius: 18px;
+      padding: 0.65rem 0.75rem; display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
+      min-width: 120px;
+    }
+    .snapshot-card-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; font-size: 0.84rem; font-weight: 900; color: var(--ink-navy); }
+
+    /* PALETTE & GROUPING TOOLS */
+    .palette-row { display: flex; align-items: center; gap: 0.42rem; flex-wrap: wrap; }
+    .color-swatch {
+      width: 34px; height: 34px; border-radius: 10px; border: 3px solid transparent;
+      cursor: pointer; transition: transform 0.1s ease;
+    }
+    .color-swatch.active { border-color: #0f172a; transform: scale(1.12); box-shadow: 0 0 0 2px #ffffff inset; }
+
+    /* QUANTITY TABLE (MODE 3B) */
+    .qty-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .qty-table th, .qty-table td { border: 1.5px solid #e2e8f0; padding: 0.55rem 0.65rem; text-align: center; }
+    .qty-table th { background: #f1f5f9; color: var(--ink-navy); font-weight: 900; }
+    .qty-input {
+      width: 82px; height: 38px; border-radius: 10px; border: 2px solid #94a3b8;
+      font-family: 'Nunito', sans-serif; font-size: 1.05rem; font-weight: 900; text-align: center;
+    }
+    .note-input {
+      width: 100%; min-width: 120px; height: 36px; border-radius: 10px; border: 1.5px solid #cbd5e1;
+      padding: 0 0.55rem; font-family: inherit; font-size: 0.84rem; font-weight: 700;
+    }
+
+    /* FEEDBACK BANNER */
+    .feedback-banner {
+      border-radius: 16px; padding: 0.72rem 1rem; font-family: 'Jua', sans-serif; font-size: 1.14rem;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; text-align: center;
+    }
+    .feedback-banner.success { background: #ecfdf5; border: 2.5px solid #10b981; color: #065f46; }
+    .feedback-banner.info { background: #fffbeb; border: 2.5px solid #f59e0b; color: #92400e; }
+    .feedback-banner.neutral { background: #eff6ff; border: 2.5px solid #60a5fa; color: #1e40af; }
+
+    /* REFLECTION PROMPTS */
+    .prompts-card { background: var(--card-bg); border: 2.5px solid var(--border-soft); border-radius: 22px; padding: 0.9rem 1.15rem; }
+    .prompts-title { margin: 0 0 0.55rem; font-family: 'Jua', sans-serif; font-size: 1.1rem; color: var(--ink-navy); }
+    .prompts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.55rem; }
+    .prompt-item { background: #fffbeb; border: 2px solid #fde68a; border-radius: 14px; padding: 0.65rem 0.85rem; font-size: 0.88rem; font-weight: 800; color: #78350f; line-height: 1.4; word-break: keep-all; }
+
+    /* FACILITATOR SETTINGS */
+    .facilitator-card { background: #0f172a; border: 2.5px solid #334155; border-radius: 22px; padding: 0.8rem 1.1rem; color: #f8fafc; }
+    .facilitator-toggle { width: 100%; background: transparent; border: none; padding: 0.15rem 0; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-family: inherit; color: #f8fafc; }
+    .facilitator-title { font-family: 'Jua', sans-serif; font-size: 1.08rem; font-weight: 400; display: inline-flex; align-items: center; gap: 0.4rem; }
+    .facilitator-indicator { font-size: 0.78rem; font-weight: 900; background: #1e293b; color: #cbd5e1; padding: 0.24rem 0.65rem; border-radius: 999px; }
+    .facilitator-body { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1.5px dashed #334155; display: flex; flex-direction: column; gap: 0.8rem; }
+    .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.55rem; }
+    .res-toggle { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 0.58rem 0.78rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+    .res-toggle input { width: 18px; height: 18px; cursor: pointer; }
+    .res-box { background: #1e293b; border: 1px solid #334155; border-radius: 13px; padding: 0.65rem 0.85rem; display: flex; flex-direction: column; gap: 0.5rem; }
+
+    /* PATTERN LIBRARY MODAL */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.54); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 10000; }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-card { background: #ffffff; border: 3px solid var(--border-soft); border-radius: 24px; max-width: 920px; width: 100%; max-height: 86vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 22px 48px rgba(15, 23, 42, 0.3); }
+    .modal-head { padding: 0.9rem 1.2rem; border-bottom: 2px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .modal-body { padding: 1rem 1.2rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.85rem; }
+    .library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 0.7rem; }
+    .lib-card { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 16px; padding: 0.65rem; display: flex; flex-direction: column; align-items: center; gap: 0.45rem; cursor: pointer; font-family: inherit; transition: border-color 0.14s ease, transform 0.12s ease; }
+    .lib-card:hover { border-color: #0f766e; transform: translateY(-2px); }
+    .lib-card.active { border-color: #0f766e; background: #ecfdf5; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18); }
+    .lib-card-name { font-size: 0.86rem; font-weight: 900; color: var(--ink-navy); text-align: center; }
+
+    /* CUSTOM BUILDER GRID */
+    .builder-grid-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.95rem; }
+    .mini-edit-grid { display: grid; gap: 3px; background: #e2e8f0; padding: 4px; border-radius: 12px; touch-action: none; }
+    .mini-edit-cell { width: 38px; height: 38px; border-radius: 7px; background: #ffffff; border: 1.5px solid #cbd5e1; cursor: pointer; }
+    .mini-edit-cell.filled-base { background: #3b82f6; border-color: #1d4ed8; }
+    .mini-edit-cell.filled-unit { background: #f97316; border-color: #c2410c; }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #0f766e; outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    @media (max-width: 780px) {
+      .app-shell { padding: 0.55rem 0.65rem 1.2rem; gap: 0.72rem; }
+      .mode-grid, .side-by-side-grid, .builder-grid-wrap { grid-template-columns: 1fr; }
+      .mini-edit-cell { width: 34px; height: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- PERMANENT HEADER WITH [← 돌아가기] -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">🌱</div>
+        <div class="title-row">
+          <h1 class="app-title">자라나는 모양!</h1>
+          <span id="header-mode-pill" class="mode-pill hidden"></span>
+        </div>
+      </div>
+      <nav class="header-nav" aria-label="화면 이동">
+        <button type="button" id="btn-internal-home" class="nav-btn btn-internal-home hidden" onclick="goToMenu()">
+          <span>🏠</span><span>게임 처음 화면</span>
+        </button>
+        <a href="index.html" id="btn-back-home" class="back-button">← 돌아가기</a>
+      </nav>
+    </header>
+
+    <!-- MAIN MENU: 4 INDEPENDENT MODES -->
+    <section id="screen-menu" class="card" aria-label="활동 모드 선택">
+      <div class="menu-intro">
+        <h2>모양이 자라는 규칙을 직접 키우고, 만들고, 발견해 보자!</h2>
+        <p>네 가지 활동 중 원하는 곳부터 자유롭게 시작할 수 있어요.</p>
+      </div>
+      <div class="mode-grid">
+        <button type="button" id="btn-mode-1" class="mode-card m1" onclick="enterMode('explore')">
+          <div>
+            <div class="mode-card-top"><span class="mode-badge-num">🌱 모드 1</span><span style="font-size:1.75rem;" aria-hidden="true">📈</span></div>
+            <h3>자라나는 모양 탐색</h3>
+            <p>모양을 하나씩 자라게 하면서 어떤 규칙이 있는지 살펴봐!</p>
+          </div>
+          <span class="mode-card-cta">탐색 시작하기 →</span>
+        </button>
+
+        <button type="button" id="btn-mode-2" class="mode-card m2" onclick="enterMode('construct')">
+          <div>
+            <div class="mode-card-top"><span class="mode-badge-num">🧱 모드 2</span><span style="font-size:1.75rem;" aria-hidden="true">🧩</span></div>
+            <h3>다음 모양 만들기</h3>
+            <p>앞의 모양을 살펴보고 다음 모양을 직접 만들어 봐!</p>
+          </div>
+          <span class="mode-card-cta">만들기 시작하기 →</span>
+        </button>
+
+        <button type="button" id="btn-mode-3" class="mode-card m3" onclick="enterMode('extract')">
+          <div>
+            <div class="mode-card-top"><span class="mode-badge-num">🔎 모드 3</span><span style="font-size:1.75rem;" aria-hidden="true">🎨</span></div>
+            <h3>숨겨진 규칙 찾기</h3>
+            <p>색칠하고 묶어 보면서 모양 속에 숨어 있는 규칙을 찾아봐!</p>
+          </div>
+          <span class="mode-card-cta">규칙 찾기 시작하기 →</span>
+        </button>
+
+        <button type="button" id="btn-mode-4" class="mode-card m4" onclick="enterMode('create')">
+          <div>
+            <div class="mode-card-top"><span class="mode-badge-num">✨ 모드 4</span><span style="font-size:1.75rem;" aria-hidden="true">🛠️</span></div>
+            <h3>나만의 패턴 만들기</h3>
+            <p>나만의 성장 단위를 만들고 새로운 모양을 자라게 해 봐!</p>
+          </div>
+          <span class="mode-card-cta">패턴 만들기 시작하기 →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVE WORKSPACE (SHARED CONTAINER FOR MODES 1-4) -->
+    <main id="screen-workspace" class="hidden" style="display:flex; flex-direction:column; gap:0.85rem;">
+      <!-- PATTERN SELECTION BAR (Modes 1, 2, 3) -->
+      <div id="pattern-toolbar" class="pattern-bar">
+        <div class="pattern-info-group">
+          <span id="active-pattern-name" class="pattern-name-tag">두 줄과 하나 더</span>
+          <span id="active-pattern-level" class="level-chip">4단계 · 같은 부분과 변하는 부분</span>
+          <span id="active-pattern-seed" class="seed-chip hidden"></span>
+        </div>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button type="button" id="btn-open-library" class="btn btn-soft btn-sm" onclick="openPatternLibrary()">📚 패턴 골라보기</button>
+          <button type="button" id="btn-new-procedural" class="btn btn-primary btn-sm" onclick="meetNewProceduralPattern()">✨ 새로운 패턴 만나기</button>
+          <button type="button" id="btn-equivalent-shape" class="btn btn-amber btn-sm" onclick="pickSimilarRuleDifferentShape()">🔀 비슷한 규칙의 다른 모양</button>
+        </div>
+      </div>
+
+      <!-- MODE SUB-TABS (Modes 2 & 3) -->
+      <div id="mode-subtabs" class="subtab-bar hidden"></div>
+
+      <!-- DYNAMIC MODE CONTENT HOST -->
+      <div id="mode-content-host" style="display:flex; flex-direction:column; gap:0.85rem;"></div>
+
+      <!-- REFLECTION PROMPTS -->
+      <section id="reflection-prompts-card" class="prompts-card" aria-label="생각해 볼 질문">
+        <h3 class="prompts-title">💬 생각해 볼 질문</h3>
+        <div id="reflection-prompts-grid" class="prompts-grid"></div>
+      </section>
+    </main>
+
+    <!-- FACILITATOR SETTINGS PANEL -->
+    <section id="facilitator-section" class="facilitator-card" aria-label="진행자 설정">
+      <button type="button" id="btn-toggle-facilitator" class="facilitator-toggle" onclick="toggleFacilitatorPanel()">
+        <span class="facilitator-title"><span>⚙️</span><span>진행자 설정</span></span>
+        <span id="facilitator-indicator" class="facilitator-indicator">펼치기 ▼</span>
+      </button>
+      <div id="facilitator-body" class="facilitator-body hidden">
+        <div class="settings-grid">
+          <label class="res-toggle"><span>전체 블록 개수 표시</span><input type="checkbox" id="chk-show-total" onchange="syncSettingsFromUI()" /></label>
+          <label class="res-toggle"><span>새롭게 늘어난 블록 개수 표시</span><input type="checkbox" id="chk-show-growth-count" onchange="syncSettingsFromUI()" /></label>
+          <label class="res-toggle"><span>새롭게 자라난 부분 강조하기</span><input type="checkbox" id="chk-highlight-growth" onchange="syncSettingsFromUI()" /></label>
+          <label class="res-toggle"><span>일반화된 수식 표시</span><input type="checkbox" id="chk-show-formula" onchange="syncSettingsFromUI()" /></label>
+          <label class="res-toggle"><span>실제 수량 자동 기록 (규칙 찾기 표)</span><input type="checkbox" id="chk-auto-record" onchange="syncSettingsFromUI()" /></label>
+          <label class="res-toggle"><span>이전 단계 함께 보기 (탐색)</span><input type="checkbox" id="chk-show-prev" onchange="syncSettingsFromUI()" /></label>
+          <label class="res-toggle"><span>격자선 표시</span><input type="checkbox" id="chk-show-grid" checked onchange="syncSettingsFromUI()" /></label>
+          <label class="res-toggle"><span>성장 애니메이션</span><input type="checkbox" id="chk-animate-growth" checked onchange="syncSettingsFromUI()" /></label>
+          <label class="res-toggle"><span>생각해 볼 질문 표시</span><input type="checkbox" id="chk-show-prompts" checked onchange="syncSettingsFromUI()" /></label>
+        </div>
+
+        <div class="res-box">
+          <span style="font-size:0.82rem; font-weight:900; color:#93c5fd;">🔑 시드 코드로 패턴 재현 (진행자용)</span>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="input-seed-code" placeholder="예: 12345" style="width:140px; height:36px; border-radius:10px; border:1.5px solid #475569; background:#0f172a; color:#f8fafc; padding:0 0.6rem; font-family:monospace; font-weight:800;" />
+            <select id="select-seed-level" style="height:36px; border-radius:10px; border:1.5px solid #475569; background:#0f172a; color:#f8fafc; padding:0 0.5rem; font-weight:800;">
+              <option value="0">전체 단계</option>
+              <option value="1">1단계: 하나씩 자라는 모양</option>
+              <option value="2">2단계: 여러 개씩 자라는 모양</option>
+              <option value="3">3단계: 여러 방향으로 자라는 모양</option>
+              <option value="4">4단계: 같은 부분과 변하는 부분</option>
+              <option value="5">5단계: 자라는 양도 달라지는 모양</option>
+              <option value="6">6단계: 다양한 규칙이 있는 모양</option>
+            </select>
+            <button type="button" id="btn-load-seed" class="btn btn-blue btn-sm" onclick="loadPatternBySeedUI()">시드 패턴 생성</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PATTERN LIBRARY MODAL -->
+  <div id="pattern-library-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lib-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="lib-modal-title" style="margin:0; font-family:'Jua',sans-serif; font-size:1.3rem; color:var(--ink-navy);">📚 패턴 골라보기</h3>
+        <button type="button" class="btn btn-soft btn-sm" onclick="closePatternLibrary()">닫기 ✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="library-level-filters" style="display:flex; gap:0.4rem; flex-wrap:wrap;"></div>
+        <div id="library-cards-grid" class="library-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MAX_RENDER_BLOCKS = 2500;
+
+    const COMPLEXITY_LEVELS = {
+      1: { level: 1, label: '하나씩 자라는 모양' },
+      2: { level: 2, label: '여러 개씩 자라는 모양' },
+      3: { level: 3, label: '여러 방향으로 자라는 모양' },
+      4: { level: 4, label: '같은 부분과 변하는 부분' },
+      5: { level: 5, label: '자라는 양도 달라지는 모양' },
+      6: { level: 6, label: '다양한 규칙이 있는 모양' }
+    };
+
+    const ANNOTATION_PALETTE = [
+      { id: 'c1', hex: '#3b82f6', stroke: '#1d4ed8', name: '파랑' },
+      { id: 'c2', hex: '#f97316', stroke: '#c2410c', name: '주황' },
+      { id: 'c3', hex: '#10b981', stroke: '#047857', name: '초록' },
+      { id: 'c4', hex: '#eab308', stroke: '#a16207', name: '노랑' },
+      { id: 'c5', hex: '#ec4899', stroke: '#be185d', name: '분홍' },
+      { id: 'c6', hex: '#8b5cf6', stroke: '#6d28d9', name: '보라' }
+    ];
+
+    const REFLECTION_PROMPTS_BY_MODE = {
+      explore: [
+        '무엇이 계속 자라고 있어?',
+        '무엇이 변하지 않고 그대로 있을까?',
+        '한 번 자랄 때 어떤 부분이 새로 생길까?',
+        '자라나는 부분을 하나의 묶음으로 생각할 수 있을까?',
+        '앞의 모양과 지금 모양은 어떤 관계가 있을까?',
+        '다시 이전 모양으로 돌아가면 어떤 부분이 사라질까?'
+      ],
+      construct: [
+        '앞의 두 모양을 비교했을 때 어느 자리에 새 블록이 생겼어?',
+        '다음 모양을 만들 때 변하지 않고 그대로 남는 부분은 어디일까?',
+        '새로 추가되는 블록들을 하나의 묶음으로 볼 수 있을까?',
+        '다른 방식으로 이어지는 모양도 생각할 수 있을까?'
+      ],
+      extract: [
+        '어떤 부분이 계속 커지고, 어떤 부분은 그대로 있어?',
+        '몇 번째 모양인지 알면 전체 블록 개수를 어떻게 구할 수 있을까?',
+        '100번 자라게 하지 않고도 100번째 모양의 개수를 알아낼 수 있을까?',
+        '두 모양은 다르게 생겼는데 같은 규칙이 있을까?',
+        '모양이 달라져도 네가 발견한 규칙을 사용할 수 있을까?'
+      ],
+      create: [
+        '처음 모양은 자라날 때 어떻게 남아 있어?',
+        '한 번 자랄 때마다 블록이 몇 개씩 늘어나고 있어?',
+        '내가 만든 패턴의 10번째 모양에는 블록이 몇 개일까?',
+        '다른 친구가 내 패턴의 규칙을 찾아낼 수 있을까?'
+      ]
+    };
+
+    // =========================================================================
+    // COORDINATE UTILITIES
+    // =========================================================================
+    function cellKey(x, y) { return `${x},${y}`; }
+    function parseKey(k) { const [x, y] = k.split(',').map(Number); return { x, y }; }
+
+    function uniqueCells(cells) {
+      const map = new Map();
+      for (const c of cells) {
+        const k = cellKey(c.x, c.y);
+        if (!map.has(k)) map.set(k, { x: c.x, y: c.y });
+      }
+      return Array.from(map.values());
+    }
+
+    function diffCellSets(prevCells, nextCells) {
+      const prevMap = new Map(prevCells.map((c) => [cellKey(c.x, c.y), c]));
+      const nextMap = new Map(nextCells.map((c) => [cellKey(c.x, c.y), c]));
+      const retained = [], added = [], removed = [];
+      for (const [k, c] of nextMap) {
+        if (prevMap.has(k)) retained.push(c);
+        else added.push(c);
+      }
+      for (const [k, c] of prevMap) {
+        if (!nextMap.has(k)) removed.push(c);
+      }
+      return { retained, added, removed };
+    }
+
+    function getBounds(cells) {
+      if (!cells.length) return { minX: 0, maxX: 0, minY: 0, maxY: 0, width: 1, height: 1 };
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const c of cells) {
+        if (c.x < minX) minX = c.x;
+        if (c.x > maxX) maxX = c.x;
+        if (c.y < minY) minY = c.y;
+        if (c.y > maxY) maxY = c.y;
+      }
+      return { minX, maxX, minY, maxY, width: maxX - minX + 1, height: maxY - minY + 1 };
+    }
+
+    function normalizeOrigin(cells) {
+      const b = getBounds(cells);
+      return cells.map((c) => ({ x: c.x - b.minX, y: c.y - b.minY }));
+    }
+
+    // Deterministic seeded PRNG (Mulberry32)
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // =========================================================================
+    // 39 VERIFIED PREDEFINED PATTERNS (ALL 8 FAMILIES, ALL 6 COMPLEXITY LEVELS)
+    // =========================================================================
+    function makePattern(def) {
+      return {
+        maxVisualStage: 12,
+        maxPredictStage: 100,
+        growthType: 'additive-nested',
+        anchor: 'origin',
+        isProcedural: false,
+        isCustom: false,
+        ...def
+      };
+    }
+
+    const PREDEFINED_PATTERNS = [
+      // LEVEL 1: Constant increment +1
+      makePattern({
+        id: 'lin-row-1', name: '길게 자라는 막대', family: 'linear', level: 1,
+        canonicalRule: 'linear:1:2', formula: 'n + 2', verbal: '단계 수에 2를 더한 개수야.',
+        generateCells: (n) => Array.from({ length: n + 2 }, (_, i) => ({ x: i, y: 0 })),
+        count: (n) => n + 2
+      }),
+      makePattern({
+        id: 'lin-col-1', name: '위로 자라는 탑', family: 'linear', level: 1,
+        canonicalRule: 'linear:1:2', formula: 'n + 2', verbal: '단계 수에 2를 더한 개수야.',
+        generateCells: (n) => Array.from({ length: n + 2 }, (_, i) => ({ x: 0, y: -i })),
+        count: (n) => n + 2
+      }),
+      makePattern({
+        id: 'lin-lbase-1', name: '기역자 꼬리 모양', family: 'linear', level: 1,
+        canonicalRule: 'linear:1:3', formula: 'n + 3', verbal: '단계 수에 3을 더한 개수야.',
+        generateCells: (n) => [{ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0, y: 2 }, ...Array.from({ length: n }, (_, i) => ({ x: i + 1, y: 0 }))],
+        count: (n) => n + 3
+      }),
+      makePattern({
+        id: 'lin-flag-1', name: '깃발 꼬리 모양', family: 'linear', level: 1,
+        canonicalRule: 'linear:1:3', formula: 'n + 3', verbal: '단계 수에 3을 더한 개수야.',
+        generateCells: (n) => [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }, ...Array.from({ length: n }, (_, i) => ({ x: 0, y: i + 2 }))],
+        count: (n) => n + 3
+      }),
+      makePattern({
+        id: 'lin-bridge-1', name: '긴 다리 모양', family: 'linear', level: 1,
+        canonicalRule: 'linear:1:4', formula: 'n + 4', verbal: '단계 수에 4를 더한 개수야.',
+        generateCells: (n) => [{ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 0 }, { x: 1, y: 1 }, ...Array.from({ length: n }, (_, i) => ({ x: i + 2, y: 0 }))],
+        count: (n) => n + 4
+      }),
+
+      // LEVEL 2: Constant increment > 1
+      makePattern({
+        id: 'lin-dblrow-2', name: '두 줄로 자라는 모양', family: 'linear', level: 2,
+        canonicalRule: 'linear:2:0', formula: '2n', verbal: '단계 수의 두 배야.',
+        generateCells: (n) => { const c = []; for (let i = 0; i < n; i++) { c.push({ x: i, y: 0 }, { x: i, y: 1 }); } return c; },
+        count: (n) => 2 * n
+      }),
+      makePattern({
+        id: 'lin-twocol-2', name: '두 기둥 모양', family: 'linear', level: 2,
+        canonicalRule: 'linear:2:0', formula: '2n', verbal: '단계 수의 두 배야.',
+        generateCells: (n) => { const c = []; for (let i = 0; i < n; i++) { c.push({ x: 0, y: -i }, { x: 2, y: -i }); } return c; },
+        count: (n) => 2 * n
+      }),
+      makePattern({
+        id: 'lin-tricol-3', name: '세 줄로 자라는 모양', family: 'linear', level: 2,
+        canonicalRule: 'linear:3:0', formula: '3n', verbal: '단계 수의 세 배야.',
+        generateCells: (n) => { const c = []; for (let i = 0; i < n; i++) { c.push({ x: i, y: 0 }, { x: i, y: 1 }, { x: i, y: 2 }); } return c; },
+        count: (n) => 3 * n
+      }),
+      makePattern({
+        id: 'lin-lunit-3', name: '니은 블록 기차', family: 'repeated-unit', level: 2,
+        canonicalRule: 'linear:3:0', formula: '3n', verbal: '블록 3개짜리 묶음이 단계 수만큼 반복돼.',
+        generateCells: (n) => { const c = []; for (let k = 0; k < n; k++) { c.push({ x: 2 * k, y: 0 }, { x: 2 * k, y: 1 }, { x: 2 * k + 1, y: 1 }); } return c; },
+        count: (n) => 3 * n
+      }),
+      makePattern({
+        id: 'lin-quad-4', name: '네모 블록 기차', family: 'repeated-unit', level: 2,
+        canonicalRule: 'linear:4:0', formula: '4n', verbal: '블록 4개짜리 묶음이 단계 수만큼 반복돼.',
+        generateCells: (n) => { const c = []; for (let k = 0; k < n; k++) { c.push({ x: 2 * k, y: 0 }, { x: 2 * k + 1, y: 0 }, { x: 2 * k, y: 1 }, { x: 2 * k + 1, y: 1 }); } return c; },
+        count: (n) => 4 * n
+      }),
+      makePattern({
+        id: 'lin-pair-p2', name: '두 줄과 기둥 하나', family: 'linear', level: 2,
+        canonicalRule: 'linear:2:2', formula: '2n + 2', verbal: '단계 수의 두 배에 2를 더한 개수야.',
+        generateCells: (n) => { const c = [{ x: 0, y: 0 }, { x: 0, y: 1 }]; for (let i = 1; i <= n; i++) { c.push({ x: i, y: 0 }, { x: i, y: 1 }); } return c; },
+        count: (n) => 2 * n + 2
+      }),
+      makePattern({
+        id: 'lin-step3p2', name: '세 칸씩 자라는 다리', family: 'linear', level: 2,
+        canonicalRule: 'linear:3:2', formula: '3n + 2', verbal: '단계 수의 세 배에 2를 더한 개수야.',
+        generateCells: (n) => { const c = [{ x: 0, y: 0 }, { x: 0, y: 2 }]; for (let i = 1; i <= n; i++) { c.push({ x: i, y: 0 }, { x: i, y: 1 }, { x: i, y: 2 }); } return c; },
+        count: (n) => 3 * n + 2
+      }),
+
+      // LEVEL 3: Symmetric & Multidirectional growth
+      makePattern({
+        id: 'sym-cross', name: '십자가 모양', family: 'symmetric', level: 3, anchor: 'center',
+        canonicalRule: 'linear:4:1', formula: '4n + 1', verbal: '가운데 1개와 네 방향으로 n개씩 자라.',
+        generateCells: (n) => { const c = [{ x: 0, y: 0 }]; for (let i = 1; i <= n; i++) { c.push({ x: i, y: 0 }, { x: -i, y: 0 }, { x: 0, y: i }, { x: 0, y: -i }); } return c; },
+        count: (n) => 4 * n + 1
+      }),
+      makePattern({
+        id: 'sym-lshape', name: 'ㄴ자 모양', family: 'symmetric', level: 3,
+        canonicalRule: 'linear:2:1', formula: '2n + 1', verbal: '모서리 1개와 양쪽 팔이 n개씩 자라.',
+        generateCells: (n) => { const c = [{ x: 0, y: 0 }]; for (let i = 1; i <= n; i++) { c.push({ x: i, y: 0 }, { x: 0, y: -i }); } return c; },
+        count: (n) => 2 * n + 1
+      }),
+      makePattern({
+        id: 'sym-tshape', name: 'ㅜ자 모양', family: 'symmetric', level: 3, anchor: 'center',
+        canonicalRule: 'linear:3:1', formula: '3n + 1', verbal: '중심 1개와 세 방향으로 n개씩 자라.',
+        generateCells: (n) => { const c = [{ x: 0, y: 0 }]; for (let i = 1; i <= n; i++) { c.push({ x: -i, y: 0 }, { x: i, y: 0 }, { x: 0, y: i }); } return c; },
+        count: (n) => 3 * n + 1
+      }),
+      makePattern({
+        id: 'sym-ybranch', name: '나뭇가지 모양', family: 'symmetric', level: 3, anchor: 'center',
+        canonicalRule: 'linear:3:1', formula: '3n + 1', verbal: '줄기 중심 1개와 세 갈래가 n개씩 자라.',
+        generateCells: (n) => { const c = [{ x: 0, y: 0 }]; for (let i = 1; i <= n; i++) { c.push({ x: 0, y: i }, { x: -i, y: -i }, { x: i, y: -i }); } return c; },
+        count: (n) => 3 * n + 1
+      }),
+      makePattern({
+        id: 'sym-wings', name: '양쪽으로 자라는 모양', family: 'symmetric', level: 3, anchor: 'center',
+        canonicalRule: 'linear:2:1', formula: '2n + 1', verbal: '가운데 1개를 중심으로 양쪽에 n개씩 자라.',
+        generateCells: (n) => { const c = [{ x: 0, y: 0 }]; for (let i = 1; i <= n; i++) { c.push({ x: i, y: 0 }, { x: -i, y: 0 }); } return c; },
+        count: (n) => 2 * n + 1
+      }),
+      makePattern({
+        id: 'sym-hshape', name: '기둥 쌍둥이 모양', family: 'symmetric', level: 3, anchor: 'center',
+        canonicalRule: 'linear:4:2', formula: '4n + 2', verbal: '가운데 2개와 위아래 네 줄기가 n개씩 자라.',
+        generateCells: (n) => { const c = [{ x: 0, y: 0 }, { x: 1, y: 0 }]; for (let i = 1; i <= n; i++) { c.push({ x: 0, y: -i }, { x: 0, y: i }, { x: 1, y: -i }, { x: 1, y: i }); } return c; },
+        count: (n) => 4 * n + 2
+      }),
+
+      // LEVEL 4: Fixed + Growing components
+      makePattern({
+        id: 'fix-tworow1', name: '두 줄과 하나 더', family: 'fixed-growing', level: 4,
+        canonicalRule: 'linear:2:1', formula: '2n + 1', verbal: '단계 수의 두 배에 1을 더한 개수야.',
+        generateCells: (n) => { const c = [{ x: 0, y: 1 }]; for (let i = 0; i < n; i++) { c.push({ x: i, y: 0 }, { x: i + 1, y: 1 }); } return c; },
+        count: (n) => 2 * n + 1
+      }),
+      makePattern({
+        id: 'fix-vcol1', name: '기둥과 꼭대기 하나', family: 'fixed-growing', level: 4,
+        canonicalRule: 'linear:2:1', formula: '2n + 1', verbal: '단계 수의 두 배에 1을 더한 개수야.',
+        generateCells: (n) => { const c = [{ x: 0, y: 0 }]; for (let i = 1; i <= n; i++) { c.push({ x: 0, y: i }, { x: 1, y: i }); } return c; },
+        count: (n) => 2 * n + 1
+      }),
+      makePattern({
+        id: 'fix-tworow3', name: '두 줄과 세 개 더', family: 'fixed-growing', level: 4,
+        canonicalRule: 'linear:2:3', formula: '2n + 3', verbal: '단계 수의 두 배에 3을 더한 개수야.',
+        generateCells: (n) => { const c = [{ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0, y: 2 }]; for (let i = 1; i <= n; i++) { c.push({ x: i, y: 0 }, { x: i, y: 2 }); } return c; },
+        count: (n) => 2 * n + 3
+      }),
+      makePattern({
+        id: 'fix-three2', name: '세 줄과 두 개 더', family: 'fixed-growing', level: 4,
+        canonicalRule: 'linear:3:2', formula: '3n + 2', verbal: '단계 수의 세 배에 2를 더한 개수야.',
+        generateCells: (n) => { const c = [{ x: 0, y: 0 }, { x: 1, y: 0 }]; for (let i = 1; i <= n; i++) { c.push({ x: 0, y: i }, { x: 1, y: i }, { x: 2, y: i }); } return c; },
+        count: (n) => 3 * n + 2
+      }),
+      makePattern({
+        id: 'fix-four1', name: '네 줄과 꼬리 하나', family: 'fixed-growing', level: 4,
+        canonicalRule: 'linear:4:1', formula: '4n + 1', verbal: '단계 수의 네 배에 1을 더한 개수야.',
+        generateCells: (n) => { const c = [{ x: 0, y: 1 }]; for (let i = 1; i <= n; i++) { c.push({ x: i, y: 0 }, { x: i, y: 1 }, { x: i, y: 2 }, { x: i, y: 3 }); } return c; },
+        count: (n) => 4 * n + 1
+      }),
+      makePattern({
+        id: 'fix-five3', name: '다섯 줄과 세 개 더', family: 'fixed-growing', level: 4,
+        canonicalRule: 'linear:5:3', formula: '5n + 3', verbal: '단계 수의 다섯 배에 3을 더한 개수야.',
+        generateCells: (n) => { const c = [{ x: 0, y: 1 }, { x: 0, y: 2 }, { x: 0, y: 3 }]; for (let i = 1; i <= n; i++) { for (let r = 0; r < 5; r++) c.push({ x: i, y: r }); } return c; },
+        count: (n) => 5 * n + 3
+      }),
+
+      // LEVEL 5: Squares, Rectangles, Staircases (changing increments)
+      makePattern({
+        id: 'sq-basic', name: '네모 모양', family: 'square', level: 5,
+        canonicalRule: 'poly:1:0:0', formula: 'n²', verbal: '가로 n개, 세로 n개인 정사각형이야.',
+        generateCells: (n) => { const c = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) c.push({ x, y }); return c; },
+        count: (n) => n * n
+      }),
+      makePattern({
+        id: 'sq-plus1', name: '네모와 모자 하나', family: 'square', level: 5,
+        canonicalRule: 'poly:1:0:1', formula: 'n² + 1', verbal: '정사각형 n×n에 블록 1개가 더 있어.',
+        generateCells: (n) => { const c = [{ x: 0, y: -1 }]; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) c.push({ x, y }); return c; },
+        count: (n) => n * n + 1
+      }),
+      makePattern({
+        id: 'rect-n-n1', name: '길쭉한 네모 모양', family: 'rectangle', level: 5,
+        canonicalRule: 'poly:1:1:0', formula: 'n(n + 1)', verbal: '세로 n개, 가로 n+1개인 직사각형이야.',
+        generateCells: (n) => { const c = []; for (let y = 0; y < n; y++) for (let x = 0; x < n + 1; x++) c.push({ x, y }); return c; },
+        count: (n) => n * (n + 1)
+      }),
+      makePattern({
+        id: 'rect-n-n2', name: '더 길쭉한 네모', family: 'rectangle', level: 5,
+        canonicalRule: 'poly:1:2:0', formula: 'n(n + 2)', verbal: '세로 n개, 가로 n+2개인 직사각형이야.',
+        generateCells: (n) => { const c = []; for (let y = 0; y < n; y++) for (let x = 0; x < n + 2; x++) c.push({ x, y }); return c; },
+        count: (n) => n * (n + 2)
+      }),
+      makePattern({
+        id: 'rect-n1-n2', name: '커지는 직사각형', family: 'rectangle', level: 5,
+        canonicalRule: 'poly:1:3:2', formula: '(n + 1)(n + 2)', verbal: '세로 n+1개, 가로 n+2개인 직사각형이야.',
+        generateCells: (n) => { const c = []; for (let y = 0; y < n + 1; y++) for (let x = 0; x < n + 2; x++) c.push({ x, y }); return c; },
+        count: (n) => (n + 1) * (n + 2)
+      }),
+      makePattern({
+        id: 'stair-up', name: '계단 모양', family: 'staircase', level: 5,
+        canonicalRule: 'tri:1:0', formula: 'n(n + 1) / 2', verbal: '1부터 n까지 차례대로 더한 계단이야.',
+        generateCells: (n) => { const c = []; for (let row = 0; row < n; row++) for (let col = 0; col <= row; col++) c.push({ x: col, y: row }); return c; },
+        count: (n) => (n * (n + 1)) / 2
+      }),
+      makePattern({
+        id: 'stair-right', name: '오른쪽 계단 모양', family: 'staircase', level: 5,
+        canonicalRule: 'tri:1:0', formula: 'n(n + 1) / 2', verbal: '1부터 n까지 차례대로 더한 계단이야.',
+        generateCells: (n) => { const c = []; for (let col = 0; col < n; col++) for (let row = 0; row <= col; row++) c.push({ x: col, y: -row }); return c; },
+        count: (n) => (n * (n + 1)) / 2
+      }),
+      makePattern({
+        id: 'stair-pyramid', name: '피라미드 계단 모양', family: 'staircase', level: 5, anchor: 'center',
+        canonicalRule: 'poly:1:0:0', formula: 'n²', verbal: '1, 3, 5, ... 홀수 줄이 쌓여 n²개가 돼.',
+        generateCells: (n) => { const c = []; for (let r = 0; r < n; r++) for (let x = -r; x <= r; x++) c.push({ x, y: r }); return c; },
+        count: (n) => n * n
+      }),
+
+      // LEVEL 6: Boundary Frames, Alternating, Multiplicative
+      makePattern({
+        id: 'frame-sq', name: '테두리 모양', family: 'frame', level: 6, growthType: 'boundary-transform',
+        canonicalRule: 'linear:4:4', formula: '4n + 4', verbal: '한 변이 n+2인 속이 빈 정사각형 테두리야.',
+        generateCells: (n) => {
+          const s = n + 2, c = [];
+          for (let x = 0; x < s; x++) { c.push({ x, y: 0 }, { x, y: s - 1 }); }
+          for (let y = 1; y < s - 1; y++) { c.push({ x: 0, y }, { x: s - 1, y }); }
+          return c;
+        },
+        count: (n) => 4 * n + 4
+      }),
+      makePattern({
+        id: 'frame-rect', name: '긴 테두리 모양', family: 'frame', level: 6, growthType: 'boundary-transform',
+        canonicalRule: 'linear:4:6', formula: '4n + 6', verbal: '가로 n+3, 세로 n+2인 속이 빈 직사각형 테두리야.',
+        generateCells: (n) => {
+          const w = n + 3, h = n + 2, c = [];
+          for (let x = 0; x < w; x++) { c.push({ x, y: 0 }, { x, y: h - 1 }); }
+          for (let y = 1; y < h - 1; y++) { c.push({ x: 0, y }, { x: w - 1, y }); }
+          return c;
+        },
+        count: (n) => 4 * n + 6
+      }),
+      makePattern({
+        id: 'alt-1-3', name: '번갈아 자라는 모양', family: 'alternating', level: 6,
+        canonicalRule: 'alt:3:1:3', formula: '3에서 +1, +3 반복', verbal: '처음 3개에서 +1과 +3이 번갈아 늘어나.',
+        generateCells: (n) => {
+          const c = [{ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0, y: 2 }];
+          for (let k = 2; k <= n; k++) {
+            const x = k - 1;
+            if (k % 2 === 0) c.push({ x, y: 1 });
+            else c.push({ x, y: 0 }, { x, y: 1 }, { x, y: 2 });
+          }
+          return c;
+        },
+        count: (n) => {
+          const steps = n - 1, pairs = Math.floor(steps / 2), rem = steps % 2;
+          return 3 + pairs * 4 + rem * 1;
+        }
+      }),
+      makePattern({
+        id: 'alt-2-4', name: '두 칸 네 칸 모양', family: 'alternating', level: 6,
+        canonicalRule: 'alt:2:2:4', formula: '2에서 +2, +4 반복', verbal: '처음 2개에서 +2와 +4가 번갈아 늘어나.',
+        generateCells: (n) => {
+          const c = [{ x: 0, y: 1 }, { x: 0, y: 2 }];
+          for (let k = 2; k <= n; k++) {
+            const x = k - 1;
+            if (k % 2 === 0) c.push({ x, y: 1 }, { x, y: 2 });
+            else c.push({ x, y: 0 }, { x, y: 1 }, { x, y: 2 }, { x, y: 3 });
+          }
+          return c;
+        },
+        count: (n) => {
+          const steps = n - 1, pairs = Math.floor(steps / 2), rem = steps % 2;
+          return 2 + pairs * 6 + rem * 2;
+        }
+      }),
+      makePattern({
+        id: 'alt-1-2-3', name: '세 박자 자라는 모양', family: 'alternating', level: 6,
+        canonicalRule: 'alt3:1:1:2:3', formula: '1에서 +1, +2, +3 반복', verbal: '처음 1개에서 +1, +2, +3이 차례로 반복돼.',
+        generateCells: (n) => {
+          const c = [{ x: 0, y: 0 }];
+          for (let k = 2; k <= n; k++) {
+            const x = k - 1;
+            const inc = ((k - 2) % 3) + 1;
+            for (let y = 0; y < inc; y++) c.push({ x, y });
+          }
+          return c;
+        },
+        count: (n) => {
+          const steps = n - 1, cycles = Math.floor(steps / 3), rem = steps % 3;
+          return 1 + cycles * 6 + (rem === 1 ? 1 : rem === 2 ? 3 : 0);
+        }
+      }),
+      makePattern({
+        id: 'mult-double-row', name: '두 배로 자라는 모양', family: 'multiplicative', level: 6,
+        maxVisualStage: 8, maxPredictStage: 20,
+        canonicalRule: 'exp:2:1', formula: '2^(n−1)', verbal: '단계가 올라갈 때마다 블록 개수가 2배가 돼.',
+        generateCells: (n) => {
+          const total = Math.pow(2, n - 1);
+          const cols = Math.min(16, total);
+          const c = [];
+          for (let i = 0; i < total; i++) c.push({ x: i % cols, y: Math.floor(i / cols) });
+          return c;
+        },
+        count: (n) => (n <= 50 ? Math.pow(2, n - 1) : (1n << BigInt(n - 1)).toString())
+      }),
+      makePattern({
+        id: 'mult-double-pair', name: '두 배로 늘어나는 묶음', family: 'multiplicative', level: 6,
+        maxVisualStage: 7, maxPredictStage: 20,
+        canonicalRule: 'exp:2:2', formula: '2^n', verbal: '처음 2개에서 단계마다 2배씩 늘어나.',
+        generateCells: (n) => {
+          const total = Math.pow(2, n);
+          const cols = Math.min(16, total);
+          const c = [];
+          for (let i = 0; i < total; i++) c.push({ x: i % cols, y: Math.floor(i / cols) });
+          return c;
+        },
+        count: (n) => (n <= 50 ? Math.pow(2, n) : (1n << BigInt(n)).toString())
+      })
+    ];
+
+    // =========================================================================
+    // PATTERN VALIDATOR & SEEDED PROCEDURAL GENERATOR (PART E)
+    // =========================================================================
+    function validatePatternDefinition(pat) {
+      if (!pat || typeof pat.generateCells !== 'function' || typeof pat.count !== 'function') return false;
+      const maxS = Math.min(pat.maxVisualStage || 10, 10);
+      let prev = null;
+      for (let n = 1; n <= maxS; n++) {
+        const raw = pat.generateCells(n);
+        if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_RENDER_BLOCKS) return false;
+        const uniq = uniqueCells(raw);
+        if (uniq.length !== raw.length) return false; // duplicate coordinate rejected
+        const expected = Number(pat.count(n));
+        if (uniq.length !== expected) return false;
+        if (prev && pat.growthType === 'additive-nested') {
+          const d = diffCellSets(prev, uniq);
+          if (d.removed.length !== 0) return false;
+        }
+        prev = uniq;
+      }
+      return true;
+    }
+
+    const recentProceduralSignatures = [];
+
+    function generateProceduralPattern(seedInput = null, targetLevel = 0) {
+      const baseSeed = seedInput !== null ? (Number(seedInput) >>> 0) : ((Math.floor(Math.random() * 899999) + 100000) >>> 0);
+
+      for (let attempt = 0; attempt < 24; attempt++) {
+        const seed = (baseSeed + attempt * 7919) >>> 0;
+        const rng = mulberry32(seed);
+        const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+        const randInt = (lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+
+        const allowedLevels = targetLevel >= 1 && targetLevel <= 6 ? [targetLevel] : [1, 2, 3, 4, 5, 6];
+        const lvl = pick(allowedLevels);
+        let pat = null;
+
+        if (lvl === 1) {
+          const b = randInt(1, 5);
+          const vertical = rng() < 0.5;
+          const headShape = pick(['bar', 'hook']);
+          pat = makePattern({
+            id: `proc-l1-${seed}`, isProcedural: true, seed, level: 1, family: 'linear',
+            name: vertical ? '위로 뻗는 모양' : '옆으로 뻗는 모양',
+            canonicalRule: `linear:1:${b}`, formula: `n + ${b}`,
+            verbal: `단계 수에 ${b}을(를) 더한 개수야.`,
+            generateCells: (n) => {
+              const cells = [];
+              if (headShape === 'hook' && b >= 2) {
+                for (let j = 0; j < b - 1; j++) cells.push(vertical ? { x: 1, y: j } : { x: j, y: 1 });
+                cells.push({ x: 0, y: 0 });
+                for (let i = 1; i <= n; i++) cells.push(vertical ? { x: 0, y: -i } : { x: i, y: 0 });
+              } else {
+                for (let i = 0; i < n + b; i++) cells.push(vertical ? { x: 0, y: -i } : { x: i, y: 0 });
+              }
+              return cells;
+            },
+            count: (n) => n + b
+          });
+        } else if (lvl === 2) {
+          const a = randInt(2, 4);
+          const vertical = rng() < 0.5;
+          const staggered = a === 3 && rng() < 0.45;
+          pat = makePattern({
+            id: `proc-l2-${seed}`, isProcedural: true, seed, level: 2, family: 'linear',
+            name: `${a}개씩 묶여 자라는 모양`,
+            canonicalRule: `linear:${a}:0`, formula: `${a}n`,
+            verbal: `단계 수의 ${a}배야.`,
+            generateCells: (n) => {
+              const c = [];
+              if (staggered) {
+                for (let k = 0; k < n; k++) c.push({ x: 2 * k, y: 0 }, { x: 2 * k + 1, y: 0 }, { x: 2 * k + 1, y: 1 });
+              } else {
+                for (let i = 0; i < n; i++) for (let r = 0; r < a; r++) c.push(vertical ? { x: r, y: -i } : { x: i, y: r });
+              }
+              return c;
+            },
+            count: (n) => a * n
+          });
+        } else if (lvl === 3) {
+          const arms = pick([2, 3, 4]);
+          const coreLen = pick([1, 2]);
+          pat = makePattern({
+            id: `proc-l3-${seed}`, isProcedural: true, seed, level: 3, family: 'symmetric', anchor: 'center',
+            name: arms === 4 ? '네 갈래 모양' : arms === 3 ? '세 갈래 모양' : '양팔 모양',
+            canonicalRule: `linear:${arms}:${coreLen}`, formula: `${arms}n + ${coreLen}`,
+            verbal: `가운데 ${coreLen}개와 ${arms}방향으로 n개씩 자라.`,
+            generateCells: (n) => {
+              const c = coreLen === 1 ? [{ x: 0, y: 0 }] : [{ x: 0, y: 0 }, { x: 1, y: 0 }];
+              for (let i = 1; i <= n; i++) {
+                if (arms === 2) { c.push({ x: -i, y: 0 }, { x: coreLen - 1 + i, y: 0 }); }
+                else if (arms === 3) { c.push({ x: -i, y: 0 }, { x: coreLen - 1 + i, y: 0 }, { x: 0, y: i }); }
+                else { c.push({ x: -i, y: 0 }, { x: coreLen - 1 + i, y: 0 }, { x: 0, y: -i }, { x: 0, y: i }); }
+              }
+              return c;
+            },
+            count: (n) => arms * n + coreLen
+          });
+        } else if (lvl === 4) {
+          const a = randInt(2, 4);
+          const b = randInt(1, 4);
+          const vertical = rng() < 0.45;
+          pat = makePattern({
+            id: `proc-l4-${seed}`, isProcedural: true, seed, level: 4, family: 'fixed-growing',
+            name: '머리 달린 자라는 모양',
+            canonicalRule: `linear:${a}:${b}`, formula: `${a}n + ${b}`,
+            verbal: `고정된 ${b}개에 ${a}개씩 n번 자라.`,
+            generateCells: (n) => {
+              const c = [];
+              for (let j = 0; j < b; j++) c.push(vertical ? { x: j, y: 0 } : { x: 0, y: j });
+              for (let i = 1; i <= n; i++) for (let r = 0; r < a; r++) c.push(vertical ? { x: r, y: i } : { x: i, y: r });
+              return c;
+            },
+            count: (n) => a * n + b
+          });
+        } else if (lvl === 5) {
+          const kind = pick(['rect', 'stair']);
+          if (kind === 'rect') {
+            const p = randInt(0, 2), q = randInt(0, 2);
+            pat = makePattern({
+              id: `proc-l5-${seed}`, isProcedural: true, seed, level: 5, family: 'rectangle',
+              name: p === q ? '커지는 정사각형 모양' : '커지는 네모판 모양',
+              canonicalRule: `poly:1:${p + q}:${p * q}`, formula: `(n + ${p})(n + ${q})`.replace(/\+ 0/g, '').replace(/\(n \)/g, 'n'),
+              verbal: `세로 n+${p}, 가로 n+${q}인 직사각형이야.`,
+              generateCells: (n) => { const c = []; for (let y = 0; y < n + p; y++) for (let x = 0; x < n + q; x++) c.push({ x, y }); return c; },
+              count: (n) => (n + p) * (n + q)
+            });
+          } else {
+            const base = randInt(0, 3);
+            const flipX = rng() < 0.5;
+            pat = makePattern({
+              id: `proc-l5-${seed}`, isProcedural: true, seed, level: 5, family: 'staircase',
+              name: base > 0 ? '받침대 계단 모양' : '쌓이는 계단 모양',
+              canonicalRule: `tri:1:${base}`, formula: base > 0 ? `n(n + 1) / 2 + ${base}` : 'n(n + 1) / 2',
+              verbal: base > 0 ? `받침 ${base}개에 1부터 n까지 계단이 쌓여.` : '1부터 n까지 차례로 계단이 쌓여.',
+              generateCells: (n) => {
+                const c = [];
+                for (let j = 0; j < base; j++) c.push({ x: j, y: -1 });
+                for (let r = 0; r < n; r++) for (let col = 0; col <= r; col++) c.push({ x: flipX ? -col : col, y: r });
+                return c;
+              },
+              count: (n) => (n * (n + 1)) / 2 + base
+            });
+          }
+        } else {
+          const d1 = randInt(1, 2), d2 = randInt(3, 4), start = randInt(2, 4);
+          pat = makePattern({
+            id: `proc-l6-${seed}`, isProcedural: true, seed, level: 6, family: 'alternating',
+            name: '리듬 타며 자라는 모양',
+            canonicalRule: `alt:${start}:${d1}:${d2}`, formula: `${start}에서 +${d1}, +${d2} 반복`,
+            verbal: `처음 ${start}개에서 +${d1}과 +${d2}가 번갈아 늘어나.`,
+            generateCells: (n) => {
+              const c = [];
+              for (let y = 0; y < start; y++) c.push({ x: 0, y });
+              for (let k = 2; k <= n; k++) {
+                const inc = k % 2 === 0 ? d1 : d2;
+                for (let y = 0; y < inc; y++) c.push({ x: k - 1, y });
+              }
+              return c;
+            },
+            count: (n) => {
+              const steps = n - 1, pairs = Math.floor(steps / 2), rem = steps % 2;
+              return start + pairs * (d1 + d2) + rem * d1;
+            }
+          });
+        }
+
+        const sig = `${pat.canonicalRule}|${pat.name}|${JSON.stringify(pat.generateCells(2))}`;
+        if (validatePatternDefinition(pat) && (seedInput !== null || !recentProceduralSignatures.includes(sig))) {
+          if (seedInput === null) {
+            recentProceduralSignatures.push(sig);
+            if (recentProceduralSignatures.length > 18) recentProceduralSignatures.shift();
+          }
+          return pat;
+        }
+      }
+
+      // Safe fallback to a verified predefined pattern
+      const fallbackPool = targetLevel >= 1 && targetLevel <= 6
+        ? PREDEFINED_PATTERNS.filter((p) => p.level === targetLevel)
+        : PREDEFINED_PATTERNS;
+      return fallbackPool[baseSeed % fallbackPool.length];
+    }
+
+    // =========================================================================
+    // CUSTOM PATTERN BUILDER ENGINE (PART K)
+    // =========================================================================
+    function buildCustomPatternDefinition(baseCellsRaw, unitCellsRaw, direction = 'right') {
+      const baseCells = normalizeOrigin(uniqueCells(baseCellsRaw));
+      const unitCells = normalizeOrigin(uniqueCells(unitCellsRaw));
+      if (!baseCells.length || !unitCells.length) return null;
+
+      const baseB = getBounds(baseCells);
+      const unitB = getBounds(unitCells);
+      const bCount = baseCells.length;
+      const aCount = unitCells.length;
+
+      // Calculate exact non-overlapping translation vector per step
+      let firstOffset = { dx: 0, dy: 0 };
+      let stepVec = { dx: 0, dy: 0 };
+      if (direction === 'right') {
+        firstOffset = { dx: baseB.maxX + 1, dy: 0 };
+        stepVec = { dx: unitB.width, dy: 0 };
+      } else if (direction === 'left') {
+        firstOffset = { dx: -unitB.width, dy: 0 };
+        stepVec = { dx: -unitB.width, dy: 0 };
+      } else if (direction === 'down') {
+        firstOffset = { dx: 0, dy: baseB.maxY + 1 };
+        stepVec = { dx: 0, dy: unitB.height };
+      } else {
+        firstOffset = { dx: 0, dy: -unitB.height };
+        stepVec = { dx: 0, dy: -unitB.height };
+      }
+
+      // Check connectivity between stage 1 and stage 2
+      const stage2 = [
+        ...baseCells,
+        ...unitCells.map((u) => ({ x: u.x + firstOffset.dx, y: u.y + firstOffset.dy }))
+      ];
+      const baseKeySet = new Set(baseCells.map((c) => cellKey(c.x, c.y)));
+      const unitPlaced1 = unitCells.map((u) => ({ x: u.x + firstOffset.dx, y: u.y + firstOffset.dy }));
+      const isConnected = unitPlaced1.some((u) =>
+        baseKeySet.has(cellKey(u.x - 1, u.y)) ||
+        baseKeySet.has(cellKey(u.x + 1, u.y)) ||
+        baseKeySet.has(cellKey(u.x, u.y - 1)) ||
+        baseKeySet.has(cellKey(u.x, u.y + 1))
+      );
+
+      return makePattern({
+        id: `custom-${bCount}-${aCount}-${direction}`,
+        name: '내가 만든 패턴',
+        family: 'custom-repeated',
+        level: 4,
+        isCustom: true,
+        isConnected,
+        direction,
+        baseCells,
+        unitCells,
+        maxVisualStage: Math.min(12, Math.max(4, Math.floor((MAX_RENDER_BLOCKS - bCount) / aCount) + 1)),
+        maxPredictStage: 100,
+        canonicalRule: `linear:${aCount}:${bCount - aCount}`,
+        formula: `${bCount} + ${aCount}(n − 1)`,
+        verbal: `처음 ${bCount}개에서 한 번 자랄 때마다 ${aCount}개씩 늘어나.`,
+        generateCells: (n) => {
+          const all = baseCells.map((c) => ({ ...c }));
+          for (let k = 0; k < n - 1; k++) {
+            const dx = firstOffset.dx + k * stepVec.dx;
+            const dy = firstOffset.dy + k * stepVec.dy;
+            for (const u of unitCells) all.push({ x: u.x + dx, y: u.y + dy });
+          }
+          return all;
+        },
+        count: (n) => bCount + aCount * (n - 1)
+      });
+    }
+
+    // =========================================================================
+    // APPLICATION STATE (SINGLE SOURCE OF TRUTH, IN-MEMORY ONLY)
+    // =========================================================================
+    const appState = {
+      screen: 'menu', // 'menu' | 'workspace'
+      mode: null, // 'explore' | 'construct' | 'extract' | 'create'
+      subActivity: null, // construct: 'find_added'|'build_next'|'transform'; extract: 'color_group'|'record'|'predict'|'compare'
+
+      pattern: PREDEFINED_PATTERNS.find((p) => p.id === 'fix-tworow1'),
+      currentStage: 1,
+      previousStage: null,
+      savedSnapshots: [], // immutable snapshots
+
+      // Mode 2 state
+      m2Stage: 3, // comparing stage m2Stage -> m2Stage + 1
+      m2SelectedAdded: new Set(),
+      m2StudentCells: new Set(), // for build_next (added) or transform (full set)
+      m2Tool: 'add', // 'add' | 'erase' | 'unit_select' | 'unit_place'
+      m2UnitDraft: new Set(),
+      m2SavedUnit: null, // [{ dx, dy }]
+      m2Feedback: null,
+
+      // Mode 3A: Coloring & Grouping
+      m3Stages: [1, 2, 3, 4, 5],
+      m3ActiveColor: ANNOTATION_PALETTE[0].hex,
+      m3Tool: 'color', // 'color' | 'erase' | 'group_select'
+      m3Annotations: {}, // { [stage]: { [cellKey]: hex } }
+      m3GroupDraft: { stage: null, keys: new Set() },
+      m3Groups: [], // [{ id, stage, keys: [...], color, label }]
+      m3Explanation: '',
+
+      // Mode 3B: Quantity Recording
+      m3Records: [
+        { stage: 1, entered: '', note: '', diffEntered: '' },
+        { stage: 2, entered: '', note: '', diffEntered: '' },
+        { stage: 3, entered: '', note: '', diffEntered: '' },
+        { stage: 4, entered: '', note: '', diffEntered: '' },
+        { stage: 5, entered: '', note: '', diffEntered: '' }
+      ],
+      m3RecordChecked: false,
+      m3RecordRevealed: false,
+      m3RecordFeedback: null,
+
+      // Mode 3C: Distant Prediction
+      m3PredictTarget: 10,
+      m3PredictInput: '',
+      m3PredictExplain: '',
+      m3PredictRevealed: false,
+      m3PredictFeedback: null,
+
+      // Mode 3D: Structural Transfer Comparison
+      m3CompPatternA: PREDEFINED_PATTERNS.find((p) => p.id === 'fix-tworow1'),
+      m3CompPatternB: PREDEFINED_PATTERNS.find((p) => p.id === 'sym-lshape'),
+      m3CompStageA: 1,
+      m3CompStageB: 1,
+      m3CompSync: true,
+      m3CompInputA: '',
+      m3CompInputB: '',
+      m3CompNote: '',
+
+      // Mode 4: Custom Pattern Creator
+      customBaseSet: new Set(['0,0', '1,0', '0,1']), // default 3 blocks
+      customUnitSet: new Set(['0,0', '0,1']), // default 2 blocks
+      customDirection: 'right',
+      customPreviewStage: 1,
+      customHiddenShareMode: false,
+      customNotice: null,
+
+      libraryFilterLevel: 0,
+      facilitatorOpen: false,
+      settings: {
+        showTotal: false,
+        showGrowthCount: false,
+        highlightGrowth: false,
+        showFormula: false,
+        showGrid: true,
+        autoRecordQuantity: false,
+        showPrevStage: false,
+        showPrompts: true,
+        animateGrowth: true
+      }
+    };
+
+    function prefersReducedMotion() {
+      return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    // =========================================================================
+    // SVG SHAPE RENDERER (SHARED SCALE, STABLE ANCHORS, GROUPS & ANNOTATIONS)
+    // =========================================================================
+    function buildPatternSvgHtml({
+      cells,
+      bounds,
+      cellSize = 28,
+      showGrid = true,
+      addedKeys = null,
+      removedCells = null,
+      annotations = null,
+      groups = null,
+      baseFill = null,
+      baseStroke = null,
+      interactiveMode = null, // 'find_added' | 'build_next' | 'color' | 'group' | null
+      lockedKeys = null,
+      selectedKeys = null,
+      studentAddedKeys = null,
+      stageTag = '',
+      animateNew = false
+    }) {
+      const pad = 1;
+      const minX = bounds.minX - (interactiveMode === 'build_next' ? 0 : 0);
+      const cols = bounds.width;
+      const rows = bounds.height;
+      const svgW = Math.max(cellSize * cols + 8, 48);
+      const svgH = Math.max(cellSize * rows + 8, 48);
+      const gap = Math.max(1.5, Math.min(3, cellSize * 0.08));
+      const rx = Math.max(2, Math.min(6, cellSize * 0.18));
+
+      const occSet = new Set(cells.map((c) => cellKey(c.x, c.y)));
+      let inner = '';
+
+      // Grid lines background
+      if (showGrid || interactiveMode === 'build_next') {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const gx = bounds.minX + c;
+            const gy = bounds.minY + r;
+            const px = 4 + c * cellSize;
+            const py = 4 + r * cellSize;
+            const k = cellKey(gx, gy);
+            const interactiveAttrs =
+              interactiveMode === 'build_next'
+                ? `data-grid-cell="${k}" style="cursor:pointer;"`
+                : '';
+            inner += `<rect x="${px + 0.5}" y="${py + 0.5}" width="${cellSize - 1}" height="${cellSize - 1}" rx="3" fill="${interactiveMode === 'build_next' ? '#f8fafc' : 'transparent'}" stroke="#e2e8f0" stroke-width="1" ${interactiveAttrs}/>`;
+          }
+        }
+      }
+
+      // Removed boundary ghosts (for boundary-transform patterns)
+      if (removedCells && removedCells.length > 0) {
+        for (const rc of removedCells) {
+          const px = 4 + (rc.x - bounds.minX) * cellSize + gap / 2;
+          const py = 4 + (rc.y - bounds.minY) * cellSize + gap / 2;
+          inner += `<rect x="${px}" y="${py}" width="${cellSize - gap}" height="${cellSize - gap}" rx="${rx}" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+        }
+      }
+
+      // Occupied blocks
+      for (const cell of cells) {
+        const k = cellKey(cell.x, cell.y);
+        const px = 4 + (cell.x - bounds.minX) * cellSize + gap / 2;
+        const py = 4 + (cell.y - bounds.minY) * cellSize + gap / 2;
+        let fill = baseFill || 'var(--block-base)';
+        let stroke = baseStroke || 'var(--block-base-stroke)';
+        let cls = 'block-rect';
+
+        if (addedKeys && addedKeys.has(k)) {
+          fill = 'var(--block-new)';
+          stroke = 'var(--block-new-stroke)';
+          if (animateNew) cls += ' animate-pop';
+        }
+        if (annotations && annotations[k]) {
+          fill = annotations[k];
+          stroke = '#1e293b';
+        }
+        if (studentAddedKeys && studentAddedKeys.has(k)) {
+          fill = 'var(--block-student)';
+          stroke = 'var(--block-student-stroke)';
+        }
+        if (lockedKeys && lockedKeys.has(k)) {
+          fill = '#64748b';
+          stroke = '#334155';
+        }
+        if (selectedKeys && selectedKeys.has(k)) {
+          fill = '#f97316';
+          stroke = '#9a3412';
+        }
+
+        const dataAttr = interactiveMode
+          ? `data-cell-key="${k}" data-stage-tag="${stageTag}" style="cursor:pointer;"`
+          : `data-cell-key="${k}"`;
+
+        inner += `<rect class="${cls}" x="${px}" y="${py}" width="${cellSize - gap}" height="${cellSize - gap}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="1.8" ${dataAttr}/>`;
+      }
+
+      // Structural group outlines
+      if (groups && groups.length > 0) {
+        groups.forEach((grp) => {
+          const gCells = grp.keys.map(parseKey).filter((c) => occSet.has(cellKey(c.x, c.y)));
+          if (!gCells.length) return;
+          const gb = getBounds(gCells);
+          const x = 4 + (gb.minX - bounds.minX) * cellSize - 2;
+          const y = 4 + (gb.minY - bounds.minY) * cellSize - 2;
+          const w = gb.width * cellSize + 4;
+          const h = gb.height * cellSize + 4;
+          inner += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="none" stroke="${grp.color || '#7c3aed'}" stroke-width="2.8" stroke-dasharray="5 3" pointer-events="none"/>`;
+        });
+      }
+
+      return `<svg class="pattern-svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+    }
+
+    function computeStablePatternBounds(pat, stage) {
+      // Anchor across stages 1..max(stage, 4) so early growth stays completely stationary
+      const refMax = Math.min(pat.maxVisualStage || 12, Math.max(stage, 4));
+      const combined = [];
+      for (let s = 1; s <= refMax; s++) combined.push(...pat.generateCells(s));
+      return getBounds(combined);
+    }
+
+    function computeAutoCellSize(bounds, maxW = 540, maxH = 340, maxCell = 36) {
+      const cw = Math.floor((maxW - 16) / Math.max(1, bounds.width));
+      const ch = Math.floor((maxH - 16) / Math.max(1, bounds.height));
+      return Math.max(12, Math.min(maxCell, cw, ch));
+    }
+
+    // =========================================================================
+    // NAVIGATION & MODE SWITCHING
+    // =========================================================================
+    function goToMenu() {
+      appState.screen = 'menu';
+      appState.mode = null;
+      appState.customHiddenShareMode = false;
+      renderAll();
+    }
+
+    function enterMode(mode, subActivity = null) {
+      appState.screen = 'workspace';
+      appState.mode = mode;
+      appState.customHiddenShareMode = false;
+
+      if (mode === 'explore') {
+        appState.subActivity = null;
+        appState.currentStage = 1;
+        appState.previousStage = null;
+      } else if (mode === 'construct') {
+        appState.subActivity = subActivity || 'build_next';
+        initMode2Activity();
+      } else if (mode === 'extract') {
+        appState.subActivity = subActivity || 'color_group';
+        resetMode3ForCurrentPattern();
+      } else if (mode === 'create') {
+        appState.subActivity = null;
+        appState.customPreviewStage = 1;
+        appState.customNotice = null;
+      }
+      renderAll();
+    }
+
+    function switchSubActivity(sub) {
+      appState.subActivity = sub;
+      if (appState.mode === 'construct') initMode2Activity();
+      renderAll();
+    }
+
+    function setActivePattern(pat, keepSnapshots = false) {
+      appState.pattern = pat;
+      appState.currentStage = 1;
+      appState.previousStage = null;
+      if (!keepSnapshots) appState.savedSnapshots = [];
+      if (appState.mode === 'construct') {
+        if (appState.subActivity === 'transform' && pat.growthType !== 'boundary-transform') {
+          appState.subActivity = 'build_next';
+        } else if (appState.subActivity === 'build_next' && pat.growthType === 'boundary-transform') {
+          appState.subActivity = 'transform';
+        }
+        initMode2Activity();
+      }
+      if (appState.mode === 'extract') resetMode3ForCurrentPattern();
+      renderAll();
+    }
+
+    function meetNewProceduralPattern() {
+      const lvl = Number(document.getElementById('select-seed-level')?.value || 0);
+      const pat = generateProceduralPattern(null, lvl);
+      setActivePattern(pat);
+    }
+
+    function loadPatternBySeedUI() {
+      const raw = document.getElementById('input-seed-code').value.trim();
+      const seed = /^\d+$/.test(raw) ? Number(raw) : Math.floor(Math.random() * 899999) + 100000;
+      const lvl = Number(document.getElementById('select-seed-level').value || 0);
+      const pat = generateProceduralPattern(seed, lvl);
+      if (appState.screen === 'menu') {
+        appState.screen = 'workspace';
+        appState.mode = 'explore';
+      }
+      setActivePattern(pat);
+    }
+
+    function pickSimilarRuleDifferentShape() {
+      const cur = appState.pattern;
+      const eqPool = PREDEFINED_PATTERNS.filter(
+        (p) => p.canonicalRule === cur.canonicalRule && p.id !== cur.id
+      );
+      if (eqPool.length > 0) {
+        const next = eqPool[Math.floor(Math.random() * eqPool.length)];
+        setActivePattern(next);
+        return true;
+      }
+      // Fallback: same level different pattern
+      const sameLvl = PREDEFINED_PATTERNS.filter((p) => p.level === cur.level && p.id !== cur.id);
+      if (sameLvl.length > 0) {
+        setActivePattern(sameLvl[Math.floor(Math.random() * sameLvl.length)]);
+        return true;
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // PATTERN LIBRARY MODAL
+    // =========================================================================
+    function openPatternLibrary() {
+      renderPatternLibraryModal();
+      document.getElementById('pattern-library-modal').classList.add('is-open');
+    }
+
+    function closePatternLibrary() {
+      document.getElementById('pattern-library-modal').classList.remove('is-open');
+    }
+
+    function setLibraryFilterLevel(lvl) {
+      appState.libraryFilterLevel = lvl;
+      renderPatternLibraryModal();
+    }
+
+    function renderPatternLibraryModal() {
+      const filterHost = document.getElementById('library-level-filters');
+      filterHost.innerHTML = '';
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `btn btn-sm ${appState.libraryFilterLevel === 0 ? 'btn-primary' : 'btn-soft'}`;
+      allBtn.textContent = `전체 (${PREDEFINED_PATTERNS.length})`;
+      allBtn.onclick = () => setLibraryFilterLevel(0);
+      filterHost.appendChild(allBtn);
+
+      Object.values(COMPLEXITY_LEVELS).forEach((lv) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `btn btn-sm ${appState.libraryFilterLevel === lv.level ? 'btn-primary' : 'btn-soft'}`;
+        btn.textContent = `${lv.level}단계 · ${lv.label}`;
+        btn.onclick = () => setLibraryFilterLevel(lv.level);
+        filterHost.appendChild(btn);
+      });
+
+      const list = appState.libraryFilterLevel === 0
+        ? PREDEFINED_PATTERNS
+        : PREDEFINED_PATTERNS.filter((p) => p.level === appState.libraryFilterLevel);
+
+      const grid = document.getElementById('library-cards-grid');
+      grid.innerHTML = '';
+      list.forEach((pat) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `lib-card ${appState.pattern.id === pat.id ? 'active' : ''}`;
+        const prevCells = pat.generateCells(3);
+        const b = getBounds(prevCells);
+        const cs = computeAutoCellSize(b, 130, 86, 18);
+        const svg = buildPatternSvgHtml({ cells: prevCells, bounds: b, cellSize: cs, showGrid: false });
+        card.innerHTML = `
+          <span class="level-chip">${pat.level}단계</span>
+          <div style="min-height:74px; display:flex; align-items:center; justify-content:center;">${svg}</div>
+          <span class="lib-card-name">${pat.name}</span>
+        `;
+        card.onclick = () => {
+          setActivePattern(pat);
+          closePatternLibrary();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // MODE 1: EXPLORATION LOGIC
+    // =========================================================================
+    function stepExploreStage(delta) {
+      const pat = appState.pattern;
+      const maxS = pat.maxVisualStage || 12;
+      const next = appState.currentStage + delta;
+      if (next < 1 || next > maxS) return false;
+      appState.previousStage = appState.currentStage;
+      appState.currentStage = next;
+      renderAll();
+      return true;
+    }
+
+    function resetExploreStage() {
+      appState.previousStage = null;
+      appState.currentStage = 1;
+      renderAll();
+    }
+
+    function saveExploreSnapshot() {
+      const pat = appState.pattern;
+      const stage = appState.currentStage;
+      const cells = pat.generateCells(stage).map((c) => ({ ...c }));
+      const snap = {
+        id: `snap-${Date.now()}-${appState.savedSnapshots.length + 1}`,
+        patternId: pat.id,
+        patternName: pat.name,
+        stage,
+        cells,
+        count: cells.length,
+        note: ''
+      };
+      appState.savedSnapshots.push(snap);
+      renderAll();
+      return snap;
+    }
+
+    function deleteExploreSnapshot(snapId) {
+      appState.savedSnapshots = appState.savedSnapshots.filter((s) => s.id !== snapId);
+      renderAll();
+    }
+
+    function sortExploreSnapshots() {
+      appState.savedSnapshots.sort((a, b) => a.stage - b.stage);
+      renderAll();
+    }
+
+    function clearExploreSnapshots() {
+      appState.savedSnapshots = [];
+      renderAll();
+    }
+
+    function revisitSnapshotStage(stage) {
+      const maxS = appState.pattern.maxVisualStage || 12;
+      if (stage >= 1 && stage <= maxS) {
+        appState.previousStage = appState.currentStage;
+        appState.currentStage = stage;
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // MODE 2: CONSTRUCT NEXT SHAPE & FIND ADDED BLOCKS
+    // =========================================================================
+    function initMode2Activity() {
+      // For additions-only build_next, ensure pattern is additive-nested (unless in transform subtype)
+      if (appState.subActivity === 'build_next' && appState.pattern.growthType !== 'additive-nested') {
+        appState.pattern = PREDEFINED_PATTERNS.find((p) => p.id === 'fix-tworow1');
+      } else if (appState.subActivity === 'transform' && appState.pattern.growthType !== 'boundary-transform') {
+        appState.pattern = PREDEFINED_PATTERNS.find((p) => p.id === 'frame-sq');
+      }
+
+      appState.m2Stage = Math.min(3, Math.max(2, (appState.pattern.maxVisualStage || 10) - 1));
+      appState.m2SelectedAdded = new Set();
+      appState.m2StudentCells = new Set();
+      appState.m2Tool = 'add';
+      appState.m2UnitDraft = new Set();
+      appState.m2SavedUnit = null;
+      appState.m2Feedback = null;
+
+      if (appState.subActivity === 'transform') {
+        const base = appState.pattern.generateCells(appState.m2Stage);
+        base.forEach((c) => appState.m2StudentCells.add(cellKey(c.x, c.y)));
+      }
+    }
+
+    function toggleMode2FindAddedCell(key) {
+      if (appState.m2SelectedAdded.has(key)) appState.m2SelectedAdded.delete(key);
+      else appState.m2SelectedAdded.add(key);
+      appState.m2Feedback = null;
+      renderAll();
+    }
+
+    function checkMode2FindAdded() {
+      const prev = appState.pattern.generateCells(appState.m2Stage);
+      const next = appState.pattern.generateCells(appState.m2Stage + 1);
+      const { added } = diffCellSets(prev, next);
+      const expectedSet = new Set(added.map((c) => cellKey(c.x, c.y)));
+
+      const ok =
+        expectedSet.size === appState.m2SelectedAdded.size &&
+        Array.from(expectedSet).every((k) => appState.m2SelectedAdded.has(k));
+
+      appState.m2Feedback = ok
+        ? { type: 'success', text: '새롭게 자라난 부분을 찾았어!' }
+        : { type: 'info', text: '두 모양을 다시 비교해 볼까?' };
+      renderAll();
+      return ok;
+    }
+
+    function handleMode2BuildCellClick(key) {
+      const isTransform = appState.subActivity === 'transform';
+      const lockedSet = isTransform
+        ? new Set()
+        : new Set(appState.pattern.generateCells(appState.m2Stage).map((c) => cellKey(c.x, c.y)));
+
+      if (appState.m2Tool === 'unit_select') {
+        const occupied = lockedSet.has(key) || appState.m2StudentCells.has(key);
+        if (!occupied) return;
+        if (appState.m2UnitDraft.has(key)) appState.m2UnitDraft.delete(key);
+        else appState.m2UnitDraft.add(key);
+        renderAll();
+        return;
+      }
+
+      if (appState.m2Tool === 'unit_place' && appState.m2SavedUnit) {
+        const anchor = parseKey(key);
+        const toPlace = appState.m2SavedUnit.map((u) => cellKey(anchor.x + u.dx, anchor.y + u.dy));
+        // Prevent accidental overlap with locked or already-placed cells
+        const hasOverlap = toPlace.some((k) => lockedSet.has(k) || appState.m2StudentCells.has(k));
+        if (hasOverlap) {
+          appState.m2Feedback = { type: 'info', text: '이미 블록이 있는 자리와 겹쳐요. 빈 자리에 놓아 봐!' };
+          renderAll();
+          return;
+        }
+        toPlace.forEach((k) => appState.m2StudentCells.add(k));
+        appState.m2Feedback = null;
+        renderAll();
+        return;
+      }
+
+      if (!isTransform && lockedSet.has(key)) return; // locked original block in additions-only mode
+
+      if (appState.m2Tool === 'erase') {
+        appState.m2StudentCells.delete(key);
+      } else {
+        if (appState.m2StudentCells.has(key)) appState.m2StudentCells.delete(key);
+        else appState.m2StudentCells.add(key);
+      }
+      appState.m2Feedback = null;
+      renderAll();
+    }
+
+    function setMode2Tool(tool) {
+      appState.m2Tool = tool;
+      renderAll();
+    }
+
+    function makeMode2CompositeUnit() {
+      if (appState.m2UnitDraft.size === 0) return false;
+      const cells = Array.from(appState.m2UnitDraft).map(parseKey);
+      const b = getBounds(cells);
+      appState.m2SavedUnit = cells.map((c) => ({ dx: c.x - b.minX, dy: c.y - b.minY }));
+      appState.m2UnitDraft.clear();
+      appState.m2Tool = 'unit_place';
+      renderAll();
+      return true;
+    }
+
+    function clearMode2CompositeUnit() {
+      appState.m2SavedUnit = null;
+      appState.m2UnitDraft.clear();
+      appState.m2Tool = 'add';
+      renderAll();
+    }
+
+    function resetMode2Build() {
+      appState.m2StudentCells.clear();
+      if (appState.subActivity === 'transform') {
+        appState.pattern.generateCells(appState.m2Stage).forEach((c) => appState.m2StudentCells.add(cellKey(c.x, c.y)));
+      }
+      appState.m2Feedback = null;
+      renderAll();
+    }
+
+    function checkMode2BuildNext() {
+      const target = appState.pattern.generateCells(appState.m2Stage + 1);
+      const targetSet = new Set(target.map((c) => cellKey(c.x, c.y)));
+
+      const submittedSet = new Set(appState.m2StudentCells);
+      if (appState.subActivity !== 'transform') {
+        appState.pattern.generateCells(appState.m2Stage).forEach((c) => submittedSet.add(cellKey(c.x, c.y)));
+      }
+
+      const ok =
+        targetSet.size === submittedSet.size &&
+        Array.from(targetSet).every((k) => submittedSet.has(k));
+
+      appState.m2Feedback = ok
+        ? { type: 'success', text: '이 패턴의 성장 방식과 같은 모양을 만들었어!' }
+        : { type: 'info', text: '이 패턴에서는 모양이 어떻게 자라는지 다시 살펴봐.' };
+      renderAll();
+      return ok;
+    }
+
+    // =========================================================================
+    // MODE 3: EXTRACTING HIDDEN STRUCTURES (3A, 3B, 3C, 3D)
+    // =========================================================================
+    function resetMode3ForCurrentPattern() {
+      const maxS = Math.min(5, appState.pattern.maxVisualStage || 5);
+      appState.m3Stages = Array.from({ length: maxS }, (_, i) => i + 1);
+      appState.m3Annotations = {};
+      appState.m3Groups = [];
+      appState.m3GroupDraft = { stage: null, keys: new Set() };
+      appState.m3Explanation = '';
+      appState.m3Records = appState.m3Stages.map((s) => ({
+        stage: s,
+        entered: appState.settings.autoRecordQuantity ? String(appState.pattern.count(s)) : '',
+        note: '',
+        diffEntered: ''
+      }));
+      appState.m3RecordChecked = false;
+      appState.m3RecordRevealed = false;
+      appState.m3RecordFeedback = null;
+      appState.m3PredictTarget = appState.pattern.family === 'multiplicative' ? 8 : 10;
+      appState.m3PredictInput = '';
+      appState.m3PredictExplain = '';
+      appState.m3PredictRevealed = false;
+      appState.m3PredictFeedback = null;
+    }
+
+    function handleMode3ColorCell(stage, key) {
+      if (appState.m3Tool === 'group_select') {
+        if (appState.m3GroupDraft.stage !== stage) {
+          appState.m3GroupDraft = { stage, keys: new Set([key]) };
+        } else {
+          if (appState.m3GroupDraft.keys.has(key)) appState.m3GroupDraft.keys.delete(key);
+          else appState.m3GroupDraft.keys.add(key);
+        }
+        renderAll();
+        return;
+      }
+
+      if (!appState.m3Annotations[stage]) appState.m3Annotations[stage] = {};
+      if (appState.m3Tool === 'erase') {
+        delete appState.m3Annotations[stage][key];
+      } else {
+        appState.m3Annotations[stage][key] = appState.m3ActiveColor;
+      }
+      renderAll();
+    }
+
+    function createMode3Group() {
+      if (!appState.m3GroupDraft.stage || appState.m3GroupDraft.keys.size === 0) return false;
+      appState.m3Groups.push({
+        id: `grp-${Date.now()}-${appState.m3Groups.length + 1}`,
+        stage: appState.m3GroupDraft.stage,
+        keys: Array.from(appState.m3GroupDraft.keys),
+        color: appState.m3ActiveColor
+      });
+      appState.m3GroupDraft = { stage: null, keys: new Set() };
+      renderAll();
+      return true;
+    }
+
+    function clearMode3Annotations() { appState.m3Annotations = {}; renderAll(); }
+    function clearMode3Groups() { appState.m3Groups = []; appState.m3GroupDraft = { stage: null, keys: new Set() }; renderAll(); }
+
+    // Mode 3B: Quantity Records
+    function addMode3RecordRow() {
+      const nextStage = appState.m3Records.length > 0 ? appState.m3Records[appState.m3Records.length - 1].stage + 1 : 1;
+      if (nextStage > (appState.pattern.maxPredictStage || 100)) return;
+      appState.m3Records.push({
+        stage: nextStage,
+        entered: appState.settings.autoRecordQuantity ? String(appState.pattern.count(nextStage)) : '',
+        note: '',
+        diffEntered: ''
+      });
+      renderAll();
+    }
+
+    function deleteMode3RecordRow(idx) {
+      if (appState.m3Records.length <= 1) return;
+      appState.m3Records.splice(idx, 1);
+      renderAll();
+    }
+
+    function updateMode3RecordField(idx, field, val) {
+      if (!appState.m3Records[idx]) return;
+      appState.m3Records[idx][field] = val;
+      appState.m3RecordFeedback = null;
+    }
+
+    function checkMode3Records() {
+      appState.m3RecordChecked = true;
+      let allMatch = true;
+      let anyFilled = false;
+      appState.m3Records.forEach((row) => {
+        const actual = String(appState.pattern.count(row.stage));
+        if (String(row.entered).trim() !== '') anyFilled = true;
+        if (String(row.entered).trim() !== actual) allMatch = false;
+      });
+      appState.m3RecordFeedback = anyFilled && allMatch
+        ? { type: 'success', text: '기록한 블록 개수가 실제 모양과 모두 같아!' }
+        : { type: 'info', text: '모양과 기록한 개수를 다시 비교해 봐.' };
+      renderAll();
+      return anyFilled && allMatch;
+    }
+
+    function revealMode3ActualCounts() {
+      appState.m3RecordRevealed = true;
+      renderAll();
+    }
+
+    // Mode 3C: Distant Prediction
+    function setMode3PredictTarget(stageNum) {
+      const maxP = appState.pattern.maxPredictStage || 100;
+      const clamped = Math.max(1, Math.min(maxP, Math.round(Number(stageNum) || 10)));
+      appState.m3PredictTarget = clamped;
+      appState.m3PredictInput = '';
+      appState.m3PredictRevealed = false;
+      appState.m3PredictFeedback = null;
+      renderAll();
+    }
+
+    function confirmMode3Prediction() {
+      const trimmed = String(appState.m3PredictInput).trim();
+      if (!/^\d+$/.test(trimmed)) return false;
+      const actual = String(appState.pattern.count(appState.m3PredictTarget));
+      const matched = trimmed === actual;
+      appState.m3PredictRevealed = true;
+      appState.m3PredictFeedback = matched
+        ? { type: 'success', text: '네가 예상한 개수와 같아!', actual, predicted: trimmed }
+        : { type: 'info', text: '네가 발견한 규칙과 실제 결과를 비교해 봐.', actual, predicted: trimmed };
+      renderAll();
+      return matched;
+    }
+
+    // Mode 3D: Structural Transfer Comparison
+    function setComparisonPreset(idA, idB) {
+      const pA = PREDEFINED_PATTERNS.find((p) => p.id === idA);
+      const pB = PREDEFINED_PATTERNS.find((p) => p.id === idB);
+      if (pA && pB) {
+        appState.m3CompPatternA = pA;
+        appState.m3CompPatternB = pB;
+        appState.m3CompStageA = 1;
+        appState.m3CompStageB = 1;
+        appState.m3CompInputA = '';
+        appState.m3CompInputB = '';
+        renderAll();
+      }
+    }
+
+    function stepCompStage(which, delta) {
+      if (appState.m3CompSync) {
+        const maxS = Math.min(appState.m3CompPatternA.maxVisualStage, appState.m3CompPatternB.maxVisualStage);
+        const next = Math.max(1, Math.min(maxS, appState.m3CompStageA + delta));
+        appState.m3CompStageA = next;
+        appState.m3CompStageB = next;
+      } else if (which === 'A') {
+        appState.m3CompStageA = Math.max(1, Math.min(appState.m3CompPatternA.maxVisualStage, appState.m3CompStageA + delta));
+      } else {
+        appState.m3CompStageB = Math.max(1, Math.min(appState.m3CompPatternB.maxVisualStage, appState.m3CompStageB + delta));
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // MODE 4: CUSTOM PATTERN CREATOR
+    // =========================================================================
+    function toggleCustomCell(which, key) {
+      const set = which === 'base' ? appState.customBaseSet : appState.customUnitSet;
+      if (set.has(key)) set.delete(key);
+      else set.add(key);
+      appState.customPreviewStage = 1;
+      appState.customNotice = '규칙이 바뀌어서 1번째 모양부터 다시 시작해요.';
+      renderAll();
+    }
+
+    function clearCustomGrid(which) {
+      if (which === 'base') appState.customBaseSet.clear();
+      else appState.customUnitSet.clear();
+      appState.customPreviewStage = 1;
+      appState.customNotice = null;
+      renderAll();
+    }
+
+    function setCustomDirection(dir) {
+      appState.customDirection = dir;
+      appState.customPreviewStage = 1;
+      appState.customNotice = '자라는 방향이 바뀌어서 1번째 모양부터 다시 시작해요.';
+      renderAll();
+    }
+
+    function getCurrentCustomPattern() {
+      const base = Array.from(appState.customBaseSet).map(parseKey);
+      const unit = Array.from(appState.customUnitSet).map(parseKey);
+      return buildCustomPatternDefinition(base, unit, appState.customDirection);
+    }
+
+    function stepCustomPreviewStage(delta) {
+      const pat = getCurrentCustomPattern();
+      if (!pat) return false;
+      appState.customPreviewStage = Math.max(1, Math.min(pat.maxVisualStage, appState.customPreviewStage + delta));
+      appState.customNotice = null;
+      renderAll();
+      return true;
+    }
+
+    function useCustomPatternInMode(targetMode, hiddenRule = false) {
+      const pat = getCurrentCustomPattern();
+      if (!pat) {
+        appState.customNotice = '처음 모양과 성장 단위에 각각 블록을 1개 이상 놓아 봐!';
+        renderAll();
+        return false;
+      }
+      appState.pattern = pat;
+      appState.customHiddenShareMode = hiddenRule;
+      appState.screen = 'workspace';
+      appState.mode = targetMode;
+      appState.currentStage = 1;
+      appState.previousStage = null;
+      appState.savedSnapshots = [];
+      if (targetMode === 'construct') {
+        appState.subActivity = 'build_next';
+        initMode2Activity();
+      } else if (targetMode === 'extract') {
+        appState.subActivity = 'color_group';
+        resetMode3ForCurrentPattern();
+      }
+      renderAll();
+      return true;
+    }
+
+    function exportCustomPatternJson() {
+      const pat = getCurrentCustomPattern();
+      if (!pat) return;
+      const payload = {
+        format: 'radix-growing-pattern-v1',
+        direction: appState.customDirection,
+        baseCells: Array.from(appState.customBaseSet).map(parseKey),
+        growthUnitCells: Array.from(appState.customUnitSet).map(parseKey)
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'my-growing-pattern.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSvgElementAsPng(svgEl, filename) {
+      if (!svgEl) return;
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svgEl);
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = (svgEl.clientWidth || 300) * 2;
+        canvas.height = (svgEl.clientHeight || 200) * 2;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/png');
+        link.download = filename;
+        link.click();
+      };
+      img.src = url;
+    }
+
+    // =========================================================================
+    // FACILITATOR SETTINGS SYNC
+    // =========================================================================
+    function toggleFacilitatorPanel() {
+      appState.facilitatorOpen = !appState.facilitatorOpen;
+      document.getElementById('facilitator-body').classList.toggle('hidden', !appState.facilitatorOpen);
+      document.getElementById('facilitator-indicator').textContent = appState.facilitatorOpen ? '접기 ▲' : '펼치기 ▼';
+    }
+
+    function syncSettingsFromUI() {
+      appState.settings.showTotal = document.getElementById('chk-show-total').checked;
+      appState.settings.showGrowthCount = document.getElementById('chk-show-growth-count').checked;
+      appState.settings.highlightGrowth = document.getElementById('chk-highlight-growth').checked;
+      appState.settings.showFormula = document.getElementById('chk-show-formula').checked;
+      appState.settings.autoRecordQuantity = document.getElementById('chk-auto-record').checked;
+      appState.settings.showPrevStage = document.getElementById('chk-show-prev').checked;
+      appState.settings.showGrid = document.getElementById('chk-show-grid').checked;
+      appState.settings.animateGrowth = document.getElementById('chk-animate-growth').checked;
+      appState.settings.showPrompts = document.getElementById('chk-show-prompts').checked;
+
+      if (appState.settings.autoRecordQuantity && appState.mode === 'extract') {
+        appState.m3Records.forEach((r) => { r.entered = String(appState.pattern.count(r.stage)); });
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // RENDERERS FOR ALL 4 MODES
+    // =========================================================================
+    function renderAll() {
+      const isMenu = appState.screen === 'menu';
+      document.getElementById('screen-menu').classList.toggle('hidden', !isMenu);
+      document.getElementById('screen-workspace').classList.toggle('hidden', isMenu);
+      document.getElementById('btn-internal-home').classList.toggle('hidden', isMenu);
+
+      const pill = document.getElementById('header-mode-pill');
+      const modeNames = { explore: '🌱 자라나는 모양 탐색', construct: '🧱 다음 모양 만들기', extract: '🔎 숨겨진 규칙 찾기', create: '✨ 나만의 패턴 만들기' };
+      pill.classList.toggle('hidden', isMenu);
+      if (!isMenu) pill.textContent = modeNames[appState.mode] || '';
+
+      if (isMenu) return;
+
+      // Pattern toolbar visibility
+      const showToolbar = appState.mode !== 'create' && !appState.customHiddenShareMode;
+      document.getElementById('pattern-toolbar').classList.toggle('hidden', !showToolbar);
+      if (showToolbar) {
+        document.getElementById('active-pattern-name').textContent = appState.pattern.name;
+        const lv = COMPLEXITY_LEVELS[appState.pattern.level] || COMPLEXITY_LEVELS[1];
+        document.getElementById('active-pattern-level').textContent = `${lv.level}단계 · ${lv.label}`;
+        const seedChip = document.getElementById('active-pattern-seed');
+        seedChip.classList.toggle('hidden', !appState.pattern.seed);
+        if (appState.pattern.seed) seedChip.textContent = `시드 #${appState.pattern.seed}`;
+      }
+
+      renderSubTabs();
+
+      const host = document.getElementById('mode-content-host');
+      host.innerHTML = '';
+      if (appState.mode === 'explore') renderMode1Explore(host);
+      else if (appState.mode === 'construct') renderMode2Construct(host);
+      else if (appState.mode === 'extract') renderMode3Extract(host);
+      else if (appState.mode === 'create') renderMode4Create(host);
+
+      // Reflection prompts
+      const promptCard = document.getElementById('reflection-prompts-card');
+      promptCard.classList.toggle('hidden', !appState.settings.showPrompts);
+      if (appState.settings.showPrompts) {
+        const list = REFLECTION_PROMPTS_BY_MODE[appState.mode] || [];
+        document.getElementById('reflection-prompts-grid').innerHTML = list.map((q) => `<div class="prompt-item">💡 "${q}"</div>`).join('');
+      }
+    }
+
+    function renderSubTabs() {
+      const bar = document.getElementById('mode-subtabs');
+      let tabs = [];
+      if (appState.mode === 'construct') {
+        tabs = [
+          { id: 'find_added', label: '🔍 자라난 부분 찾기' },
+          { id: 'build_next', label: '🧱 다음 모양 직접 만들기' },
+          { id: 'transform', label: '🔄 모양 변화시키기 (테두리)' }
+        ];
+      } else if (appState.mode === 'extract') {
+        tabs = [
+          { id: 'color_group', label: '🎨 구조 색칠하고 묶기' },
+          { id: 'record', label: '📋 수량 관계 기록하기' },
+          { id: 'predict', label: '🔭 먼 단계 예상하기' },
+          { id: 'compare', label: '🔀 같은 규칙의 다른 모양 찾기' }
+        ];
+      }
+      bar.classList.toggle('hidden', tabs.length === 0);
+      bar.innerHTML = '';
+      tabs.forEach((t) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `subtab-btn ${appState.subActivity === t.id ? 'active' : ''}`;
+        btn.setAttribute('data-subtab', t.id);
+        btn.textContent = t.label;
+        btn.onclick = () => switchSubActivity(t.id);
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderMode1Explore(host) {
+      const pat = appState.pattern;
+      const stage = appState.currentStage;
+      const maxS = pat.maxVisualStage || 12;
+      const cells = pat.generateCells(stage);
+      const prevCells = stage > 1 ? pat.generateCells(stage - 1) : [];
+      const diff = stage > 1 ? diffCellSets(prevCells, cells) : { retained: cells, added: [], removed: [] };
+      const bounds = computeStablePatternBounds(pat, stage);
+      const cellSize = computeAutoCellSize(bounds, 680, 340, 38);
+
+      const addedKeys = appState.settings.highlightGrowth && stage > 1 ? new Set(diff.added.map((c) => cellKey(c.x, c.y))) : null;
+      const removedToShow = appState.settings.highlightGrowth && stage > 1 && diff.removed.length > 0 ? diff.removed : null;
+      const shouldAnim = appState.settings.animateGrowth && !prefersReducedMotion() && appState.previousStage !== null && appState.previousStage < stage;
+
+      const mainCard = document.createElement('section');
+      mainCard.className = 'card';
+
+      const infoChips = [];
+      if (appState.settings.showTotal) infoChips.push(`<span class="info-chip" id="explore-total-chip">전체 블록: ${cells.length}개</span>`);
+      if (appState.settings.showGrowthCount && stage > 1) {
+        const net = cells.length - prevCells.length;
+        infoChips.push(`<span class="info-chip growth" id="explore-growth-chip">새로 생긴 블록: +${diff.added.length}개${diff.removed.length ? ` (사라짐 ${diff.removed.length}개 · 순변화 +${net})` : ''}</span>`);
+      }
+      if (appState.settings.showFormula && !appState.customHiddenShareMode) {
+        infoChips.push(`<span class="info-chip formula" id="explore-formula-chip">규칙: ${pat.formula} (${pat.verbal})</span>`);
+      }
+
+      const mainSvg = buildPatternSvgHtml({
+        cells, bounds, cellSize, showGrid: appState.settings.showGrid,
+        addedKeys, removedCells: removedToShow, animateNew: shouldAnim
+      });
+
+      let stageVisualHtml = `<div class="canvas-stage-wrap" id="explore-svg-host">${mainSvg}</div>`;
+      if (appState.settings.showPrevStage && stage > 1) {
+        const prevSvg = buildPatternSvgHtml({ cells: prevCells, bounds, cellSize: Math.min(cellSize, 28), showGrid: appState.settings.showGrid });
+        const curSvgScaled = buildPatternSvgHtml({ cells, bounds, cellSize: Math.min(cellSize, 28), showGrid: appState.settings.showGrid, addedKeys, removedCells: removedToShow, animateNew: shouldAnim });
+        stageVisualHtml = `
+          <div class="side-by-side-grid">
+            <div class="stage-panel-box"><span class="stage-panel-title">${stage - 1}번째 모양 (이전)</span>${prevSvg}</div>
+            <div class="stage-panel-box" id="explore-svg-host"><span class="stage-panel-title">${stage}번째 모양 (지금)</span>${curSvgScaled}</div>
+          </div>
+        `;
+      }
+
+      mainCard.innerHTML = `
+        <div class="stage-stepper-row">
+          <button type="button" id="btn-stage-minus" class="step-btn" aria-label="이전 단계" ${stage <= 1 ? 'disabled' : ''}>−</button>
+          <div id="explore-stage-label" class="stage-label-pill">${stage}번째 모양</div>
+          <button type="button" id="btn-stage-plus" class="step-btn" aria-label="다음 단계" ${stage >= maxS ? 'disabled' : ''}>+</button>
+        </div>
+        ${infoChips.length ? `<div class="optional-info-strip">${infoChips.join('')}</div>` : ''}
+        <div style="margin-top:0.85rem;">${stageVisualHtml}</div>
+        <div style="margin-top:0.85rem; display:flex; gap:0.55rem; justify-content:center; flex-wrap:wrap;">
+          <button type="button" id="btn-save-snapshot" class="btn btn-blue" onclick="saveExploreSnapshot()">📌 이 모습 기록하기</button>
+          <button type="button" id="btn-reset-stage1" class="btn btn-soft" onclick="resetExploreStage()">🔄 1번째로 돌아가기</button>
+          <button type="button" id="btn-export-png" class="btn btn-soft" onclick="exportSvgElementAsPng(document.querySelector('#explore-svg-host svg'), 'growing-shape.png')">🖼️ 현재 모양 이미지 저장</button>
+        </div>
+      `;
+
+      // Bind deliberate click & block keydown repeat on stage +/- buttons
+      const mBtn = mainCard.querySelector('#btn-stage-minus');
+      const pBtn = mainCard.querySelector('#btn-stage-plus');
+      [mBtn, pBtn].forEach((b) => b.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); }));
+      mBtn.addEventListener('click', () => stepExploreStage(-1));
+      pBtn.addEventListener('click', () => stepExploreStage(1));
+
+      host.appendChild(mainCard);
+
+      // Comparison Workspace ("내가 기록한 모양")
+      const compCard = document.createElement('section');
+      compCard.className = 'card';
+      compCard.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.5rem;">
+          <span style="font-family:'Jua',sans-serif; font-size:1.15rem; color:var(--ink-navy);">📒 내가 기록한 모양 (${appState.savedSnapshots.length}개)</span>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="sortExploreSnapshots()" ${appState.savedSnapshots.length < 2 ? 'disabled' : ''}>🔢 단계순 정렬</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="clearExploreSnapshots()" ${appState.savedSnapshots.length === 0 ? 'disabled' : ''}>🗑️ 기록 비우기</button>
+          </div>
+        </div>
+      `;
+
+      if (appState.savedSnapshots.length === 0) {
+        compCard.innerHTML += `<div style="text-align:center; padding:1rem; color:#64748b; font-weight:800; font-size:0.9rem;">비교하고 싶은 단계에서 <strong>[📌 이 모습 기록하기]</strong>를 누르면 같은 크기로 나란히 비교할 수 있어요!</div>`;
+      } else {
+        // Compute SHARED unit cell size across all saved snapshots!
+        const maxW = Math.max(...appState.savedSnapshots.map((s) => getBounds(s.cells).width));
+        const maxH = Math.max(...appState.savedSnapshots.map((s) => getBounds(s.cells).height));
+        const sharedCellSize = Math.max(10, Math.min(24, Math.floor(170 / Math.max(1, maxW)), Math.floor(130 / Math.max(1, maxH))));
+
+        const strip = document.createElement('div');
+        strip.className = 'comparison-scroll';
+        strip.id = 'comparison-snapshots-strip';
+        appState.savedSnapshots.forEach((snap) => {
+          const b = getBounds(snap.cells);
+          const svg = buildPatternSvgHtml({ cells: snap.cells, bounds: b, cellSize: sharedCellSize, showGrid: appState.settings.showGrid });
+          const sc = document.createElement('div');
+          sc.className = 'snapshot-card';
+          sc.innerHTML = `
+            <div class="snapshot-card-head">
+              <span>${snap.stage}번째</span>
+              <button type="button" class="btn btn-danger-soft btn-sm" style="min-height:24px; padding:0 0.4rem; font-size:0.72rem;" aria-label="기록 삭제" onclick="deleteExploreSnapshot('${snap.id}')">✕</button>
+            </div>
+            <div>${svg}</div>
+            ${appState.settings.showTotal ? `<span style="font-size:0.8rem; font-weight:900; color:#0f766e;">${snap.count}개</span>` : ''}
+            <button type="button" class="btn btn-soft btn-sm" onclick="revisitSnapshotStage(${snap.stage})">다시 보기</button>
+          `;
+          strip.appendChild(sc);
+        });
+        compCard.appendChild(strip);
+      }
+      host.appendChild(compCard);
+    }
+
+    function renderMode2Construct(host) {
+      const pat = appState.pattern;
+      const k = appState.m2Stage;
+      const card = document.createElement('section');
+      card.className = 'card';
+
+      if (appState.subActivity === 'find_added') {
+        const prevCells = pat.generateCells(k);
+        const nextCells = pat.generateCells(k + 1);
+        const bounds = getBounds([...prevCells, ...nextCells]);
+        const cs = computeAutoCellSize(bounds, 380, 260, 32);
+
+        const prevSvg = buildPatternSvgHtml({ cells: prevCells, bounds, cellSize: cs, showGrid: appState.settings.showGrid });
+        const nextSvg = buildPatternSvgHtml({
+          cells: nextCells, bounds, cellSize: cs, showGrid: appState.settings.showGrid,
+          interactiveMode: 'find_added', selectedKeys: appState.m2SelectedAdded
+        });
+
+        card.innerHTML = `
+          <div style="text-align:center; margin-bottom:0.75rem;">
+            <div style="font-family:'Jua',sans-serif; font-size:1.25rem; color:var(--ink-navy);">새롭게 자라났다고 생각하는 블록을 눌러 봐.</div>
+            ${pat.growthType === 'boundary-transform' ? '<div style="font-size:0.84rem; font-weight:800; color:#c2410c; margin-top:0.2rem;">참고: 테두리가 커지면서 새로 생긴 자리만 골라 봐!</div>' : ''}
+          </div>
+          <div class="side-by-side-grid">
+            <div class="stage-panel-box"><span class="stage-panel-title">${k}번째 모양</span>${prevSvg}</div>
+            <div class="stage-panel-box" id="m2-find-added-target"><span class="stage-panel-title">${k + 1}번째 모양 (눌러서 선택)</span>${nextSvg}</div>
+          </div>
+          <div style="margin-top:0.85rem; display:flex; gap:0.55rem; justify-content:center; flex-wrap:wrap;">
+            <button type="button" id="btn-m2-check-added" class="btn btn-primary" onclick="checkMode2FindAdded()">✅ 확인하기</button>
+            <button type="button" class="btn btn-soft" onclick="appState.m2SelectedAdded.clear(); appState.m2Feedback=null; renderAll();">선택 지우기</button>
+            <button type="button" class="btn btn-amber" onclick="meetNewProceduralPattern()">다른 모양 만나기</button>
+          </div>
+          ${appState.m2Feedback ? `<div style="margin-top:0.75rem;" class="feedback-banner ${appState.m2Feedback.type}" id="m2-feedback">${appState.m2Feedback.text}</div>` : ''}
+        `;
+
+        card.querySelectorAll('#m2-find-added-target [data-cell-key]').forEach((el) => {
+          el.addEventListener('click', () => toggleMode2FindAddedCell(el.getAttribute('data-cell-key')));
+        });
+      } else {
+        // Activity B ('build_next') & Activity C ('transform')
+        const isTransform = appState.subActivity === 'transform';
+        const exStages = [1, 2, 3].filter((s) => s <= k);
+        const curCells = pat.generateCells(k);
+        const targetCells = pat.generateCells(k + 1);
+        const tBounds = getBounds([...curCells, ...targetCells]);
+        // Generous padding around grid so exact target silhouette is NEVER revealed!
+        const editBounds = {
+          minX: tBounds.minX - 2,
+          maxX: tBounds.maxX + 2,
+          minY: tBounds.minY - 2,
+          maxY: tBounds.maxY + 2,
+          width: tBounds.width + 4,
+          height: tBounds.height + 4
+        };
+        const exCellSize = computeAutoCellSize(tBounds, 160, 120, 20);
+        const editCellSize = computeAutoCellSize(editBounds, 620, 340, 32);
+
+        const lockedKeys = isTransform ? new Set() : new Set(curCells.map((c) => cellKey(c.x, c.y)));
+        const allRenderedKeys = new Set([...lockedKeys, ...appState.m2StudentCells]);
+        const renderCells = Array.from(allRenderedKeys).map(parseKey);
+
+        const editSvg = buildPatternSvgHtml({
+          cells: renderCells, bounds: editBounds, cellSize: editCellSize, showGrid: true,
+          interactiveMode: 'build_next',
+          lockedKeys,
+          studentAddedKeys: appState.m2StudentCells,
+          selectedKeys: appState.m2UnitDraft
+        });
+
+        const examplesHtml = exStages.map((s) => {
+          const sc = pat.generateCells(s);
+          const sv = buildPatternSvgHtml({ cells: sc, bounds: tBounds, cellSize: exCellSize, showGrid: appState.settings.showGrid });
+          return `<div class="snapshot-card"><span style="font-weight:900; font-size:0.84rem; color:var(--ink-navy);">${s}번째 모양</span>${sv}</div>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div style="text-align:center; margin-bottom:0.65rem;">
+            <div style="font-family:'Jua',sans-serif; font-size:1.22rem; color:var(--ink-navy);">
+              ${isTransform ? '앞의 모양들이 어떻게 변했는지 살펴보고 블록을 추가하거나 빼서 다음 모양을 만들어 봐!' : '앞의 모양들이 어떻게 자라났는지 살펴보고 다음 모양을 만들어 봐.'}
+            </div>
+          </div>
+          <div class="comparison-scroll" style="justify-content:center;">${examplesHtml}</div>
+          <div style="margin:0.65rem 0; display:flex; gap:0.45rem; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm ${appState.m2Tool === 'add' ? 'btn-primary' : 'btn-soft'}" onclick="setMode2Tool('add')">🧱 블록 놓기</button>
+            <button type="button" class="btn btn-sm ${appState.m2Tool === 'erase' ? 'btn-orange' : 'btn-soft'}" onclick="setMode2Tool('erase')">🧽 지우개</button>
+            <button type="button" class="btn btn-sm ${appState.m2Tool === 'unit_select' ? 'btn-purple' : 'btn-soft'}" onclick="setMode2Tool('unit_select')">🧩 성장 단위 선택하기</button>
+            ${appState.m2Tool === 'unit_select' ? `<button type="button" id="btn-make-unit" class="btn btn-sm btn-purple" ${appState.m2UnitDraft.size === 0 ? 'disabled' : ''} onclick="makeMode2CompositeUnit()">하나의 묶음으로 만들기 (${appState.m2UnitDraft.size})</button>` : ''}
+            ${appState.m2SavedUnit ? `<button type="button" class="btn btn-sm ${appState.m2Tool === 'unit_place' ? 'btn-blue' : 'btn-soft'}" onclick="setMode2Tool('unit_place')">➕ 이 묶음 추가하기 (${appState.m2SavedUnit.length}칸)</button><button type="button" class="btn btn-sm btn-soft" onclick="clearMode2CompositeUnit()">묶음 해제하기</button>` : ''}
+          </div>
+          <div class="canvas-stage-wrap touch-draw" id="m2-build-grid-host">${editSvg}</div>
+          <div style="margin-top:0.8rem; display:flex; gap:0.55rem; justify-content:center; flex-wrap:wrap;">
+            <button type="button" id="btn-m2-check-build" class="btn btn-primary" onclick="checkMode2BuildNext()">✅ 다음 모양 확인하기</button>
+            <button type="button" id="btn-m2-clear-added" class="btn btn-soft" onclick="resetMode2Build()">🔄 내가 놓은 블록 지우기</button>
+          </div>
+          ${appState.m2Feedback ? `<div style="margin-top:0.75rem;" class="feedback-banner ${appState.m2Feedback.type}" id="m2-feedback">${appState.m2Feedback.text}</div>` : ''}
+        `;
+
+        // Click & drag-to-paint support (persists across re-renders)
+        const svgHost = card.querySelector('#m2-build-grid-host');
+        svgHost.addEventListener('pointerdown', (e) => {
+          const kAttr = e.target.getAttribute('data-cell-key') || e.target.getAttribute('data-grid-cell');
+          if (!kAttr) return;
+          window._m2Painting = appState.m2Tool === 'add' || appState.m2Tool === 'erase';
+          handleMode2BuildCellClick(kAttr);
+        });
+        svgHost.addEventListener('pointermove', (e) => {
+          if (!window._m2Painting) return;
+          const el = document.elementFromPoint(e.clientX, e.clientY);
+          const kAttr = el && (el.getAttribute('data-cell-key') || el.getAttribute('data-grid-cell'));
+          if (!kAttr) return;
+          const locked = !isTransform && lockedKeys.has(kAttr);
+          if (locked) return;
+          if (appState.m2Tool === 'add' && !appState.m2StudentCells.has(kAttr)) {
+            appState.m2StudentCells.add(kAttr);
+            appState.m2Feedback = null;
+            renderAll();
+          } else if (appState.m2Tool === 'erase' && appState.m2StudentCells.has(kAttr)) {
+            appState.m2StudentCells.delete(kAttr);
+            appState.m2Feedback = null;
+            renderAll();
+          }
+        });
+      }
+      host.appendChild(card);
+    }
+
+    function renderMode3Extract(host) {
+      const pat = appState.pattern;
+      const card = document.createElement('section');
+      card.className = 'card';
+
+      if (appState.subActivity === 'color_group') {
+        const allBounds = computeStablePatternBounds(pat, Math.max(...appState.m3Stages));
+        const cs = computeAutoCellSize(allBounds, 195, 160, 24);
+
+        const swatches = ANNOTATION_PALETTE.map((c) => `
+          <button type="button" class="color-swatch ${appState.m3Tool === 'color' && appState.m3ActiveColor === c.hex ? 'active' : ''}"
+            style="background:${c.hex};" aria-label="${c.name}" onclick="appState.m3Tool='color'; appState.m3ActiveColor='${c.hex}'; renderAll();"></button>
+        `).join('');
+
+        const stagesHtml = appState.m3Stages.map((st) => {
+          const cells = pat.generateCells(st);
+          const b = getBounds(cells);
+          const stageGroups = appState.m3Groups.filter((g) => g.stage === st);
+          const selKeys = appState.m3GroupDraft.stage === st ? appState.m3GroupDraft.keys : null;
+          const svg = buildPatternSvgHtml({
+            cells, bounds: b, cellSize: cs, showGrid: appState.settings.showGrid,
+            baseFill: 'var(--block-neutral)', baseStroke: 'var(--block-neutral-stroke)',
+            annotations: appState.m3Annotations[st] || {},
+            groups: stageGroups,
+            interactiveMode: 'color',
+            selectedKeys: selKeys,
+            stageTag: String(st)
+          });
+          return `<div class="snapshot-card" style="min-width:135px;"><span class="stage-panel-title">${st}번째 모양</span><div class="m3-color-stage" data-stage="${st}">${svg}</div></div>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div style="text-align:center; margin-bottom:0.7rem;">
+            <div style="font-family:'Jua',sans-serif; font-size:1.22rem; color:var(--ink-navy);">같은 역할을 한다고 생각하는 부분을 같은 색으로 칠해 봐.</div>
+            <div style="font-size:0.84rem; font-weight:800; color:#64748b;">정해진 정답 색칠은 없어요! 내가 발견한 구조를 자유롭게 표현해 봐.</div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.75rem; background:#f8fafc; padding:0.55rem 0.75rem; border-radius:16px; border:1.5px solid #e2e8f0;">
+            <div class="palette-row">${swatches}</div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm ${appState.m3Tool === 'erase' ? 'btn-orange' : 'btn-soft'}" onclick="appState.m3Tool='erase'; renderAll();">🧽 색 지우기</button>
+              <button type="button" class="btn btn-sm ${appState.m3Tool === 'group_select' ? 'btn-purple' : 'btn-soft'}" onclick="appState.m3Tool='group_select'; renderAll();">🧩 블록 선택하기</button>
+              ${appState.m3Tool === 'group_select' ? `<button type="button" id="btn-m3-make-group" class="btn btn-sm btn-purple" ${appState.m3GroupDraft.keys.size === 0 ? 'disabled' : ''} onclick="createMode3Group()">묶음 만들기 (${appState.m3GroupDraft.keys.size})</button>` : ''}
+              <button type="button" class="btn btn-sm btn-soft" onclick="clearMode3Annotations()">색칠 지우기</button>
+              <button type="button" class="btn btn-sm btn-soft" onclick="clearMode3Groups()">묶음 해제하기</button>
+            </div>
+          </div>
+          <div class="comparison-scroll" id="m3-color-strip">${stagesHtml}</div>
+          <div style="margin-top:0.85rem;">
+            <label for="m3-explanation-box" style="display:block; font-family:'Jua',sans-serif; font-size:1.05rem; color:var(--ink-navy); margin-bottom:0.35rem;">📝 내가 발견한 구조 (어떤 부분이 계속 커지고, 어떤 부분은 그대로 있어?)</label>
+            <textarea id="m3-explanation-box" rows="2" placeholder="말이나 식으로 자유롭게 적어 봐!" style="width:100%; border-radius:14px; border:2px solid #cbd5e1; padding:0.65rem 0.85rem; font-family:inherit; font-size:0.9rem; font-weight:700;" oninput="appState.m3Explanation=this.value">${appState.m3Explanation}</textarea>
+          </div>
+        `;
+
+        card.querySelectorAll('#m3-color-strip [data-cell-key]').forEach((el) => {
+          el.addEventListener('click', () => {
+            handleMode3ColorCell(Number(el.getAttribute('data-stage-tag')), el.getAttribute('data-cell-key'));
+          });
+        });
+      } else if (appState.subActivity === 'record') {
+        const rowsHtml = appState.m3Records.map((row, idx) => {
+          const cells = row.stage <= (pat.maxVisualStage || 12) ? pat.generateCells(row.stage) : [];
+          const miniSvg = cells.length
+            ? buildPatternSvgHtml({ cells, bounds: getBounds(cells), cellSize: computeAutoCellSize(getBounds(cells), 90, 56, 12), showGrid: false })
+            : `<span style="font-size:0.76rem; color:#64748b;">(큰 모양)</span>`;
+          const actualVal = pat.count(row.stage);
+          let diffHtml = '—';
+          if (idx > 0) {
+            const prevSt = appState.m3Records[idx - 1].stage;
+            const gap = row.stage - prevSt;
+            const label = gap === 1 ? `${prevSt}번째 → ${row.stage}번째` : `${prevSt}번째에서 ${row.stage}번째까지`;
+            diffHtml = `<div style="font-size:0.75rem; color:#64748b; margin-bottom:3px;">${label}</div><input type="text" class="qty-input" style="width:68px; height:32px;" value="${row.diffEntered}" placeholder="+" oninput="updateMode3RecordField(${idx}, 'diffEntered', this.value)" />`;
+          }
+          return `
+            <tr>
+              <td><strong>${row.stage}번째</strong></td>
+              <td><div style="display:flex; justify-content:center;">${miniSvg}</div></td>
+              <td>
+                <input type="text" class="qty-input" data-rec-idx="${idx}" inputmode="numeric" value="${row.entered}" placeholder="?" oninput="updateMode3RecordField(${idx}, 'entered', this.value)" />
+                ${appState.m3RecordRevealed ? `<div style="font-size:0.78rem; font-weight:900; color:#0f766e; margin-top:3px;">실제: ${actualVal}개</div>` : ''}
+              </td>
+              <td>${diffHtml}</td>
+              <td><input type="text" class="note-input" value="${row.note}" placeholder="메모" oninput="updateMode3RecordField(${idx}, 'note', this.value)" /></td>
+              <td><button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteMode3RecordRow(${idx})" ${appState.m3Records.length <= 1 ? 'disabled' : ''}>✕</button></td>
+            </tr>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.7rem;">
+            <span style="font-family:'Jua',sans-serif; font-size:1.2rem; color:var(--ink-navy);">📋 수량 관계 기록하기</span>
+            <button type="button" class="btn btn-soft btn-sm" onclick="addMode3RecordRow()">➕ 다음 단계 줄 추가</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="qty-table">
+              <thead><tr><th>몇 번째 모양</th><th>모양</th><th>전체 블록 개수</th><th>늘어난 개수</th><th>생각 메모</th><th>삭제</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <div style="margin-top:0.85rem; display:flex; gap:0.55rem; justify-content:center; flex-wrap:wrap;">
+            <button type="button" id="btn-m3-check-records" class="btn btn-primary" onclick="checkMode3Records()">✅ 기록한 개수 확인하기</button>
+            <button type="button" id="btn-m3-reveal-actual" class="btn btn-amber" onclick="revealMode3ActualCounts()">👀 실제 개수 살펴보기</button>
+          </div>
+          ${appState.m3RecordFeedback ? `<div style="margin-top:0.75rem;" class="feedback-banner ${appState.m3RecordFeedback.type}" id="m3-record-feedback">${appState.m3RecordFeedback.text}</div>` : ''}
+        `;
+      } else if (appState.subActivity === 'predict') {
+        const targets = pat.family === 'multiplicative' ? [6, 8, 10, 12] : [10, 20, 50, 100];
+        const refStages = [1, 2, 3, 4].filter((s) => s <= (pat.maxVisualStage || 12));
+        const refHtml = refStages.map((s) => {
+          const sc = pat.generateCells(s);
+          const sv = buildPatternSvgHtml({ cells: sc, bounds: getBounds(sc), cellSize: computeAutoCellSize(getBounds(sc), 130, 95, 18), showGrid: appState.settings.showGrid });
+          return `<div class="snapshot-card"><span style="font-weight:900; font-size:0.84rem;">${s}번째 모양</span>${sv}</div>`;
+        }).join('');
+
+        let revealedSection = '';
+        if (appState.m3PredictRevealed && appState.m3PredictFeedback) {
+          const fb = appState.m3PredictFeedback;
+          const actualNum = Number(fb.actual);
+          let visualNote = '';
+          if (appState.m3PredictTarget <= (pat.maxVisualStage || 12) && actualNum <= MAX_RENDER_BLOCKS) {
+            const tc = pat.generateCells(appState.m3PredictTarget);
+            const tb = getBounds(tc);
+            visualNote = `<div class="canvas-stage-wrap" style="margin-top:0.65rem;">${buildPatternSvgHtml({ cells: tc, bounds: tb, cellSize: computeAutoCellSize(tb, 560, 240, 20), showGrid: appState.settings.showGrid })}</div>`;
+          } else {
+            visualNote = `<div style="margin-top:0.55rem; font-size:0.86rem; font-weight:800; color:#475569; text-align:center;">(${appState.m3PredictTarget}번째 모양은 블록이 아주 많아 화면에 모두 그리지 않고 정확한 수량으로 확인해요!)</div>`;
+          }
+          revealedSection = `
+            <div style="margin-top:0.85rem;" class="feedback-banner ${fb.type}" id="m3-predict-feedback">
+              <span>${fb.text}</span>
+              <span style="font-family:sans-serif; font-size:0.92rem; font-weight:900;">(내 예상: ${fb.predicted}개 · 실제 ${appState.m3PredictTarget}번째: ${fb.actual}개)</span>
+            </div>
+            ${visualNote}
+            <div style="margin-top:0.7rem; display:flex; gap:0.45rem; justify-content:center; flex-wrap:wrap;">
+              <span style="font-size:0.85rem; font-weight:900; color:#475569; align-self:center;">다른 단계에서도 확인하기:</span>
+              ${(pat.family === 'multiplicative' ? [7, 9, 11] : [17, 32, 75]).map((st) => `<button type="button" class="btn btn-soft btn-sm" onclick="setMode3PredictTarget(${st})">${st}번째</button>`).join('')}
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div style="text-align:center;">
+            <div style="font-family:'Jua',sans-serif; font-size:1.3rem; color:var(--ink-navy);">🔭 멀리 자라난 모양 예상하기</div>
+            <div style="display:flex; gap:0.45rem; justify-content:center; flex-wrap:wrap; margin:0.65rem 0;">
+              ${targets.map((t) => `<button type="button" class="btn btn-sm ${appState.m3PredictTarget === t ? 'btn-purple' : 'btn-soft'}" onclick="setMode3PredictTarget(${t})">${t}번째</button>`).join('')}
+            </div>
+          </div>
+          <div class="comparison-scroll" style="justify-content:center;">${refHtml}</div>
+          <div style="margin-top:0.85rem; background:#faf5ff; border:2.5px solid #c4b5fd; border-radius:18px; padding:0.95rem; text-align:center; display:flex; flex-direction:column; align-items:center; gap:0.65rem;">
+            <div style="font-family:'Jua',sans-serif; font-size:1.28rem; color:#4c1d95;">"${appState.m3PredictTarget}번째 모양에는 블록이 몇 개 있을까?"</div>
+            <div style="display:flex; gap:0.5rem; align-items:center; justify-content:center; flex-wrap:wrap;">
+              <input type="text" id="input-m3-predict" class="qty-input" style="width:120px; height:46px; font-size:1.35rem; border-color:#8b5cf6;" inputmode="numeric" value="${appState.m3PredictInput}" placeholder="?" oninput="appState.m3PredictInput=this.value" />
+              <span style="font-weight:900; font-size:1.05rem;">개</span>
+            </div>
+            <textarea rows="2" placeholder="어떻게 알아냈어? 네가 발견한 규칙을 설명해 봐! (선택)" style="width:100%; max-width:560px; border-radius:12px; border:1.5px solid #cbd5e1; padding:0.55rem 0.75rem; font-family:inherit; font-size:0.88rem; font-weight:700;" oninput="appState.m3PredictExplain=this.value">${appState.m3PredictExplain}</textarea>
+            <button type="button" id="btn-m3-confirm-predict" class="btn btn-purple" onclick="confirmMode3Prediction()">✅ 내가 발견한 규칙 확인하기</button>
+          </div>
+          ${revealedSection}
+        `;
+      } else {
+        // 3D: Structural Transfer ("같은 규칙의 다른 모양 찾기")
+        const pA = appState.m3CompPatternA, pB = appState.m3CompPatternB;
+        const cA = pA.generateCells(appState.m3CompStageA), cB = pB.generateCells(appState.m3CompStageB);
+        const bA = computeStablePatternBounds(pA, appState.m3CompStageA);
+        const bB = computeStablePatternBounds(pB, appState.m3CompStageB);
+        const sharedCS = Math.min(computeAutoCellSize(bA, 340, 220, 28), computeAutoCellSize(bB, 340, 220, 28));
+
+        card.innerHTML = `
+          <div style="text-align:center; margin-bottom:0.7rem;">
+            <div style="font-family:'Jua',sans-serif; font-size:1.25rem; color:var(--ink-navy);">🔀 같은 규칙의 다른 모양 찾기</div>
+            <div style="display:flex; gap:0.45rem; justify-content:center; flex-wrap:wrap; margin-top:0.55rem;">
+              <button type="button" class="btn btn-sm btn-soft" onclick="setComparisonPreset('fix-tworow1', 'sym-lshape')">짝 1: 두 줄과 하나 vs ㄴ자 모양</button>
+              <button type="button" class="btn btn-sm btn-soft" onclick="setComparisonPreset('fix-tworow1', 'fix-tworow3')">짝 2: 두 줄과 하나 vs 두 줄과 세 개</button>
+              <button type="button" class="btn btn-sm btn-soft" onclick="setComparisonPreset('fix-tworow1', 'lin-row-1')">짝 3: 두 줄과 하나 vs 길게 자라는 막대</button>
+              <button type="button" class="btn btn-sm btn-soft" onclick="setComparisonPreset('sq-basic', 'stair-pyramid')">짝 4: 네모 모양 vs 피라미드 계단</button>
+              <button type="button" class="btn btn-sm ${appState.m3CompSync ? 'btn-primary' : 'btn-soft'}" id="btn-comp-sync" onclick="appState.m3CompSync=!appState.m3CompSync; if(appState.m3CompSync) appState.m3CompStageB=appState.m3CompStageA; renderAll();">🔗 같은 단계에서 비교하기: ${appState.m3CompSync ? 'ON' : 'OFF'}</button>
+            </div>
+          </div>
+          <div class="side-by-side-grid">
+            <div class="stage-panel-box">
+              <span class="stage-panel-title">모양 A · ${pA.name}</span>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <button type="button" class="btn btn-soft btn-sm" onclick="stepCompStage('A', -1)" ${appState.m3CompStageA <= 1 ? 'disabled' : ''}>−</button>
+                <strong>${appState.m3CompStageA}번째</strong>
+                <button type="button" class="btn btn-soft btn-sm" onclick="stepCompStage('A', 1)" ${appState.m3CompStageA >= pA.maxVisualStage ? 'disabled' : ''}>+</button>
+              </div>
+              ${buildPatternSvgHtml({ cells: cA, bounds: bA, cellSize: sharedCS, showGrid: appState.settings.showGrid })}
+              ${appState.settings.showTotal ? `<span class="info-chip">${cA.length}개</span>` : ''}
+            </div>
+            <div class="stage-panel-box">
+              <span class="stage-panel-title">모양 B · ${pB.name}</span>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <button type="button" class="btn btn-soft btn-sm" onclick="stepCompStage('B', -1)" ${appState.m3CompStageB <= 1 ? 'disabled' : ''}>−</button>
+                <strong>${appState.m3CompStageB}번째</strong>
+                <button type="button" class="btn btn-soft btn-sm" onclick="stepCompStage('B', 1)" ${appState.m3CompStageB >= pB.maxVisualStage ? 'disabled' : ''}>+</button>
+              </div>
+              ${buildPatternSvgHtml({ cells: cB, bounds: bB, cellSize: sharedCS, showGrid: appState.settings.showGrid, baseFill: '#0f766e', baseStroke: '#115e59' })}
+              ${appState.settings.showTotal ? `<span class="info-chip">${cB.length}개</span>` : ''}
+            </div>
+          </div>
+          <div style="margin-top:0.75rem;">
+            <textarea rows="2" placeholder="두 모양은 같은 규칙일까, 다른 규칙일까? 이유를 적어 봐!" style="width:100%; border-radius:14px; border:2px solid #cbd5e1; padding:0.6rem 0.8rem; font-family:inherit; font-size:0.88rem; font-weight:700;" oninput="appState.m3CompNote=this.value">${appState.m3CompNote}</textarea>
+          </div>
+        `;
+      }
+      host.appendChild(card);
+    }
+
+    function renderMode4Create(host) {
+      const customPat = getCurrentCustomPattern();
+
+      const buildEditGrid = (which, size, set) => {
+        let cellsHtml = '';
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const k = cellKey(x, y);
+            const filledCls = set.has(k) ? (which === 'base' ? 'filled-base' : 'filled-unit') : '';
+            cellsHtml += `<button type="button" class="mini-edit-cell ${filledCls}" data-custom-which="${which}" data-custom-key="${k}" aria-label="${which === 'base' ? '처음 모양' : '성장 단위'} (${x},${y})"></button>`;
+          }
+        }
+        return `<div class="mini-edit-grid" style="grid-template-columns:repeat(${size}, 1fr);">${cellsHtml}</div>`;
+      };
+
+      const builderCard = document.createElement('section');
+      builderCard.className = 'card';
+      builderCard.innerHTML = `
+        <div class="builder-grid-wrap">
+          <div class="stage-panel-box">
+            <span class="stage-panel-title">1. 처음 모양 만들기 (${appState.customBaseSet.size}개)</span>
+            ${buildEditGrid('base', 5, appState.customBaseSet)}
+            <button type="button" class="btn btn-soft btn-sm" onclick="clearCustomGrid('base')">모두 지우기</button>
+          </div>
+          <div class="stage-panel-box">
+            <span class="stage-panel-title">2. 한 번 자랄 때 추가할 모양 (${appState.customUnitSet.size}개)</span>
+            ${buildEditGrid('unit', 4, appState.customUnitSet)}
+            <button type="button" class="btn btn-soft btn-sm" onclick="clearCustomGrid('unit')">모두 지우기</button>
+          </div>
+        </div>
+        <div style="margin-top:0.85rem; display:flex; align-items:center; justify-content:center; gap:0.45rem; flex-wrap:wrap;">
+          <span style="font-size:0.88rem; font-weight:900; color:var(--ink-navy);">3. 자라는 방향:</span>
+          ${[['right', '➡️ 오른쪽으로 자라기'], ['left', '⬅️ 왼쪽으로 자라기'], ['up', '⬆️ 위쪽으로 자라기'], ['down', '⬇️ 아래쪽으로 자라기']].map(([d, lbl]) => `
+            <button type="button" class="btn btn-sm ${appState.customDirection === d ? 'btn-orange' : 'btn-soft'}" data-custom-dir="${d}" onclick="setCustomDirection('${d}')">${lbl}</button>
+          `).join('')}
+        </div>
+        ${appState.customNotice ? `<div style="margin-top:0.65rem;" class="feedback-banner neutral">${appState.customNotice}</div>` : ''}
+      `;
+
+      builderCard.querySelectorAll('[data-custom-key]').forEach((btn) => {
+        btn.addEventListener('click', () => toggleCustomCell(btn.getAttribute('data-custom-which'), btn.getAttribute('data-custom-key')));
+      });
+      host.appendChild(builderCard);
+
+      // Live Custom Pattern Preview
+      const prevCard = document.createElement('section');
+      prevCard.className = 'card';
+      if (!customPat) {
+        prevCard.innerHTML = `<div class="feedback-banner info">처음 모양과 성장 단위에 각각 블록을 1개 이상 놓아 봐!</div>`;
+      } else {
+        const st = appState.customPreviewStage;
+        const cells = customPat.generateCells(st);
+        const prevCells = st > 1 ? customPat.generateCells(st - 1) : [];
+        const diff = st > 1 ? diffCellSets(prevCells, cells) : { added: [] };
+        const bounds = computeStablePatternBounds(customPat, st);
+        const cs = computeAutoCellSize(bounds, 660, 280, 32);
+        const addedKeys = appState.settings.highlightGrowth && st > 1 ? new Set(diff.added.map((c) => cellKey(c.x, c.y))) : null;
+
+        prevCard.innerHTML = `
+          <div class="stage-stepper-row">
+            <button type="button" id="btn-custom-minus" class="step-btn" ${st <= 1 ? 'disabled' : ''} onclick="stepCustomPreviewStage(-1)">−</button>
+            <div id="custom-stage-label" class="stage-label-pill">${st}번째 모양</div>
+            <button type="button" id="btn-custom-plus" class="step-btn" ${st >= customPat.maxVisualStage ? 'disabled' : ''} onclick="stepCustomPreviewStage(1)">+</button>
+          </div>
+          <div class="optional-info-strip">
+            <span class="info-chip">${customPat.isConnected ? '🔗 이어진 성장 모양' : '✨ 반복되는 묶음 모양'}</span>
+            ${appState.settings.showTotal ? `<span class="info-chip">전체 블록: ${cells.length}개</span>` : ''}
+            ${appState.settings.showFormula ? `<span class="info-chip formula">${customPat.formula}</span>` : ''}
+          </div>
+          <div class="canvas-stage-wrap" style="margin-top:0.75rem;">
+            ${buildPatternSvgHtml({ cells, bounds, cellSize: cs, showGrid: appState.settings.showGrid, addedKeys })}
+          </div>
+          <div style="margin-top:0.85rem; display:flex; gap:0.55rem; justify-content:center; flex-wrap:wrap;">
+            <button type="button" id="btn-use-custom-explore" class="btn btn-primary" onclick="useCustomPatternInMode('explore', false)">🔍 내 패턴 탐색하기</button>
+            <button type="button" id="btn-use-custom-extract" class="btn btn-purple" onclick="useCustomPatternInMode('extract', false)">🔎 내 패턴 규칙 찾기</button>
+            <button type="button" id="btn-share-custom-hidden" class="btn btn-orange" onclick="useCustomPatternInMode('construct', true)">🕵️ 다른 사람이 내 패턴 찾아보기</button>
+            <button type="button" class="btn btn-soft" onclick="exportCustomPatternJson()">💾 내가 만든 패턴 저장</button>
+          </div>
+        `;
+      }
+      host.appendChild(prevCard);
+    }
+
+    window.addEventListener('pointerup', () => { window._m2Painting = false; });
+    window.addEventListener('pointercancel', () => { window._m2Painting = false; });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+
+    // Expose complete verification API on window (no persistent storage)
+    window.GrowingPatternApp = {
+      appState,
+      PREDEFINED_PATTERNS,
+      validatePatternDefinition,
+      generateProceduralPattern,
+      buildCustomPatternDefinition,
+      diffCellSets,
+      enterMode,
+      goToMenu,
+      setActivePattern,
+      stepExploreStage,
+      saveExploreSnapshot,
+      deleteExploreSnapshot,
+      clearExploreSnapshots,
+      initMode2Activity,
+      toggleMode2FindAddedCell,
+      checkMode2FindAdded,
+      handleMode2BuildCellClick,
+      makeMode2CompositeUnit,
+      checkMode2BuildNext,
+      handleMode3ColorCell,
+      createMode3Group,
+      checkMode3Records,
+      setMode3PredictTarget,
+      confirmMode3Prediction,
+      getCurrentCustomPattern,
+      useCustomPatternInMode
+    };
+  </script>
+</body>
+</html>
