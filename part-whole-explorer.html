@@ -1,0 +1,3299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>가르고 모아볼까? | Radix Math Lab</title>
+  <meta name="description" content="부분과 전체, 덧셈과 뺄셈의 역관계, 가역적 사고와 숨겨진 수량을 탐구하는 인터랙티브 수학 교구" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #fcf9f2;
+      --card-bg: #fffdf9;
+      --border-soft: #d9cbb8;
+      --ink-dark: #1e293b;
+      --ink-navy: #1e3a5f;
+      --ink-muted: #5a6d7c;
+
+      /* Consistent mathematical color identities */
+      --whole-bg: #f1f5f9;
+      --whole-border: #64748b;
+      --whole-ink: #334155;
+      --whole-bar: #94a3b8;
+
+      --p1-bg: #eff6ff;
+      --p1-border: #3b82f6;
+      --p1-ink: #1d4ed8;
+      --p1-bar: #3b82f6;
+      --p1-soft: #dbeafe;
+
+      --p2-bg: #fff7ed;
+      --p2-border: #f97316;
+      --p2-ink: #c2410c;
+      --p2-bar: #f97316;
+      --p2-soft: #ffedd5;
+
+      --p3-bg: #ecfdf5;
+      --p3-border: #10b981;
+      --p3-ink: #047857;
+      --p3-bar: #10b981;
+      --p3-soft: #d1fae5;
+
+      --unk-bg: #f5f3ff;
+      --unk-border: #8b5cf6;
+      --unk-ink: #5b21b6;
+      --unk-bar: #8b5cf6;
+      --unk-soft: #ede9fe;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      color: var(--ink-dark);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(254, 240, 138, 0.36) 0%, transparent 42%),
+        radial-gradient(circle at 90% 14%, rgba(191, 219, 254, 0.42) 0%, transparent 44%),
+        radial-gradient(circle at 50% 94%, rgba(187, 247, 208, 0.36) 0%, transparent 50%),
+        var(--bg-cream);
+      padding-bottom: 2.8rem;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.8rem 1rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.88rem;
+    }
+
+    /* HEADER & PERMANENT NAVIGATION */
+    .top-header-card {
+      background: var(--card-bg);
+      border: 3px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 0.78rem 1.15rem;
+      box-shadow: 0 8px 20px rgba(92, 64, 51, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 2.5px solid #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.34rem, 2.5vw, 1.74rem);
+      font-weight: 400;
+      color: var(--ink-navy);
+      line-height: 1.15;
+    }
+
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn,
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.48rem 0.92rem;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      min-height: 40px;
+      transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .nav-btn:active,
+    .back-button:active { transform: translateY(2px); }
+
+    .btn-internal-home {
+      background: #fffbeb;
+      color: #92400e;
+      border: 2px solid #fcd34d;
+      box-shadow: 0 3px 0 #d97706;
+    }
+
+    .back-button {
+      background: #ffffff;
+      color: #334155;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 #94a3b8;
+    }
+
+    .back-button:hover { background: #f8fafc; border-color: #94a3b8; }
+
+    /* GENERIC CARDS & BUTTONS */
+    .surface-card {
+      background: var(--card-bg);
+      border: 3px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 1.1rem 1.25rem;
+      box-shadow: 0 8px 22px rgba(92, 64, 51, 0.06);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 900;
+      border-radius: 15px;
+      padding: 0.56rem 1.05rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      min-height: 42px;
+      user-select: none;
+      transition: transform 0.1s ease, opacity 0.14s ease, background-color 0.12s ease;
+      text-decoration: none;
+    }
+
+    .btn:active:not(:disabled) { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary { background: #2563eb; color: #ffffff; border: 2px solid #1d4ed8; box-shadow: 0 4px 0 #1e40af; }
+    .btn-orange { background: #f97316; color: #ffffff; border: 2px solid #ea580c; box-shadow: 0 4px 0 #c2410c; }
+    .btn-green { background: #10b981; color: #ffffff; border: 2px solid #059669; box-shadow: 0 4px 0 #047857; }
+    .btn-purple { background: #7c3aed; color: #ffffff; border: 2px solid #6d28d9; box-shadow: 0 4px 0 #5b21b6; }
+    .btn-soft { background: #ffffff; color: #334155; border: 2px solid #cbd5e1; box-shadow: 0 3px 0 #94a3b8; }
+    .btn-amber { background: #fffbeb; color: #92400e; border: 2px solid #fcd34d; box-shadow: 0 3px 0 #d97706; }
+
+    /* HOME SCREEN: 5 ACTIVITIES */
+    .home-intro {
+      text-align: center;
+      margin-bottom: 1.05rem;
+    }
+
+    .home-intro h2 {
+      margin: 0 0 0.3rem;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.32rem, 2.6vw, 1.68rem);
+      font-weight: 400;
+      color: var(--ink-navy);
+    }
+
+    .home-intro p {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .stage-select-card {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 1.15rem 1.15rem 1.2rem;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.14s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .stage-select-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(30, 58, 95, 0.1); }
+    .stage-select-card.s1 { background: linear-gradient(180deg, #f5f9ff 0%, #eff6ff 100%); border-color: #93c5fd; }
+    .stage-select-card.s2 { background: linear-gradient(180deg, #f2fdf8 0%, #ecfdf5 100%); border-color: #6ee7b7; }
+    .stage-select-card.s3 { background: linear-gradient(180deg, #fffaf2 0%, #fff7ed 100%); border-color: #fdba74; }
+    .stage-select-card.s4 { background: linear-gradient(180deg, #fffdf0 0%, #fefce8 100%); border-color: #fcd34d; }
+    .stage-select-card.s5 { background: linear-gradient(180deg, #faf5ff 0%, #f5f3ff 100%); border-color: #c4b5fd; }
+
+    .stage-num-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid rgba(15, 23, 42, 0.12);
+      color: #334155;
+      align-self: flex-start;
+    }
+
+    .stage-card-title {
+      margin: 0.4rem 0 0.25rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.32rem;
+      font-weight: 400;
+      color: var(--ink-navy);
+    }
+
+    .stage-card-desc {
+      margin: 0;
+      font-size: 0.89rem;
+      font-weight: 800;
+      color: #475569;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .stage-card-cta {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #1d4ed8;
+    }
+
+    /* SETUP SCREEN */
+    .setup-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.05rem;
+      padding: 1.35rem 1.25rem 1.5rem;
+    }
+
+    .setup-heading {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.35rem, 2.6vw, 1.68rem);
+      font-weight: 400;
+      color: var(--ink-navy);
+    }
+
+    .setup-sub {
+      margin: 0;
+      font-size: 0.93rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .setup-section-box {
+      width: 100%;
+      max-width: 720px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .setup-label {
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #1e293b;
+    }
+
+    .qty-picker-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .qty-big-input {
+      width: 96px;
+      height: 52px;
+      border-radius: 14px;
+      border: 3px solid #3b82f6;
+      background: #ffffff;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--ink-navy);
+      text-align: center;
+    }
+
+    .quick-qty-chips {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      padding: 0.34rem 0.72rem;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .chip-btn.active {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      color: #1d4ed8;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+
+    .object-pills-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .obj-pill-btn {
+      padding: 0.42rem 0.78rem;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      min-height: 40px;
+    }
+
+    .obj-pill-btn.active {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+
+    /* ACTIVE ACTIVITY WORKSPACE */
+    .activity-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .activity-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      background: rgba(255, 253, 249, 0.92);
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 0.55rem 0.85rem;
+    }
+
+    .toolbar-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    /* HORIZONTAL MATHEMATICAL RELATIONSHIP (AREA 3) */
+    .equation-card {
+      background: var(--card-bg);
+      border: 3px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 0.9rem 1.05rem 1rem;
+      box-shadow: 0 8px 20px rgba(92, 64, 51, 0.06);
+      overflow-x: auto;
+    }
+
+    .equation-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      min-width: max-content;
+      margin: 0 auto;
+    }
+
+    .eq-box {
+      border-radius: 18px;
+      padding: 0.6rem 0.9rem 0.68rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.32rem;
+      min-width: 118px;
+    }
+
+    .eq-box.whole { background: var(--whole-bg); border: 3px solid var(--whole-border); color: var(--whole-ink); }
+    .eq-box.part1 { background: var(--p1-bg); border: 3px solid var(--p1-border); color: var(--p1-ink); }
+    .eq-box.part2 { background: var(--p2-bg); border: 3px solid var(--p2-border); color: var(--p2-ink); }
+    .eq-box.part3 { background: var(--p3-bg); border: 3px solid var(--p3-border); color: var(--p3-ink); }
+    .eq-box.unknown { background: var(--unk-bg); border: 3px dashed var(--unk-border); color: var(--unk-ink); }
+
+    .eq-box-label {
+      font-family: 'Jua', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .eq-box-sub {
+      font-size: 0.72rem;
+      font-weight: 900;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    .eq-value-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .eq-big-num {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .eq-operator {
+      font-family: 'Nunito', sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #475569;
+      padding: 0 0.1rem;
+      user-select: none;
+    }
+
+    .step-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 2.5px solid transparent;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.08s ease;
+    }
+
+    .step-btn:active:not(:disabled) { transform: translateY(2px) scale(0.95); }
+    .step-btn:disabled { opacity: 0.34; cursor: not-allowed; }
+
+    .part1 .step-btn,
+    .step-btn.blue { background: var(--p1-soft); border-color: var(--p1-border); color: var(--p1-ink); box-shadow: 0 3px 0 #2563eb; }
+    .part2 .step-btn,
+    .step-btn.orange { background: var(--p2-soft); border-color: var(--p2-border); color: var(--p2-ink); box-shadow: 0 3px 0 #ea580c; }
+    .unknown .step-btn,
+    .step-btn.purple { background: var(--unk-soft); border-color: var(--unk-border); color: var(--unk-ink); box-shadow: 0 3px 0 #7c3aed; }
+
+    .secondary-eq-strip {
+      margin-top: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .eq-pill-display {
+      padding: 0.42rem 0.95rem;
+      border-radius: 14px;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 900;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      color: #1e293b;
+    }
+
+    .eq-pill-display.recent-action {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+      font-size: 1.05rem;
+    }
+
+    /* VISUAL OBJECTS & BASKETS (AREA 4) */
+    .baskets-grid {
+      display: grid;
+      gap: 0.85rem;
+      width: 100%;
+    }
+
+    .baskets-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .baskets-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .basket-card {
+      border-radius: 22px;
+      padding: 0.8rem 0.9rem 0.95rem;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .basket-card.part1 { background: var(--p1-bg); border: 3px solid var(--p1-border); }
+    .basket-card.part2 { background: var(--p2-bg); border: 3px solid var(--p2-border); }
+    .basket-card.part3 { background: var(--p3-bg); border: 3px solid var(--p3-border); }
+    .basket-card.unknown { background: var(--unk-bg); border: 3px dashed var(--unk-border); }
+
+    .basket-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding-bottom: 0.42rem;
+      border-bottom: 2px dashed rgba(15, 23, 42, 0.14);
+    }
+
+    .basket-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 400;
+    }
+
+    .basket-card.part1 .basket-title { color: var(--p1-ink); }
+    .basket-card.part2 .basket-title { color: var(--p2-ink); }
+    .basket-card.part3 .basket-title { color: var(--p3-ink); }
+    .basket-card.unknown .basket-title { color: var(--unk-ink); }
+
+    .basket-count-tag {
+      padding: 0.16rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid rgba(15, 23, 42, 0.12);
+      color: #1e293b;
+    }
+
+    .basket-items-tray {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      align-items: center;
+      gap: 0.42rem;
+      min-height: 78px;
+    }
+
+    .object-token {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 2px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 3px 6px rgba(15, 23, 42, 0.07);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .object-token.just-arrived {
+      animation: tokenArrivePop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes tokenArrivePop {
+      0% { transform: scale(0.72); opacity: 0.55; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .flying-transfer-token {
+      position: fixed;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 2.5px solid #2563eb;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    .mystery-basket-placeholder {
+      flex: 1;
+      min-height: 82px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 2px dashed #a78bfa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      color: var(--unk-ink);
+      font-weight: 900;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .mystery-q {
+      font-family: 'Nunito', sans-serif;
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    /* DYNAMIC PROPORTIONAL BAR MODELS (PART E — SHARED EXACT SCALE) */
+    .bars-section-card {
+      background: var(--card-bg);
+      border: 3px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 0.95rem 1.15rem 1.05rem;
+      box-shadow: 0 8px 20px rgba(92, 64, 51, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .bar-block-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.05rem;
+      color: var(--ink-navy);
+      margin: 0 0 0.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 126px minmax(0, 1fr);
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.48rem;
+    }
+
+    .bar-row:last-child { margin-bottom: 0; }
+
+    .bar-row-label {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Every bar track inside the same activity shares exact 100% width = T units! */
+    .bar-scale-track {
+      width: 100%;
+      height: 36px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      border: 1.5px solid #e2e8f0;
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    .bar-segment {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: width 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .bar-segment.whole { background: #cbd5e1; color: #1e293b; }
+    .bar-segment.part1 { background: var(--p1-bar); color: #ffffff; }
+    .bar-segment.part2 { background: var(--p2-bar); color: #ffffff; }
+    .bar-segment.part3 { background: var(--p3-bar); color: #ffffff; }
+    .bar-segment.unknown-proposal { background: var(--unk-bar); color: #ffffff; }
+
+    .bar-unit-cells {
+      width: 100%;
+      height: 100%;
+      display: grid;
+    }
+
+    .bar-unit-cell {
+      height: 100%;
+      border-right: 1.5px solid rgba(255, 255, 255, 0.58);
+    }
+
+    .bar-segment.whole .bar-unit-cell {
+      border-right: 1.5px solid rgba(51, 65, 85, 0.28);
+    }
+
+    .bar-unit-cell:last-child { border-right: none; }
+
+    .bar-segment-label {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 900;
+      white-space: nowrap;
+      padding: 0 4px;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+    }
+
+    .bar-segment.whole .bar-segment-label {
+      text-shadow: none;
+    }
+
+    .combined-bar-divider {
+      border-right: 2px solid #ffffff;
+    }
+
+    .combined-bar-divider:last-child { border-right: none; }
+
+    /* PREDICTION PANEL (PART I) */
+    .prediction-card {
+      background: linear-gradient(135deg, #faf5ff 0%, #eff6ff 100%);
+      border: 3px solid #8b5cf6;
+      border-radius: 22px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.72rem;
+      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.12);
+    }
+
+    .prediction-plan-badge {
+      background: #ede9fe;
+      border: 1.5px solid #a78bfa;
+      color: #5b21b6;
+      padding: 0.34rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 900;
+    }
+
+    .prediction-prompt-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.28rem;
+      font-weight: 400;
+      color: #1e293b;
+    }
+
+    .prediction-input-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .prediction-input {
+      width: 88px;
+      height: 48px;
+      border-radius: 14px;
+      border: 3px solid #8b5cf6;
+      background: #ffffff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #5b21b6;
+      text-align: center;
+    }
+
+    /* STAGE-SPECIFIC PANELS (STAGE 3, 4, 5) */
+    .activity-control-panel {
+      background: var(--card-bg);
+      border: 3px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 0.95rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      text-align: center;
+    }
+
+    .feedback-banner {
+      width: 100%;
+      border-radius: 16px;
+      padding: 0.75rem 1rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.16rem;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .feedback-banner.success { background: #ecfdf5; border: 2.5px solid #10b981; color: #065f46; }
+    .feedback-banner.info { background: #fffbeb; border: 2.5px solid #f59e0b; color: #92400e; }
+    .feedback-banner.neutral { background: #eff6ff; border: 2.5px solid #60a5fa; color: #1e40af; }
+
+    .saved-target-card {
+      background: #fffdf0;
+      border: 2.5px solid #f59e0b;
+      border-radius: 20px;
+      padding: 0.85rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .saved-target-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.08rem;
+      color: #92400e;
+    }
+
+    .stage5-prompt-card {
+      background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%);
+      border: 2.5px solid #a78bfa;
+      border-radius: 20px;
+      padding: 0.9rem 1.15rem;
+      text-align: center;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.15rem, 2.3vw, 1.42rem);
+      color: #312e81;
+      word-break: keep-all;
+    }
+
+    .stage5-answer-builder {
+      width: 100%;
+      background: #faf5ff;
+      border: 3px solid #8b5cf6;
+      border-radius: 22px;
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .stage5-family-box {
+      width: 100%;
+      background: #f0fdf4;
+      border: 2.5px solid #34d399;
+      border-radius: 18px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .family-eq-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    /* REFLECTION PROMPTS (AREA 8) */
+    .prompts-card {
+      background: var(--card-bg);
+      border: 2.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 0.9rem 1.15rem;
+    }
+
+    .prompts-title {
+      margin: 0 0 0.6rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.12rem;
+      color: var(--ink-navy);
+    }
+
+    .prompts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 0.58rem;
+    }
+
+    .prompt-item {
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 15px;
+      padding: 0.68rem 0.88rem;
+      font-size: 0.89rem;
+      font-weight: 800;
+      color: #78350f;
+      line-height: 1.42;
+      word-break: keep-all;
+    }
+
+    /* FACILITATOR SETTINGS (AREA 9) */
+    .facilitator-card {
+      background: #0f172a;
+      border: 2.5px solid #334155;
+      border-radius: 22px;
+      padding: 0.8rem 1.1rem;
+      color: #f8fafc;
+    }
+
+    .facilitator-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.15rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      cursor: pointer;
+      font-family: inherit;
+      color: #f8fafc;
+    }
+
+    .facilitator-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .facilitator-indicator {
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 0.25rem 0.68rem;
+      border-radius: 999px;
+    }
+
+    .facilitator-body {
+      margin-top: 0.8rem;
+      padding-top: 0.8rem;
+      border-top: 1.5px dashed #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .settings-toggles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 0.58rem;
+    }
+
+    .res-toggle-item {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 0.62rem 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .res-toggle-item input { width: 19px; height: 19px; cursor: pointer; }
+
+    .settings-radio-group {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 0.68rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .settings-group-label {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #93c5fd;
+    }
+
+    .radio-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .res-radio-btn {
+      padding: 0.38rem 0.78rem;
+      border-radius: 10px;
+      border: 1.5px solid #475569;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .res-radio-btn.active {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    /* FOCUS ACCESSIBILITY */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    /* REDUCED MOTION */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 740px) {
+      .app-shell { padding: 0.6rem 0.65rem 1.2rem; gap: 0.72rem; }
+      .baskets-grid.cols-3 { grid-template-columns: 1fr; }
+      .baskets-grid.cols-2 { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 92px minmax(0, 1fr); gap: 0.45rem; }
+      .bar-row-label { font-size: 0.78rem; }
+      .eq-box { min-width: 96px; padding: 0.5rem 0.65rem; }
+      .eq-big-num { font-size: 1.65rem; }
+      .step-btn { width: 38px; height: 38px; font-size: 1.35rem; }
+      .object-token { width: 38px; height: 38px; font-size: 1.35rem; }
+    }
+
+    @media (max-width: 520px) {
+      .equation-card { padding: 0.68rem 0.6rem 0.75rem; }
+      .equation-strip { gap: 0.3rem; }
+      .eq-box { min-width: 74px; padding: 0.42rem 0.45rem; border-radius: 14px; gap: 0.22rem; }
+      .eq-box-label { font-size: 0.76rem; }
+      .eq-box-sub { font-size: 0.64rem; }
+      .eq-value-row { gap: 0.24rem; }
+      .eq-big-num { font-size: 1.4rem; min-width: 26px; }
+      .eq-operator { font-size: 1.4rem; padding: 0; }
+      .step-btn { width: 32px; height: 34px; font-size: 1.2rem; border-radius: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- AREA 1: PERMANENT HEADER -->
+    <header class="top-header-card">
+      <div class="brand-group">
+        <div id="header-brand-icon" class="brand-icon" aria-hidden="true">🍎</div>
+        <div class="brand-title-row">
+          <h1 class="app-title">가르고 모아볼까?</h1>
+          <span id="header-stage-badge" class="stage-badge hidden"></span>
+        </div>
+      </div>
+
+      <nav class="header-nav" aria-label="화면 이동">
+        <button
+          type="button"
+          id="btn-internal-home"
+          class="nav-btn btn-internal-home hidden"
+          onclick="goToHomeScreen()"
+        >
+          <span>🏠</span>
+          <span>게임 처음 화면</span>
+        </button>
+        <a href="index.html" id="btn-back-home" class="back-button">← 돌아가기</a>
+      </nav>
+    </header>
+
+    <!-- HOME SCREEN: 5 INDEPENDENT ACTIVITIES -->
+    <section id="screen-home" class="surface-card" aria-label="활동 단계 선택">
+      <div class="home-intro">
+        <h2>물건을 가르고 모으며 수 사이의 관계를 탐구해 보자!</h2>
+        <p>원하는 단계를 바로 선택해서 시작할 수 있어요.</p>
+      </div>
+
+      <div class="stages-grid">
+        <button type="button" id="btn-select-stage-1" class="stage-select-card s1" onclick="openActivitySetup(1)">
+          <div>
+            <span class="stage-num-pill">🔵 1단계</span>
+            <h3 class="stage-card-title">1단계 — 두 바구니로 가르기</h3>
+            <p class="stage-card-desc">전체 개수를 그대로 유지하면서 두 바구니의 물건이 서로 어떻게 변하는지 살펴봐요.</p>
+          </div>
+          <span class="stage-card-cta">탐구 시작하기 →</span>
+        </button>
+
+        <button type="button" id="btn-select-stage-2" class="stage-select-card s2" onclick="openActivitySetup(2)">
+          <div>
+            <span class="stage-num-pill">🟢 2단계</span>
+            <h3 class="stage-card-title">2단계 — 세 바구니로 가르기</h3>
+            <p class="stage-card-desc">전체 개수는 그대로 두고 세 바구니의 물건 개수가 함께 어떻게 변하는지 탐구해요.</p>
+          </div>
+          <span class="stage-card-cta">탐구 시작하기 →</span>
+        </button>
+
+        <button type="button" id="btn-select-stage-3" class="stage-select-card s3" onclick="openActivitySetup(3)">
+          <div>
+            <span class="stage-num-pill">🟠 3단계</span>
+            <h3 class="stage-card-title">3단계 — 꺼내고 다시 모으기</h3>
+            <p class="stage-card-desc">물건을 하나씩 꺼내고 다시 넣으며 덧셈과 뺄셈이 서로 반대되는 관계임을 느껴봐요.</p>
+          </div>
+          <span class="stage-card-cta">탐구 시작하기 →</span>
+        </button>
+
+        <button type="button" id="btn-select-stage-4" class="stage-select-card s4" onclick="openActivitySetup(4)">
+          <div>
+            <span class="stage-num-pill">🟡 4단계</span>
+            <h3 class="stage-card-title">4단계 — 처음 상태로 돌아가기</h3>
+            <p class="stage-card-desc">처음 모습을 기억하고 바뀐 상태에서 스스로 조작해 처음 모습으로 되돌려 봐요.</p>
+          </div>
+          <span class="stage-card-cta">탐구 시작하기 →</span>
+        </button>
+
+        <button type="button" id="btn-select-stage-5" class="stage-select-card s5" onclick="openActivitySetup(5)">
+          <div>
+            <span class="stage-num-pill">🟣 5단계</span>
+            <h3 class="stage-card-title">5단계 — 숨겨진 수량 찾기</h3>
+            <p class="stage-card-desc">알고 있는 수량들의 관계를 생각해 숨겨진 전체, 부분, 꺼낸 수, 처음 수를 찾아봐요.</p>
+          </div>
+          <span class="stage-card-cta">탐구 시작하기 →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SETUP SCREEN -->
+    <section id="screen-setup" class="surface-card setup-card hidden" aria-label="활동 조건 설정">
+      <h2 id="setup-heading" class="setup-heading">1단계 — 두 바구니로 가르기</h2>
+      <p id="setup-sub" class="setup-sub">활동에서 사용할 전체 물건 개수와 물건 종류를 골라 봐!</p>
+
+      <!-- Stage 4 basket count option -->
+      <div id="setup-stage4-baskets-box" class="setup-section-box hidden">
+        <span class="setup-label">🧺 바구니 개수를 골라 봐</span>
+        <div class="quick-qty-chips">
+          <button type="button" class="chip-btn active" data-s4-baskets="2" onclick="setStage4BasketCount(2)">두 바구니</button>
+          <button type="button" class="chip-btn" data-s4-baskets="3" onclick="setStage4BasketCount(3)">세 바구니</button>
+        </div>
+      </div>
+
+      <!-- Stage 5 category & task type option -->
+      <div id="setup-stage5-options-box" class="setup-section-box hidden">
+        <span class="setup-label">🧩 어떤 관계를 탐구할까?</span>
+        <div class="quick-qty-chips">
+          <button type="button" class="chip-btn active" data-s5-cat="addition" onclick="setStage5Category('addition')">덧셈 관계</button>
+          <button type="button" class="chip-btn" data-s5-cat="subtraction" onclick="setStage5Category('subtraction')">뺄셈 관계</button>
+        </div>
+
+        <span class="setup-label" style="margin-top:0.35rem;">🔎 숨겨진 위치 선택</span>
+        <div id="setup-stage5-types-row" class="quick-qty-chips"></div>
+      </div>
+
+      <!-- Total quantity configuration -->
+      <div class="setup-section-box">
+        <label class="setup-label" for="setup-total-input" id="setup-total-label">전체 물건 개수 (2~30개)</label>
+        <div class="qty-picker-row">
+          <button type="button" id="btn-setup-total-minus" class="step-btn blue" aria-label="전체 개수 1 줄이기" onclick="stepSetupTotal(-1)">−</button>
+          <input
+            type="number"
+            id="setup-total-input"
+            class="qty-big-input"
+            min="2"
+            max="30"
+            value="10"
+            aria-label="전체 물건 개수 입력"
+          />
+          <button type="button" id="btn-setup-total-plus" class="step-btn blue" aria-label="전체 개수 1 늘리기" onclick="stepSetupTotal(1)">+</button>
+        </div>
+        <div id="setup-quick-chips" class="quick-qty-chips"></div>
+        <div id="setup-total-note" style="font-size:0.8rem; font-weight:800; color:#64748b;"></div>
+      </div>
+
+      <!-- Object type selection -->
+      <div class="setup-section-box">
+        <span class="setup-label">🍎 물건 종류 선택</span>
+        <div id="setup-object-pills" class="object-pills-row" role="radiogroup" aria-label="물건 종류 선택"></div>
+      </div>
+
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap; justify-content:center;">
+        <button type="button" id="btn-begin-activity" class="btn btn-primary" style="font-size:1.08rem; padding:0.72rem 1.8rem;" onclick="startConfiguredActivity()">
+          <span>✨</span>
+          <span>탐구 시작하기</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVE ACTIVITY WORKSPACE -->
+    <main id="screen-activity" class="activity-stack hidden" aria-label="수학 탐구 활동 공간">
+      <!-- AREA 2: ACTIVITY TOOLBAR (OBJECT SWITCH + RESET + RECONFIGURE) -->
+      <div class="activity-toolbar">
+        <div class="toolbar-cluster">
+          <span style="font-size:0.82rem; font-weight:900; color:#475569;">물건:</span>
+          <div id="active-object-pills" class="object-pills-row"></div>
+        </div>
+        <div class="toolbar-cluster">
+          <button type="button" id="btn-reset-activity" class="btn btn-soft" style="min-height:38px; padding:0.4rem 0.85rem; font-size:0.84rem;" onclick="resetCurrentActivity()">
+            <span>🔄</span>
+            <span>다시 시작하기</span>
+          </button>
+          <button type="button" id="btn-reconfigure-total" class="btn btn-amber" style="min-height:38px; padding:0.4rem 0.85rem; font-size:0.84rem;" onclick="returnToActivitySetup()">
+            <span>⚙️</span>
+            <span>전체 개수 다시 설정하기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STAGE 4 SAVED STARTING STATE BANNER (shown during transform/restore phases) -->
+      <section id="stage4-saved-panel" class="saved-target-card hidden" aria-label="기억한 처음 상태"></section>
+
+      <!-- STAGE 5 PROMPT -->
+      <section id="stage5-prompt-card" class="stage5-prompt-card hidden" aria-label="탐구 질문"></section>
+
+      <!-- AREA 3: HORIZONTAL MATHEMATICAL RELATIONSHIP -->
+      <section id="equation-section" class="equation-card" aria-label="수량 관계식">
+        <div id="equation-strip" class="equation-strip"></div>
+        <div id="secondary-eq-strip" class="secondary-eq-strip hidden"></div>
+      </section>
+
+      <!-- OPTIONAL PREDICTION PANEL (Stages 1, 2, 3 when Prediction Mode is ON) -->
+      <section id="prediction-panel" class="prediction-card hidden" aria-label="변화 예측하기"></section>
+
+      <!-- STAGE 2 MULTI-ACTION PREDICTION SHORTCUTS (only when Stage 2 + Prediction Mode ON + no pending prediction) -->
+      <div id="stage2-multi-predict-bar" class="activity-control-panel hidden" style="padding:0.7rem 1rem;">
+        <div style="font-size:0.86rem; font-weight:900; color:#5b21b6;">🔮 두 바구니를 동시에 바꾸는 변화도 예측해 볼까?</div>
+        <div style="display:flex; gap:0.55rem; flex-wrap:wrap; justify-content:center;">
+          <button type="button" id="btn-s2-plan-both-up" class="btn btn-purple" style="min-height:38px; font-size:0.84rem;" onclick="planStage2MultiAction(1, 1)">바구니 1 (+1), 바구니 2 (+1) 예측</button>
+          <button type="button" id="btn-s2-plan-up-down" class="btn btn-purple" style="min-height:38px; font-size:0.84rem;" onclick="planStage2MultiAction(1, -1)">바구니 1 (+1), 바구니 2 (−1) 예측</button>
+          <button type="button" id="btn-s2-plan-down-up" class="btn btn-purple" style="min-height:38px; font-size:0.84rem;" onclick="planStage2MultiAction(-1, 1)">바구니 1 (−1), 바구니 2 (+1) 예측</button>
+        </div>
+      </div>
+
+      <!-- AREA 7: ACTIVITY-SPECIFIC CONTROLS (Stages 3, 4, 5) -->
+      <section id="activity-controls-panel" class="activity-control-panel hidden" aria-label="활동 조작 영역"></section>
+
+      <!-- AREA 4: VISUAL OBJECTS & BASKETS -->
+      <section id="objects-baskets-section" aria-label="바구니와 물건">
+        <div id="baskets-grid" class="baskets-grid cols-2"></div>
+      </section>
+
+      <!-- AREA 5 & 6: PROPORTIONAL BAR MODELS (INDIVIDUAL + COMBINED) -->
+      <section id="bar-models-section" class="bars-section-card" aria-label="수량 막대 모델">
+        <div id="individual-bars-block">
+          <div class="bar-block-title">
+            <span>📊 바구니별 막대</span>
+            <span id="bar-style-indicator" style="font-family:sans-serif; font-size:0.78rem; font-weight:900; color:#64748b;">단위가 보이는 막대</span>
+          </div>
+          <div id="individual-bars-host"></div>
+        </div>
+
+        <div id="combined-bar-block">
+          <div class="bar-block-title">
+            <span>🧱 전체와 부분 막대</span>
+          </div>
+          <div id="combined-bar-host"></div>
+        </div>
+      </section>
+
+      <!-- STAGE 5 COMPLETED RELATIONSHIP FAMILY (revealed after correct confirmation + click) -->
+      <section id="stage5-family-panel" class="stage5-family-box hidden" aria-label="완성된 수량 관계"></section>
+
+      <!-- AREA 8: REFLECTION PROMPTS -->
+      <section id="reflection-prompts-section" class="prompts-card" aria-label="생각해 볼 질문">
+        <h3 class="prompts-title">💬 생각해 볼 질문</h3>
+        <div id="reflection-prompts-grid" class="prompts-grid"></div>
+      </section>
+    </main>
+
+    <!-- AREA 9: COLLAPSIBLE FACILITATOR SETTINGS PANEL -->
+    <section id="facilitator-section" class="facilitator-card" aria-label="진행자 설정">
+      <button type="button" id="btn-toggle-facilitator" class="facilitator-toggle" onclick="toggleFacilitatorPanel()">
+        <span class="facilitator-title"><span>⚙️</span><span>진행자 설정</span></span>
+        <span id="facilitator-indicator" class="facilitator-indicator">펼치기 ▼</span>
+      </button>
+
+      <div id="facilitator-body" class="facilitator-body hidden">
+        <div class="settings-toggles-grid">
+          <label class="res-toggle-item">
+            <span>실제 물건 표시</span>
+            <input type="checkbox" id="chk-show-objects" checked onchange="onFacilitatorToggleChange()" />
+          </label>
+          <label class="res-toggle-item">
+            <span>바구니별 막대 표시</span>
+            <input type="checkbox" id="chk-show-ind-bars" checked onchange="onFacilitatorToggleChange()" />
+          </label>
+          <label class="res-toggle-item">
+            <span>전체와 부분 막대 표시</span>
+            <input type="checkbox" id="chk-show-comb-bar" checked onchange="onFacilitatorToggleChange()" />
+          </label>
+          <label class="res-toggle-item">
+            <span>생각해 볼 질문 표시</span>
+            <input type="checkbox" id="chk-show-prompts" checked onchange="onFacilitatorToggleChange()" />
+          </label>
+          <label class="res-toggle-item">
+            <span>🔮 변화 예측하기 (1~3단계)</span>
+            <input type="checkbox" id="chk-prediction-mode" onchange="onFacilitatorToggleChange()" />
+          </label>
+          <label class="res-toggle-item">
+            <span>최근 변화식 표시 (3단계)</span>
+            <input type="checkbox" id="chk-recent-action" checked onchange="onFacilitatorToggleChange()" />
+          </label>
+        </div>
+
+        <div class="settings-radio-group">
+          <span class="settings-group-label">📊 막대 표현 방식</span>
+          <div class="radio-pills-row">
+            <button type="button" class="res-radio-btn active" data-bar-style="segmented" onclick="setBarStyle('segmented')">단위가 보이는 막대</button>
+            <button type="button" class="res-radio-btn" data-bar-style="labeled" onclick="setBarStyle('labeled')">숫자가 있는 막대</button>
+            <button type="button" class="res-radio-btn" data-bar-style="plain" onclick="setBarStyle('plain')">숫자가 없는 막대</button>
+          </div>
+        </div>
+
+        <div class="settings-radio-group">
+          <span class="settings-group-label">🔁 4단계 처음 상태 보기 방식</span>
+          <div class="radio-pills-row">
+            <button type="button" class="res-radio-btn active" data-s4-vis="always" onclick="setStage4Visibility('always')">처음 상태 항상 보기</button>
+            <button type="button" class="res-radio-btn" data-s4-vis="no_numbers" onclick="setStage4Visibility('no_numbers')">처음 상태 숫자 숨기기</button>
+            <button type="button" class="res-radio-btn" data-s4-vis="hidden" onclick="setStage4Visibility('hidden')">처음 상태 숨기기</button>
+          </div>
+        </div>
+
+        <div class="settings-radio-group">
+          <span class="settings-group-label">🔎 5단계 숨겨진 수량 단서 설정</span>
+          <div class="radio-pills-row">
+            <button type="button" class="res-radio-btn active" data-s5-clue="minimal" onclick="setStage5ClueMode('minimal')">숨겨진 수량 단서 최소화 (기본)</button>
+            <button type="button" class="res-radio-btn" data-s5-clue="supported" onclick="setStage5ClueMode('supported')">수량 관계 단서 제공</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const OBJECT_TYPES = [
+      { id: 'apple', nameKo: '사과', emoji: '🍎' },
+      { id: 'strawberry', nameKo: '딸기', emoji: '🍓' },
+      { id: 'cookie', nameKo: '쿠키', emoji: '🍪' },
+      { id: 'star', nameKo: '별', emoji: '⭐' },
+      { id: 'bear', nameKo: '곰돌이', emoji: '🧸' }
+    ];
+
+    const STAGE_META = {
+      1: { title: '1단계 — 두 바구니로 가르기', short: '1단계: 두 바구니', defaultTotal: 10, minTotal: 2 },
+      2: { title: '2단계 — 세 바구니로 가르기', short: '2단계: 세 바구니', defaultTotal: 12, minTotal: 3 },
+      3: { title: '3단계 — 꺼내고 다시 모으기', short: '3단계: 꺼내고 모으기', defaultTotal: 10, minTotal: 2 },
+      4: { title: '4단계 — 처음 상태로 돌아가기', short: '4단계: 처음 상태 복원', defaultTotal: 10, minTotal: 2 },
+      5: { title: '5단계 — 숨겨진 수량 찾기', short: '5단계: 숨겨진 수량', defaultTotal: 10, minTotal: 2 }
+    };
+
+    const STAGE5_TYPES = {
+      addition: [
+        { id: 'add_whole', label: '전체 찾기 (? = A + B)' },
+        { id: 'add_part1', label: '첫째 부분 찾기 (T = ? + B)' },
+        { id: 'add_part2', label: '둘째 부분 찾기 (T = A + ?)' },
+        { id: 'add_three', label: '세 바구니 중 하나 찾기 (T = A + B + C)' }
+      ],
+      subtraction: [
+        { id: 'sub_remaining', label: '남은 수 찾기 (T − R = ?)' },
+        { id: 'sub_removed', label: '꺼낸 수 찾기 (T − ? = S)' },
+        { id: 'sub_initial', label: '처음 수 찾기 (? − R = S)' }
+      ]
+    };
+
+    const REFLECTION_PROMPTS = {
+      1: [
+        '바구니 1에 물건이 하나 더 들어가면 바구니 2는 어떻게 될까?',
+        '바구니 1의 물건이 두 개 줄어들면 바구니 2는 어떻게 변할까?',
+        '두 바구니의 물건 개수가 변해도 전체 개수는 왜 그대로일까?',
+        '바구니 1이 늘어난 만큼 바구니 2도 변할까?',
+        '두 바구니의 물건 개수가 같아지게 할 수 있을까?'
+      ],
+      2: [
+        '바구니 1과 바구니 2에 각각 하나씩 더 넣으면 바구니 3은 어떻게 변할까?',
+        '바구니 1에 하나를 더 넣고 바구니 2에서 하나를 빼면 바구니 3은 어떻게 될까?',
+        '바구니 3의 개수를 그대로 유지하면서 다른 두 바구니의 개수를 바꿀 수 있을까?',
+        '세 바구니의 물건 개수는 모두 변할 수 있는데 전체 개수는 왜 그대로일까?'
+      ],
+      3: [
+        '물건을 하나 꺼내면 남아 있는 물건은 어떻게 변할까?',
+        '꺼낸 물건을 다시 넣으면 어떤 일이 일어날까?',
+        '처음 상태로 돌아가려면 무엇을 해야 할까?',
+        '10에서 4를 빼서 6이 되었다면, 6에서 다시 10으로 돌아가려면 어떻게 해야 할까?',
+        '덧셈과 뺄셈은 어떤 관계가 있을까?'
+      ],
+      4: [
+        '바뀐 상태에서 처음 상태로 돌아가려면 어떤 바구니를 어떻게 바꾸어야 할까?',
+        '한 바구니의 개수를 바꾸면 다른 바구니는 어떻게 함께 달라질까?',
+        '처음 상태로 돌아가는 방법이 한 가지만 있을까, 여러 가지일까?',
+        '전체 개수는 그대로인데 왜 바구니 안의 모습은 달라졌을까?'
+      ],
+      5: [
+        '알고 있는 수량들과 숨겨진 수량은 어떤 관계가 있을까?',
+        '전체와 한 부분을 알면 나머지 부분은 어떻게 생각할 수 있을까?',
+        '꺼낸 개수와 남은 개수를 알면 처음에 있던 개수는 어떻게 알 수 있을까?',
+        '내가 생각한 개수가 맞는지 다른 식으로도 확인해 볼 수 있을까?'
+      ]
+    };
+
+    const BAR_STYLE_LABELS = {
+      segmented: '단위가 보이는 막대',
+      labeled: '숫자가 있는 막대',
+      plain: '숫자가 없는 막대'
+    };
+
+    // Single source of truth (runtime memory only — NO localStorage/sessionStorage/cookies)
+    const appState = {
+      screen: 'home', // 'home' | 'setup' | 'activity'
+      activity: 1, // 1..5
+      phase: 'explore', // Stage 4: 'prepare' | 'transform_manual' | 'restore' | 'restored'; Stage 5: 'solve' | 'solved'
+      total: 10,
+      parts: [5, 5], // Stages 1,2,4: basket counts; Stage 3: [remaining, removed]
+      objectType: 'apple',
+      objects: [], // [{ id: 'obj-1', location: 0|1|2 }]
+      justArrivedObjectId: null,
+
+      // Setup selections
+      setupTotal: 10,
+      stage4BasketCount: 2,
+      stage5Category: 'addition',
+      stage5TaskType: 'add_part2',
+
+      // Stage 3 state
+      stage3ExprView: 'both', // 'add' | 'sub' | 'both'
+      stage3HasRemovedBefore: false,
+      stage3RecentActionExpr: null,
+      stage3RestoredNotice: false,
+
+      // Stage 4 state
+      savedInitialState: null, // immutable snapshot: { total, basketCount, parts: [...] }
+      stage4Feedback: null, // { type: 'success'|'info', text }
+      stage4PeekVisible: false,
+
+      // Stage 5 state
+      unknownTask: null, // { category, type, total, parts, unknownRole, unknownIndex, answer, prompt }
+      studentAnswer: 0,
+      stage5Feedback: null,
+      stage5ShowRelations: false,
+
+      // Prediction mode state (Stages 1, 2, 3)
+      pendingPrediction: null, // { planText, promptText, targetLabel, deltaFn, getExpectedAfter, predictedInput }
+      predictionResultFeedback: null, // { matched, predicted, actual, text }
+
+      facilitatorOpen: false,
+      settings: {
+        showObjects: true,
+        showIndividualBars: true,
+        showCombinedBar: true,
+        barStyle: 'segmented', // 'segmented' | 'labeled' | 'plain'
+        showPrompts: true,
+        predictionMode: false,
+        showRecentActionExpr: true,
+        stage4Visibility: 'always', // 'always' | 'no_numbers' | 'hidden'
+        stage5ClueMode: 'minimal' // 'minimal' | 'supported'
+      }
+    };
+
+    function getObjectMeta(id = appState.objectType) {
+      return OBJECT_TYPES.find((o) => o.id === id) || OBJECT_TYPES[0];
+    }
+
+    function prefersReducedMotion() {
+      return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function createNearBalancedParts(total, count) {
+      const base = Math.floor(total / count);
+      const rem = total % count;
+      const parts = [];
+      for (let i = 0; i < count; i++) {
+        parts.push(base + (i < rem ? 1 : 0));
+      }
+      return parts;
+    }
+
+    function buildObjectsFromParts(parts) {
+      const objs = [];
+      let idx = 1;
+      parts.forEach((cnt, loc) => {
+        for (let k = 0; k < cnt; k++) {
+          objs.push({ id: `obj-${idx++}`, location: loc });
+        }
+      });
+      return objs;
+    }
+
+    // Mathematical Invariant Validator (Sections 57 & 59)
+    function validateState() {
+      if (appState.screen !== 'activity') return true;
+      const act = appState.activity;
+      if (act === 5) {
+        const t = appState.unknownTask;
+        if (!t) return true;
+        if (t.category === 'addition') {
+          const sum = t.parts.reduce((a, b) => a + b, 0);
+          if (sum !== t.total || t.parts.some((p) => p < 1)) throw new Error('Stage 5 addition invariant violated');
+        } else {
+          if (t.parts[0] + t.parts[1] !== t.total || t.parts[0] < 1 || t.parts[1] < 1) {
+            throw new Error('Stage 5 subtraction invariant violated');
+          }
+        }
+        return true;
+      }
+
+      const sumParts = appState.parts.reduce((a, b) => a + b, 0);
+      if (sumParts !== appState.total) {
+        throw new Error(`Conservation violated: sum(${appState.parts}) !== ${appState.total}`);
+      }
+
+      if (act === 1 || act === 2 || act === 4) {
+        if (appState.parts.some((p) => p < 1)) {
+          throw new Error(`Minimum-1 invariant violated: ${JSON.stringify(appState.parts)}`);
+        }
+      } else if (act === 3) {
+        if (appState.parts.some((p) => p < 0)) {
+          throw new Error(`Non-negative invariant violated: ${JSON.stringify(appState.parts)}`);
+        }
+      }
+
+      // Verify exact object identity & conservation
+      if (appState.objects.length !== appState.total) {
+        throw new Error(`Object count mismatch: ${appState.objects.length} !== ${appState.total}`);
+      }
+      const seen = new Set();
+      const locCounts = Array(appState.parts.length).fill(0);
+      for (const o of appState.objects) {
+        if (!o.id || seen.has(o.id)) throw new Error(`Duplicate object ID: ${o.id}`);
+        seen.add(o.id);
+        if (o.location < 0 || o.location >= appState.parts.length) {
+          throw new Error(`Invalid object location: ${o.location}`);
+        }
+        locCounts[o.location] += 1;
+      }
+      for (let i = 0; i < appState.parts.length; i++) {
+        if (locCounts[i] !== appState.parts[i]) {
+          throw new Error(`Object location count mismatch at ${i}: ${locCounts[i]} !== ${appState.parts[i]}`);
+        }
+      }
+      return true;
+    }
+
+    // Visual Transfer Animation (Non-blocking, preserves exact object identity)
+    function animateSingleObjectTransfer(fromLoc, toLoc, onMutateState) {
+      let startRect = null;
+      const srcEl = document.querySelector(`.basket-card[data-loc="${fromLoc}"] .object-token:last-child`);
+      if (srcEl && appState.settings.showObjects && !prefersReducedMotion()) {
+        startRect = srcEl.getBoundingClientRect();
+      }
+
+      const movedObj = onMutateState();
+      if (!movedObj) return false;
+
+      validateState();
+      appState.justArrivedObjectId = movedObj.id;
+      renderActivity();
+      appState.justArrivedObjectId = null;
+
+      if (startRect && appState.settings.showObjects && !prefersReducedMotion()) {
+        const destEl = document.querySelector(`.object-token[data-obj-id="${movedObj.id}"]`);
+        if (destEl) {
+          const endRect = destEl.getBoundingClientRect();
+          const ghost = document.createElement('div');
+          ghost.className = 'flying-transfer-token';
+          ghost.textContent = getObjectMeta().emoji;
+          ghost.style.left = `${startRect.left}px`;
+          ghost.style.top = `${startRect.top}px`;
+          document.body.appendChild(ghost);
+          requestAnimationFrame(() => {
+            const dx = endRect.left - startRect.left;
+            const dy = endRect.top - startRect.top;
+            ghost.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
+            ghost.style.opacity = '0.2';
+          });
+          setTimeout(() => {
+            if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+          }, 260);
+        }
+      }
+      return true;
+    }
+
+    function transferObjectLocation(fromLoc, toLoc) {
+      let candidateIdx = -1;
+      for (let i = appState.objects.length - 1; i >= 0; i--) {
+        if (appState.objects[i].location === fromLoc) {
+          candidateIdx = i;
+          break;
+        }
+      }
+      if (candidateIdx === -1) return null;
+      const obj = appState.objects[candidateIdx];
+      obj.location = toLoc;
+      appState.objects.splice(candidateIdx, 1);
+      appState.objects.push(obj);
+      return obj;
+    }
+
+    // =========================================================================
+    // NAVIGATION & SETUP
+    // =========================================================================
+    function goToHomeScreen() {
+      appState.screen = 'home';
+      appState.pendingPrediction = null;
+      appState.predictionResultFeedback = null;
+      renderScreenVisibility();
+    }
+
+    function getSetupMinTotal() {
+      const act = appState.activity;
+      if (act === 2) return 3;
+      if (act === 4) return appState.stage4BasketCount === 3 ? 3 : 2;
+      if (act === 5 && appState.stage5Category === 'addition' && appState.stage5TaskType === 'add_three') {
+        return 3;
+      }
+      return 2;
+    }
+
+    function openActivitySetup(activityNum) {
+      appState.activity = activityNum;
+      appState.screen = 'setup';
+      appState.pendingPrediction = null;
+      appState.predictionResultFeedback = null;
+      const meta = STAGE_META[activityNum];
+      appState.setupTotal = Math.max(getSetupMinTotal(), meta.defaultTotal);
+      renderSetupScreen();
+      renderScreenVisibility();
+    }
+
+    function returnToActivitySetup() {
+      appState.screen = 'setup';
+      appState.pendingPrediction = null;
+      appState.predictionResultFeedback = null;
+      appState.setupTotal = Math.max(getSetupMinTotal(), appState.total);
+      renderSetupScreen();
+      renderScreenVisibility();
+    }
+
+    function setStage4BasketCount(cnt) {
+      appState.stage4BasketCount = cnt === 3 ? 3 : 2;
+      appState.setupTotal = Math.max(getSetupMinTotal(), appState.setupTotal);
+      if (cnt === 3 && appState.setupTotal < 4) appState.setupTotal = 12;
+      renderSetupScreen();
+    }
+
+    function setStage5Category(cat) {
+      appState.stage5Category = cat === 'subtraction' ? 'subtraction' : 'addition';
+      appState.stage5TaskType = STAGE5_TYPES[appState.stage5Category][0].id;
+      appState.setupTotal = Math.max(getSetupMinTotal(), appState.setupTotal);
+      renderSetupScreen();
+    }
+
+    function setStage5TaskType(typeId) {
+      appState.stage5TaskType = typeId;
+      appState.setupTotal = Math.max(getSetupMinTotal(), appState.setupTotal);
+      renderSetupScreen();
+    }
+
+    function stepSetupTotal(delta) {
+      const minT = getSetupMinTotal();
+      appState.setupTotal = Math.max(minT, Math.min(30, appState.setupTotal + delta));
+      renderSetupScreen();
+    }
+
+    function setSetupTotalDirect(val) {
+      const minT = getSetupMinTotal();
+      const parsed = Math.round(Number(val));
+      if (!Number.isFinite(parsed)) return;
+      appState.setupTotal = Math.max(minT, Math.min(30, parsed));
+      renderSetupScreen();
+    }
+
+    function setObjectType(typeId) {
+      if (!OBJECT_TYPES.some((o) => o.id === typeId)) return;
+      appState.objectType = typeId;
+      document.getElementById('header-brand-icon').textContent = getObjectMeta(typeId).emoji;
+      if (appState.screen === 'setup') renderSetupScreen();
+      else if (appState.screen === 'activity') renderActivity();
+    }
+
+    function renderSetupScreen() {
+      const act = appState.activity;
+      const minT = getSetupMinTotal();
+      if (appState.setupTotal < minT) appState.setupTotal = minT;
+
+      document.getElementById('setup-heading').textContent = STAGE_META[act].title;
+      document.getElementById('setup-stage4-baskets-box').classList.toggle('hidden', act !== 4);
+      document.getElementById('setup-stage5-options-box').classList.toggle('hidden', act !== 5);
+
+      if (act === 4) {
+        document.querySelectorAll('[data-s4-baskets]').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.s4Baskets) === appState.stage4BasketCount);
+        });
+      }
+
+      if (act === 5) {
+        document.querySelectorAll('[data-s5-cat]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.s5Cat === appState.stage5Category);
+        });
+        const typesHost = document.getElementById('setup-stage5-types-row');
+        typesHost.innerHTML = '';
+        STAGE5_TYPES[appState.stage5Category].forEach((t) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-btn ${appState.stage5TaskType === t.id ? 'active' : ''}`;
+          btn.textContent = t.label;
+          btn.onclick = () => setStage5TaskType(t.id);
+          typesHost.appendChild(btn);
+        });
+      }
+
+      document.getElementById('setup-total-label').textContent = `전체 물건 개수 (${minT}~30개)`;
+      const inp = document.getElementById('setup-total-input');
+      inp.min = String(minT);
+      inp.max = '30';
+      inp.value = String(appState.setupTotal);
+      document.getElementById('btn-setup-total-minus').disabled = appState.setupTotal <= minT;
+      document.getElementById('btn-setup-total-plus').disabled = appState.setupTotal >= 30;
+
+      const quickHost = document.getElementById('setup-quick-chips');
+      quickHost.innerHTML = '';
+      [minT, 6, 8, 10, 12, 15, 20, 24, 30]
+        .filter((v, i, arr) => v >= minT && v <= 30 && arr.indexOf(v) === i)
+        .forEach((n) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-btn ${appState.setupTotal === n ? 'active' : ''}`;
+          btn.textContent = `${n}개`;
+          btn.onclick = () => setSetupTotalDirect(n);
+          quickHost.appendChild(btn);
+        });
+
+      const noteEl = document.getElementById('setup-total-note');
+      if (act === 4 && appState.setupTotal === appState.stage4BasketCount) {
+        noteEl.textContent = `참고: 전체가 ${appState.stage4BasketCount}개이면 모든 바구니에 1개씩만 들어갈 수 있어요. 상태를 바꾸려면 ${appState.stage4BasketCount + 1}개 이상을 추천해요.`;
+      } else {
+        noteEl.textContent = '';
+      }
+
+      renderObjectPillsInto('setup-object-pills');
+    }
+
+    function renderObjectPillsInto(containerId) {
+      const host = document.getElementById(containerId);
+      if (!host) return;
+      host.innerHTML = '';
+      OBJECT_TYPES.forEach((o) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `obj-pill-btn ${appState.objectType === o.id ? 'active' : ''}`;
+        btn.setAttribute('data-obj-type', o.id);
+        btn.innerHTML = `<span>${o.emoji}</span><span>${o.nameKo}</span>`;
+        btn.onclick = () => setObjectType(o.id);
+        host.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // INITIALIZE EACH STAGE
+    // =========================================================================
+    function startConfiguredActivity(overrides = null) {
+      if (overrides) {
+        if (overrides.activity) appState.activity = overrides.activity;
+        if (overrides.total !== undefined) appState.setupTotal = overrides.total;
+        if (overrides.stage4BasketCount) appState.stage4BasketCount = overrides.stage4BasketCount;
+        if (overrides.stage5Category) appState.stage5Category = overrides.stage5Category;
+        if (overrides.stage5TaskType) appState.stage5TaskType = overrides.stage5TaskType;
+      }
+
+      const act = appState.activity;
+      const minT = getSetupMinTotal();
+      appState.total = Math.max(minT, Math.min(30, Math.round(Number(appState.setupTotal) || minT)));
+      appState.screen = 'activity';
+      appState.pendingPrediction = null;
+      appState.predictionResultFeedback = null;
+
+      if (act === 1) {
+        appState.phase = 'explore';
+        appState.parts = createNearBalancedParts(appState.total, 2);
+        appState.objects = buildObjectsFromParts(appState.parts);
+      } else if (act === 2) {
+        appState.phase = 'explore';
+        appState.parts = createNearBalancedParts(appState.total, 3);
+        appState.objects = buildObjectsFromParts(appState.parts);
+      } else if (act === 3) {
+        appState.phase = 'explore';
+        appState.parts = [appState.total, 0]; // [remaining, removed]
+        appState.objects = buildObjectsFromParts(appState.parts);
+        appState.stage3HasRemovedBefore = false;
+        appState.stage3RecentActionExpr = null;
+        appState.stage3RestoredNotice = false;
+      } else if (act === 4) {
+        appState.phase = 'prepare';
+        appState.parts = createNearBalancedParts(appState.total, appState.stage4BasketCount);
+        appState.objects = buildObjectsFromParts(appState.parts);
+        appState.savedInitialState = null;
+        appState.stage4Feedback = null;
+        appState.stage4PeekVisible = false;
+      } else if (act === 5) {
+        generateStage5Task(overrides?.customTask || null);
+      }
+
+      validateState();
+      renderScreenVisibility();
+      renderActivity();
+    }
+
+    function resetCurrentActivity() {
+      // Section 55: In Stage 4, resetting discards restoration task & restarts activity setup/prepare cleanly (never auto-solves!)
+      startConfiguredActivity();
+    }
+
+    // =========================================================================
+    // STAGE 1 & STAGE 2 & STAGE 4 BASKET ACTIONS
+    // =========================================================================
+    function applyTwoBasketDelta(deltaA, { animate = true } = {}) {
+      const nextA = appState.parts[0] + deltaA;
+      const nextB = appState.total - nextA;
+      if (nextA < 1 || nextB < 1) return false;
+
+      const fromLoc = deltaA > 0 ? 1 : 0;
+      const toLoc = deltaA > 0 ? 0 : 1;
+
+      const mutate = () => {
+        appState.parts = [nextA, nextB];
+        return transferObjectLocation(fromLoc, toLoc);
+      };
+
+      if (animate) return animateSingleObjectTransfer(fromLoc, toLoc, mutate);
+      const moved = mutate();
+      validateState();
+      renderActivity();
+      return Boolean(moved);
+    }
+
+    function applyThreeBasketDelta(deltaA, deltaB, { animate = true } = {}) {
+      const nextA = appState.parts[0] + deltaA;
+      const nextB = appState.parts[1] + deltaB;
+      const nextC = appState.total - nextA - nextB;
+      if (nextA < 1 || nextB < 1 || nextC < 1) return false;
+
+      // Single-step transfer animation when only one basket changes
+      if (animate && Math.abs(deltaA) + Math.abs(deltaB) === 1) {
+        const fromLoc = deltaA > 0 || deltaB > 0 ? 2 : deltaA < 0 ? 0 : 1;
+        const toLoc = deltaA > 0 ? 0 : deltaB > 0 ? 1 : 2;
+        return animateSingleObjectTransfer(fromLoc, toLoc, () => {
+          appState.parts = [nextA, nextB, nextC];
+          return transferObjectLocation(fromLoc, toLoc);
+        });
+      }
+
+      // Multi-step valid transfer preserving object identities
+      let remA = deltaA;
+      let remB = deltaB;
+      while (remA > 0) { transferObjectLocation(2, 0); remA -= 1; }
+      while (remA < 0) { transferObjectLocation(0, 2); remA += 1; }
+      while (remB > 0) { transferObjectLocation(2, 1); remB -= 1; }
+      while (remB < 0) { transferObjectLocation(1, 2); remB += 1; }
+      appState.parts = [nextA, nextB, nextC];
+      validateState();
+      renderActivity();
+      return true;
+    }
+
+    function handlePartStep(basketIdx, delta) {
+      if (appState.pendingPrediction) return false;
+      const act = appState.activity;
+
+      // Prediction Mode interception for Stages 1 & 2
+      if ((act === 1 || act === 2) && appState.settings.predictionMode) {
+        if (act === 1) {
+          const nextA = appState.parts[0] + delta;
+          const nextB = appState.total - nextA;
+          if (nextA < 1 || nextB < 1) return false;
+          openPrediction({
+            planText: delta > 0 ? '바구니 1에 물건을 하나 더 넣을 거야.' : '바구니 1에서 물건을 하나 뺄 거야.',
+            promptText: '바구니 2에는 몇 개가 남을까?',
+            targetLabel: '바구니 2',
+            expectedValue: nextB,
+            execute: () => applyTwoBasketDelta(delta)
+          });
+          return true;
+        }
+        if (act === 2) {
+          const dA = basketIdx === 0 ? delta : 0;
+          const dB = basketIdx === 1 ? delta : 0;
+          const nextA = appState.parts[0] + dA;
+          const nextB = appState.parts[1] + dB;
+          const nextC = appState.total - nextA - nextB;
+          if (nextA < 1 || nextB < 1 || nextC < 1) return false;
+          const bName = basketIdx === 0 ? '바구니 1' : '바구니 2';
+          openPrediction({
+            planText: delta > 0 ? `${bName}에 물건을 하나 더 넣을 거야.` : `${bName}에서 물건을 하나 뺄 거야.`,
+            promptText: `${bName}에 ${delta > 0 ? '하나를 더 넣으면' : '하나를 빼면'} 바구니 3은 몇 개가 될까?`,
+            targetLabel: '바구니 3',
+            expectedValue: nextC,
+            execute: () => applyThreeBasketDelta(dA, dB)
+          });
+          return true;
+        }
+      }
+
+      appState.predictionResultFeedback = null;
+      if (act === 4) appState.stage4Feedback = null;
+
+      if (appState.parts.length === 2) {
+        return applyTwoBasketDelta(delta);
+      }
+      return applyThreeBasketDelta(basketIdx === 0 ? delta : 0, basketIdx === 1 ? delta : 0);
+    }
+
+    function planStage2MultiAction(dA, dB) {
+      if (appState.activity !== 2 || !appState.settings.predictionMode || appState.pendingPrediction) return false;
+      const nextA = appState.parts[0] + dA;
+      const nextB = appState.parts[1] + dB;
+      const nextC = appState.total - nextA - nextB;
+      if (nextA < 1 || nextB < 1 || nextC < 1) return false;
+
+      const txtA = dA > 0 ? '하나 더 넣고' : '하나 빼고';
+      const txtB = dB > 0 ? '하나 더 넣을 거야.' : '하나 뺄 거야.';
+      openPrediction({
+        planText: `바구니 1에 ${txtA}, 바구니 2에 ${txtB}`,
+        promptText: '바구니 3은 몇 개가 될까?',
+        targetLabel: '바구니 3',
+        expectedValue: nextC,
+        execute: () => applyThreeBasketDelta(dA, dB, { animate: false })
+      });
+      return true;
+    }
+
+    // =========================================================================
+    // STAGE 3: REMOVE & RESTORE INVERSE ACTIONS
+    // =========================================================================
+    function applyStage3Delta(isRemove) {
+      const [rem, removed] = appState.parts;
+      if (isRemove && rem <= 0) return false;
+      if (!isRemove && removed <= 0) return false;
+
+      const nextRem = isRemove ? rem - 1 : rem + 1;
+      const nextRemoved = isRemove ? removed + 1 : removed - 1;
+      const fromLoc = isRemove ? 0 : 1;
+      const toLoc = isRemove ? 1 : 0;
+
+      if (isRemove) {
+        appState.stage3HasRemovedBefore = true;
+        appState.stage3RecentActionExpr = `${rem} − 1 = ${nextRem}`;
+        appState.stage3RestoredNotice = false;
+      } else {
+        appState.stage3RecentActionExpr = `${rem} + 1 = ${nextRem}`;
+        appState.stage3RestoredNotice = appState.stage3HasRemovedBefore && nextRemoved === 0;
+      }
+
+      return animateSingleObjectTransfer(fromLoc, toLoc, () => {
+        appState.parts = [nextRem, nextRemoved];
+        return transferObjectLocation(fromLoc, toLoc);
+      });
+    }
+
+    function stage3RemoveOne() {
+      if (appState.activity !== 3 || appState.pendingPrediction) return false;
+      if (appState.parts[0] <= 0) return false;
+      if (appState.settings.predictionMode) {
+        const nextRem = appState.parts[0] - 1;
+        openPrediction({
+          planText: '남아 있는 물건에서 하나를 꺼낼 거야.',
+          promptText: '남아 있는 물건은 몇 개가 될까?',
+          targetLabel: '남아 있는 물건',
+          expectedValue: nextRem,
+          execute: () => applyStage3Delta(true)
+        });
+        return true;
+      }
+      appState.predictionResultFeedback = null;
+      return applyStage3Delta(true);
+    }
+
+    function stage3RestoreOne() {
+      if (appState.activity !== 3 || appState.pendingPrediction) return false;
+      if (appState.parts[1] <= 0) return false;
+      if (appState.settings.predictionMode) {
+        const nextRem = appState.parts[0] + 1;
+        openPrediction({
+          planText: '꺼낸 물건에서 하나를 다시 넣을 거야.',
+          promptText: '남아 있는 물건은 몇 개가 될까?',
+          targetLabel: '남아 있는 물건',
+          expectedValue: nextRem,
+          execute: () => applyStage3Delta(false)
+        });
+        return true;
+      }
+      appState.predictionResultFeedback = null;
+      return applyStage3Delta(false);
+    }
+
+    function setStage3ExprView(view) {
+      appState.stage3ExprView = view;
+      renderActivity();
+    }
+
+    // =========================================================================
+    // STAGE 4: REVERSIBLE MATHEMATICAL ACTIONS
+    // =========================================================================
+    function stage4CanTransform() {
+      return appState.total > appState.parts.length;
+    }
+
+    function stage4SaveStartingState() {
+      if (appState.activity !== 4) return false;
+      if (!stage4CanTransform()) {
+        appState.stage4Feedback = {
+          type: 'info',
+          text: `전체 개수가 ${appState.parts.length}개일 때는 다른 모습으로 바꿀 수 없어. 전체 개수를 ${appState.parts.length + 1}개 이상으로 설정해 봐!`
+        };
+        renderActivity();
+        return false;
+      }
+      appState.savedInitialState = {
+        total: appState.total,
+        basketCount: appState.parts.length,
+        parts: [...appState.parts]
+      };
+      appState.phase = 'choose_transform';
+      appState.stage4Feedback = null;
+      appState.stage4PeekVisible = false;
+      renderActivity();
+      return true;
+    }
+
+    function stage4BeginManualTransform() {
+      if (appState.activity !== 4 || !appState.savedInitialState) return false;
+      appState.phase = 'transform_manual';
+      appState.stage4Feedback = null;
+      renderActivity();
+      return true;
+    }
+
+    function stage4FinishManualTransform() {
+      if (appState.activity !== 4 || !appState.savedInitialState) return false;
+      const same = appState.parts.every((v, i) => v === appState.savedInitialState.parts[i]);
+      if (same) {
+        appState.stage4Feedback = {
+          type: 'info',
+          text: '바구니 개수를 처음 모습과 다르게 바꾼 뒤 복원 활동을 시작해 봐!'
+        };
+        renderActivity();
+        return false;
+      }
+      appState.phase = 'restore';
+      appState.stage4Feedback = null;
+      appState.stage4PeekVisible = false;
+      renderActivity();
+      return true;
+    }
+
+    function stage4AutoTransform(explicitTargetParts = null) {
+      if (appState.activity !== 4 || !appState.savedInitialState) return false;
+      if (!stage4CanTransform()) return false;
+
+      const orig = appState.savedInitialState.parts;
+      const k = orig.length;
+      let target = null;
+
+      if (Array.isArray(explicitTargetParts) && explicitTargetParts.length === k) {
+        const sum = explicitTargetParts.reduce((a, b) => a + b, 0);
+        if (sum === appState.total && explicitTargetParts.every((p) => p >= 1)) {
+          target = [...explicitTargetParts];
+        }
+      }
+
+      if (!target) {
+        const candidates = [];
+        if (k === 2) {
+          for (let a = 1; a <= appState.total - 1; a++) {
+            if (a !== orig[0]) candidates.push([a, appState.total - a]);
+          }
+        } else {
+          for (let a = 1; a <= appState.total - 2; a++) {
+            for (let b = 1; b <= appState.total - a - 1; b++) {
+              const c = appState.total - a - b;
+              if (c >= 1 && (a !== orig[0] || b !== orig[1] || c !== orig[2])) {
+                candidates.push([a, b, c]);
+              }
+            }
+          }
+        }
+        if (candidates.length === 0) return false;
+        // Prefer a clear noticeable transformation (distance >= 2 if available)
+        const notable = candidates.filter((cand) => {
+          const dist = cand.reduce((acc, v, i) => acc + Math.abs(v - orig[i]), 0);
+          return dist >= 4;
+        });
+        const pool = notable.length > 0 ? notable : candidates;
+        target = pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      // Apply valid transformation preserving exact object conservation
+      if (k === 2) {
+        const deltaA = target[0] - appState.parts[0];
+        let rem = deltaA;
+        while (rem > 0) { transferObjectLocation(1, 0); rem -= 1; }
+        while (rem < 0) { transferObjectLocation(0, 1); rem += 1; }
+        appState.parts = [...target];
+      } else {
+        applyThreeBasketDelta(target[0] - appState.parts[0], target[1] - appState.parts[1], { animate: false });
+      }
+
+      appState.phase = 'restore';
+      appState.stage4Feedback = null;
+      appState.stage4PeekVisible = false;
+      validateState();
+      renderActivity();
+      return true;
+    }
+
+    function stage4CheckRestoration() {
+      if (appState.activity !== 4 || !appState.savedInitialState) return false;
+      const matchesAll = appState.parts.every((v, i) => v === appState.savedInitialState.parts[i]);
+      if (matchesAll) {
+        appState.phase = 'restored';
+        appState.stage4Feedback = { type: 'success', text: '처음 모습으로 돌아왔어!' };
+      } else {
+        appState.stage4Feedback = { type: 'info', text: '처음 모습과 지금 모습을 비교해 봐.' };
+      }
+      renderActivity();
+      return matchesAll;
+    }
+
+    function stage4TogglePeek() {
+      appState.stage4PeekVisible = !appState.stage4PeekVisible;
+      renderActivity();
+    }
+
+    // =========================================================================
+    // STAGE 5: REASONING ABOUT UNKNOWN QUANTITIES (STRICT NON-LEAKAGE)
+    // =========================================================================
+    function generateStage5Task(customTask = null) {
+      appState.phase = 'solve';
+      appState.studentAnswer = 0;
+      appState.stage5Feedback = null;
+      appState.stage5ShowRelations = false;
+
+      if (customTask) {
+        appState.total = customTask.total;
+        appState.stage5Category = customTask.category;
+        appState.stage5TaskType = customTask.type;
+        appState.unknownTask = { ...customTask, parts: [...customTask.parts] };
+        validateState();
+        return;
+      }
+
+      const T = appState.total;
+      const cat = appState.stage5Category;
+      const type = appState.stage5TaskType;
+
+      if (cat === 'addition') {
+        if (type === 'add_three') {
+          const safeT = Math.max(3, T);
+          appState.total = safeT;
+          const a = Math.floor(Math.random() * (safeT - 2)) + 1;
+          const b = Math.floor(Math.random() * (safeT - a - 1)) + 1;
+          const c = safeT - a - b;
+          const parts = [a, b, c];
+          const unknownIndex = Math.floor(Math.random() * 3); // 0, 1, or 2 — not always last!
+          appState.unknownTask = {
+            category: 'addition',
+            type: 'add_three',
+            total: safeT,
+            parts,
+            unknownRole: 'part',
+            unknownIndex,
+            answer: parts[unknownIndex],
+            prompt: `전체가 ${safeT}개일 때, 숨겨진 바구니 ${unknownIndex + 1}에는 몇 개가 들어 있을까?`
+          };
+        } else {
+          const safeT = Math.max(2, T);
+          appState.total = safeT;
+          const a = Math.floor(Math.random() * (safeT - 1)) + 1;
+          const b = safeT - a;
+          if (type === 'add_whole') {
+            appState.unknownTask = {
+              category: 'addition',
+              type: 'add_whole',
+              total: safeT,
+              parts: [a, b],
+              unknownRole: 'whole',
+              unknownIndex: -1,
+              answer: safeT,
+              prompt: '두 바구니의 물건을 모두 모으면 몇 개가 될까?'
+            };
+          } else if (type === 'add_part1') {
+            appState.unknownTask = {
+              category: 'addition',
+              type: 'add_part1',
+              total: safeT,
+              parts: [a, b],
+              unknownRole: 'part',
+              unknownIndex: 0,
+              answer: a,
+              prompt: `전체가 ${safeT}개이고 바구니 2에 ${b}개가 있어. 바구니 1에는 몇 개가 있을까?`
+            };
+          } else {
+            appState.unknownTask = {
+              category: 'addition',
+              type: 'add_part2',
+              total: safeT,
+              parts: [a, b],
+              unknownRole: 'part',
+              unknownIndex: 1,
+              answer: b,
+              prompt: `전체가 ${safeT}개이고 바구니 1에 ${a}개가 있어. 바구니 2에는 몇 개가 있을까?`
+            };
+          }
+        }
+      } else {
+        // Subtraction relationship (positive removed and positive remaining)
+        const safeT = Math.max(2, T);
+        appState.total = safeT;
+        const removed = Math.floor(Math.random() * (safeT - 1)) + 1;
+        const remaining = safeT - removed;
+        if (type === 'sub_remaining') {
+          appState.unknownTask = {
+            category: 'subtraction',
+            type: 'sub_remaining',
+            total: safeT,
+            parts: [remaining, removed], // [S, R]
+            unknownRole: 'remaining',
+            unknownIndex: 0,
+            answer: remaining,
+            prompt: `처음에 ${safeT}개가 있었어. ${removed}개를 꺼내면 몇 개가 남을까?`
+          };
+        } else if (type === 'sub_removed') {
+          appState.unknownTask = {
+            category: 'subtraction',
+            type: 'sub_removed',
+            total: safeT,
+            parts: [remaining, removed],
+            unknownRole: 'removed',
+            unknownIndex: 1,
+            answer: removed,
+            prompt: `처음에 ${safeT}개가 있었는데 지금 ${remaining}개가 남아 있어. 몇 개를 꺼낸 걸까?`
+          };
+        } else {
+          appState.unknownTask = {
+            category: 'subtraction',
+            type: 'sub_initial',
+            total: safeT,
+            parts: [remaining, removed],
+            unknownRole: 'initial',
+            unknownIndex: -1,
+            answer: safeT,
+            prompt: `${removed}개를 꺼냈더니 ${remaining}개가 남았어. 처음에는 몇 개가 있었을까?`
+          };
+        }
+      }
+      validateState();
+    }
+
+    function stepStage5Answer(delta) {
+      if (appState.activity !== 5 || appState.phase === 'solved') return false;
+      appState.studentAnswer = Math.max(0, Math.min(30, appState.studentAnswer + delta));
+      appState.stage5Feedback = null;
+      renderActivity();
+      return true;
+    }
+
+    function checkStage5Answer() {
+      if (appState.activity !== 5 || !appState.unknownTask) return false;
+      const correct = appState.studentAnswer === appState.unknownTask.answer;
+      if (correct) {
+        appState.phase = 'solved';
+        appState.stage5Feedback = { type: 'success', text: '숨겨진 수량을 찾았어!' };
+      } else {
+        appState.stage5Feedback = { type: 'info', text: '수량 사이의 관계를 다시 생각해 볼까?' };
+      }
+      renderActivity();
+      return correct;
+    }
+
+    function revealStage5Relations() {
+      if (appState.activity !== 5 || appState.phase !== 'solved') return;
+      appState.stage5ShowRelations = true;
+      renderActivity();
+    }
+
+    function generateNewStage5SameSettings() {
+      generateStage5Task();
+      renderActivity();
+    }
+
+    // =========================================================================
+    // OPTIONAL PREDICTION MODE (PART I)
+    // =========================================================================
+    function openPrediction({ planText, promptText, targetLabel, expectedValue, execute }) {
+      appState.predictionResultFeedback = null;
+      appState.pendingPrediction = {
+        planText,
+        promptText,
+        targetLabel,
+        expectedValue,
+        execute,
+        predictedInput: ''
+      };
+      renderActivity();
+    }
+
+    function updatePredictionInput(val) {
+      if (!appState.pendingPrediction) return;
+      appState.pendingPrediction.predictedInput = String(val);
+      const confirmBtn = document.getElementById('btn-confirm-prediction');
+      if (confirmBtn) {
+        const trimmed = String(val).trim();
+        confirmBtn.disabled = !/^\d+$/.test(trimmed);
+      }
+    }
+
+    function stepPredictionInput(delta) {
+      if (!appState.pendingPrediction) return;
+      const cur = /^\d+$/.test(appState.pendingPrediction.predictedInput)
+        ? Number(appState.pendingPrediction.predictedInput)
+        : 0;
+      const next = Math.max(0, Math.min(30, cur + delta));
+      appState.pendingPrediction.predictedInput = String(next);
+      renderPredictionUI();
+    }
+
+    function cancelPendingPrediction() {
+      appState.pendingPrediction = null;
+      renderActivity();
+    }
+
+    function confirmPendingPrediction() {
+      const pred = appState.pendingPrediction;
+      if (!pred) return false;
+      const trimmed = String(pred.predictedInput).trim();
+      if (!/^\d+$/.test(trimmed)) return false;
+
+      const userPredicted = Number(trimmed);
+      const expected = pred.expectedValue;
+      const exec = pred.execute;
+      const targetLabel = pred.targetLabel;
+
+      appState.pendingPrediction = null;
+      exec();
+
+      const matched = userPredicted === expected;
+      appState.predictionResultFeedback = {
+        matched,
+        predicted: userPredicted,
+        actual: expected,
+        targetLabel,
+        text: matched
+          ? '예상한 것과 같은 변화가 일어났어!'
+          : '예상한 변화와 실제 변화를 비교해 봐.'
+      };
+      renderActivity();
+      return matched;
+    }
+
+    // =========================================================================
+    // FACILITATOR SETTINGS (PART J)
+    // =========================================================================
+    function toggleFacilitatorPanel() {
+      appState.facilitatorOpen = !appState.facilitatorOpen;
+      document.getElementById('facilitator-body').classList.toggle('hidden', !appState.facilitatorOpen);
+      document.getElementById('facilitator-indicator').textContent = appState.facilitatorOpen ? '접기 ▲' : '펼치기 ▼';
+    }
+
+    function onFacilitatorToggleChange() {
+      appState.settings.showObjects = document.getElementById('chk-show-objects').checked;
+      appState.settings.showIndividualBars = document.getElementById('chk-show-ind-bars').checked;
+      appState.settings.showCombinedBar = document.getElementById('chk-show-comb-bar').checked;
+      appState.settings.showPrompts = document.getElementById('chk-show-prompts').checked;
+      appState.settings.predictionMode = document.getElementById('chk-prediction-mode').checked;
+      appState.settings.showRecentActionExpr = document.getElementById('chk-recent-action').checked;
+      if (!appState.settings.predictionMode) {
+        appState.pendingPrediction = null;
+        appState.predictionResultFeedback = null;
+      }
+      if (appState.screen === 'activity') renderActivity();
+    }
+
+    function setBarStyle(style) {
+      if (!BAR_STYLE_LABELS[style]) return;
+      appState.settings.barStyle = style;
+      document.querySelectorAll('[data-bar-style]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.barStyle === style);
+      });
+      if (appState.screen === 'activity') renderActivity();
+    }
+
+    function setStage4Visibility(mode) {
+      appState.settings.stage4Visibility = mode;
+      document.querySelectorAll('[data-s4-vis]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.s4Vis === mode);
+      });
+      if (appState.screen === 'activity') renderActivity();
+    }
+
+    function setStage5ClueMode(mode) {
+      appState.settings.stage5ClueMode = mode;
+      document.querySelectorAll('[data-s5-clue]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.s5Clue === mode);
+      });
+      if (appState.screen === 'activity') renderActivity();
+    }
+
+    // =========================================================================
+    // BAR MODEL RENDERER (SHARED EXACT UNIT SCALE)
+    // =========================================================================
+    function createProportionalBarSegment(qty, scaleMax, colorClass, styleMode, extraClass = '') {
+      const seg = document.createElement('div');
+      seg.className = `bar-segment ${colorClass} ${extraClass}`.trim();
+      const pct = scaleMax > 0 ? (qty / scaleMax) * 100 : 0;
+      seg.style.width = `${pct}%`;
+      seg.setAttribute('data-qty', String(qty));
+      seg.setAttribute('data-scale-max', String(scaleMax));
+
+      if (qty <= 0) return seg;
+
+      if (styleMode === 'segmented') {
+        const grid = document.createElement('div');
+        grid.className = 'bar-unit-cells';
+        grid.style.gridTemplateColumns = `repeat(${qty}, 1fr)`;
+        for (let i = 0; i < qty; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'bar-unit-cell';
+          grid.appendChild(cell);
+        }
+        seg.appendChild(grid);
+      } else if (styleMode === 'labeled') {
+        const lbl = document.createElement('span');
+        lbl.className = 'bar-segment-label';
+        lbl.textContent = String(qty);
+        seg.appendChild(lbl);
+      }
+      return seg;
+    }
+
+    function createBarRowElement(labelText, segments, scaleMax, styleMode) {
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      const lbl = document.createElement('div');
+      lbl.className = 'bar-row-label';
+      lbl.textContent = labelText;
+      row.appendChild(lbl);
+
+      const track = document.createElement('div');
+      track.className = 'bar-scale-track';
+      track.setAttribute('data-scale-max', String(scaleMax));
+      segments.forEach((s, idx) => {
+        const divider = segments.length > 1 && idx < segments.length - 1 ? 'combined-bar-divider' : '';
+        track.appendChild(createProportionalBarSegment(s.qty, scaleMax, s.colorClass, s.styleMode || styleMode, divider));
+      });
+      row.appendChild(track);
+      return row;
+    }
+
+    // =========================================================================
+    // MAIN ACTIVITY RENDERER
+    // =========================================================================
+    function renderScreenVisibility() {
+      const scr = appState.screen;
+      document.getElementById('screen-home').classList.toggle('hidden', scr !== 'home');
+      document.getElementById('screen-setup').classList.toggle('hidden', scr !== 'setup');
+      document.getElementById('screen-activity').classList.toggle('hidden', scr !== 'activity');
+      document.getElementById('btn-internal-home').classList.toggle('hidden', scr === 'home');
+
+      const badge = document.getElementById('header-stage-badge');
+      if (scr === 'home') {
+        badge.classList.add('hidden');
+      } else {
+        badge.classList.remove('hidden');
+        badge.textContent = STAGE_META[appState.activity].short;
+      }
+      document.getElementById('header-brand-icon').textContent = getObjectMeta().emoji;
+    }
+
+    function renderActivity() {
+      const act = appState.activity;
+      renderObjectPillsInto('active-object-pills');
+
+      renderStage4SavedPanel();
+      renderStage5Prompt();
+      renderEquationArea();
+      renderPredictionUI();
+      renderStage2MultiPredictBar();
+      renderActivityControlPanel();
+      renderObjectsAndBaskets();
+      renderBarModels();
+      renderStage5FamilyPanel();
+      renderReflectionPrompts();
+    }
+
+    function renderStage4SavedPanel() {
+      const panel = document.getElementById('stage4-saved-panel');
+      if (appState.activity !== 4 || !appState.savedInitialState) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const vis = appState.settings.stage4Visibility;
+      const orig = appState.savedInitialState;
+      const inRestore = appState.phase === 'restore';
+      panel.classList.remove('hidden');
+      panel.innerHTML = '';
+
+      const header = document.createElement('div');
+      header.className = 'saved-target-header';
+      header.innerHTML = `<span>📌 기억한 처음 상태 (전체 ${orig.total}개)</span>`;
+
+      if (inRestore && vis === 'hidden') {
+        const peekBtn = document.createElement('button');
+        peekBtn.type = 'button';
+        peekBtn.id = 'btn-stage4-peek';
+        peekBtn.className = 'btn btn-amber';
+        peekBtn.style.minHeight = '36px';
+        peekBtn.style.padding = '0.32rem 0.78rem';
+        peekBtn.style.fontSize = '0.82rem';
+        peekBtn.textContent = appState.stage4PeekVisible ? '🙈 처음 모습 숨기기' : '👀 처음 모습 다시 보기';
+        peekBtn.onclick = stage4TogglePeek;
+        header.appendChild(peekBtn);
+      }
+      panel.appendChild(header);
+
+      const hideAll = inRestore && vis === 'hidden' && !appState.stage4PeekVisible;
+      if (hideAll) {
+        const hint = document.createElement('div');
+        hint.style.fontSize = '0.88rem';
+        hint.style.fontWeight = '800';
+        hint.style.color = '#78350f';
+        hint.textContent = '처음 상태가 숨겨져 있어. 필요하면 위의 [처음 모습 다시 보기] 버튼을 눌러 확인할 수 있어.';
+        panel.appendChild(hint);
+        return;
+      }
+
+      const hideNums = inRestore && vis === 'no_numbers';
+      if (!hideNums) {
+        const summary = document.createElement('div');
+        summary.style.fontSize = '0.95rem';
+        summary.style.fontWeight = '900';
+        summary.style.color = '#78350f';
+        summary.textContent = orig.parts.map((p, i) => `바구니 ${i + 1}: ${p}개`).join('  |  ');
+        panel.appendChild(summary);
+      }
+
+      // Render starting-state bar on the EXACT SAME unit scale as the current arrangement
+      const barStyleForSaved = hideNums ? 'plain' : appState.settings.barStyle;
+      const segs = orig.parts.map((p, i) => ({
+        qty: p,
+        colorClass: `part${i + 1}`,
+        styleMode: barStyleForSaved
+      }));
+      panel.appendChild(createBarRowElement('처음 모습', segs, orig.total, barStyleForSaved));
+    }
+
+    function renderStage5Prompt() {
+      const card = document.getElementById('stage5-prompt-card');
+      if (appState.activity !== 5 || !appState.unknownTask) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      card.textContent = `🔎 "${appState.unknownTask.prompt}"`;
+    }
+
+    function renderEquationArea() {
+      const strip = document.getElementById('equation-strip');
+      const secondary = document.getElementById('secondary-eq-strip');
+      strip.innerHTML = '';
+      secondary.innerHTML = '';
+      secondary.classList.add('hidden');
+
+      const act = appState.activity;
+      const lockedByPred = Boolean(appState.pendingPrediction);
+
+      if (act === 1 || (act === 4 && appState.parts.length === 2)) {
+        const [A, B] = appState.parts;
+        const canAdjust = act === 1 || appState.phase === 'prepare' || appState.phase === 'transform_manual' || appState.phase === 'restore';
+        strip.innerHTML = `
+          <div class="eq-box whole" aria-label="고정된 전체 물건 개수 ${appState.total}개">
+            <span class="eq-box-label">전체 물건 개수</span>
+            <span class="eq-big-num" id="eq-whole-val">${appState.total}</span>
+            <span class="eq-box-sub">고정됨</span>
+          </div>
+          <span class="eq-operator" aria-hidden="true">=</span>
+          <div class="eq-box part1">
+            <span class="eq-box-label">바구니 1</span>
+            <div class="eq-value-row">
+              <button type="button" id="btn-p1-minus" class="step-btn blue" aria-label="바구니 1에서 1개 빼기" ${!canAdjust || lockedByPred || A <= 1 ? 'disabled' : ''} onclick="handlePartStep(0, -1)">−</button>
+              <span class="eq-big-num" id="eq-p1-val">${A}</span>
+              <button type="button" id="btn-p1-plus" class="step-btn blue" aria-label="바구니 1에 1개 더하기" ${!canAdjust || lockedByPred || B <= 1 ? 'disabled' : ''} onclick="handlePartStep(0, 1)">+</button>
+            </div>
+            <span class="eq-box-sub">직접 조절</span>
+          </div>
+          <span class="eq-operator" aria-hidden="true">+</span>
+          <div class="eq-box part2">
+            <span class="eq-box-label">바구니 2</span>
+            <span class="eq-big-num" id="eq-p2-val">${B}</span>
+            <span class="eq-box-sub">자동으로 변하는 바구니</span>
+          </div>
+        `;
+      } else if (act === 2 || (act === 4 && appState.parts.length === 3)) {
+        const [A, B, C] = appState.parts;
+        const canAdjust = act === 2 || appState.phase === 'prepare' || appState.phase === 'transform_manual' || appState.phase === 'restore';
+        strip.innerHTML = `
+          <div class="eq-box whole" aria-label="고정된 전체 물건 개수 ${appState.total}개">
+            <span class="eq-box-label">전체</span>
+            <span class="eq-big-num" id="eq-whole-val">${appState.total}</span>
+            <span class="eq-box-sub">고정됨</span>
+          </div>
+          <span class="eq-operator" aria-hidden="true">=</span>
+          <div class="eq-box part1">
+            <span class="eq-box-label">바구니 1</span>
+            <div class="eq-value-row">
+              <button type="button" id="btn-p1-minus" class="step-btn blue" aria-label="바구니 1에서 1개 빼기" ${!canAdjust || lockedByPred || A <= 1 ? 'disabled' : ''} onclick="handlePartStep(0, -1)">−</button>
+              <span class="eq-big-num" id="eq-p1-val">${A}</span>
+              <button type="button" id="btn-p1-plus" class="step-btn blue" aria-label="바구니 1에 1개 더하기" ${!canAdjust || lockedByPred || C <= 1 ? 'disabled' : ''} onclick="handlePartStep(0, 1)">+</button>
+            </div>
+            <span class="eq-box-sub">직접 조절</span>
+          </div>
+          <span class="eq-operator" aria-hidden="true">+</span>
+          <div class="eq-box part2">
+            <span class="eq-box-label">바구니 2</span>
+            <div class="eq-value-row">
+              <button type="button" id="btn-p2-minus" class="step-btn orange" aria-label="바구니 2에서 1개 빼기" ${!canAdjust || lockedByPred || B <= 1 ? 'disabled' : ''} onclick="handlePartStep(1, -1)">−</button>
+              <span class="eq-big-num" id="eq-p2-val">${B}</span>
+              <button type="button" id="btn-p2-plus" class="step-btn orange" aria-label="바구니 2에 1개 더하기" ${!canAdjust || lockedByPred || C <= 1 ? 'disabled' : ''} onclick="handlePartStep(1, 1)">+</button>
+            </div>
+            <span class="eq-box-sub">직접 조절</span>
+          </div>
+          <span class="eq-operator" aria-hidden="true">+</span>
+          <div class="eq-box part3">
+            <span class="eq-box-label">바구니 3</span>
+            <span class="eq-big-num" id="eq-p3-val">${C}</span>
+            <span class="eq-box-sub">자동으로 변하는 바구니</span>
+          </div>
+        `;
+      } else if (act === 3) {
+        const [S, R] = appState.parts;
+        const T = appState.total;
+        strip.innerHTML = `
+          <div class="eq-box whole">
+            <span class="eq-box-label">처음 전체</span>
+            <span class="eq-big-num" id="eq-whole-val">${T}</span>
+            <span class="eq-box-sub">기준 전체</span>
+          </div>
+          <span class="eq-operator" aria-hidden="true">−</span>
+          <div class="eq-box part2">
+            <span class="eq-box-label">꺼낸 물건</span>
+            <span class="eq-big-num" id="eq-removed-val">${R}</span>
+            <span class="eq-box-sub">꺼낸 수</span>
+          </div>
+          <span class="eq-operator" aria-hidden="true">=</span>
+          <div class="eq-box part1">
+            <span class="eq-box-label">남아 있는 물건</span>
+            <span class="eq-big-num" id="eq-remaining-val">${S}</span>
+            <span class="eq-box-sub">남은 수</span>
+          </div>
+        `;
+
+        secondary.classList.remove('hidden');
+        const v = appState.stage3ExprView;
+        if (v === 'add' || v === 'both') {
+          secondary.innerHTML += `<span class="eq-pill-display" id="stage3-add-eq"><span style="color:var(--p1-ink)">${S}</span> + <span style="color:var(--p2-ink)">${R}</span> = <span style="color:var(--whole-ink)">${T}</span></span>`;
+        }
+        if (v === 'sub' || v === 'both') {
+          secondary.innerHTML += `<span class="eq-pill-display" id="stage3-sub-eq"><span style="color:var(--whole-ink)">${T}</span> − <span style="color:var(--p2-ink)">${R}</span> = <span style="color:var(--p1-ink)">${S}</span></span>`;
+        }
+        if (appState.settings.showRecentActionExpr && appState.stage3RecentActionExpr) {
+          secondary.innerHTML += `<span class="eq-pill-display recent-action" id="stage3-recent-eq">최근 변화: ${appState.stage3RecentActionExpr}</span>`;
+        }
+      } else if (act === 5 && appState.unknownTask) {
+        const t = appState.unknownTask;
+        const solved = appState.phase === 'solved';
+
+        const cellHtml = (cls, label, val, isUnknown) => `
+          <div class="eq-box ${isUnknown && !solved ? 'unknown' : cls}">
+            <span class="eq-box-label">${label}</span>
+            <span class="eq-big-num">${isUnknown && !solved ? '?' : val}</span>
+          </div>
+        `;
+
+        if (t.category === 'addition') {
+          let html = cellHtml('whole', '전체', t.total, t.unknownRole === 'whole');
+          html += `<span class="eq-operator" aria-hidden="true">=</span>`;
+          t.parts.forEach((p, idx) => {
+            if (idx > 0) html += `<span class="eq-operator" aria-hidden="true">+</span>`;
+            html += cellHtml(`part${idx + 1}`, `바구니 ${idx + 1}`, p, t.unknownRole === 'part' && t.unknownIndex === idx);
+          });
+          strip.innerHTML = html;
+        } else {
+          // Subtraction: T - R = S
+          const [S, R] = t.parts;
+          strip.innerHTML =
+            cellHtml('whole', '처음 전체', t.total, t.unknownRole === 'initial') +
+            `<span class="eq-operator" aria-hidden="true">−</span>` +
+            cellHtml('part2', '꺼낸 물건', R, t.unknownRole === 'removed') +
+            `<span class="eq-operator" aria-hidden="true">=</span>` +
+            cellHtml('part1', '남아 있는 물건', S, t.unknownRole === 'remaining');
+        }
+      }
+    }
+
+    function renderPredictionUI() {
+      const panel = document.getElementById('prediction-panel');
+      if (!appState.pendingPrediction && !appState.predictionResultFeedback) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      if (appState.pendingPrediction) {
+        const p = appState.pendingPrediction;
+        const valid = /^\d+$/.test(String(p.predictedInput).trim());
+        panel.innerHTML = `
+          <span class="prediction-plan-badge">🔮 예정된 변화: ${p.planText}</span>
+          <h3 class="prediction-prompt-title">${p.promptText}</h3>
+          <div class="prediction-input-row">
+            <button type="button" class="step-btn purple" aria-label="예상 개수 1 줄이기" onclick="stepPredictionInput(-1)">−</button>
+            <input type="text" id="input-prediction" class="prediction-input" inputmode="numeric" value="${p.predictedInput}" placeholder="?" aria-label="예상 수량 입력" oninput="updatePredictionInput(this.value)" />
+            <button type="button" class="step-btn purple" aria-label="예상 개수 1 늘리기" onclick="stepPredictionInput(1)">+</button>
+          </div>
+          <div style="display:flex; gap:0.55rem; flex-wrap:wrap; justify-content:center;">
+            <button type="button" id="btn-confirm-prediction" class="btn btn-purple" ${valid ? '' : 'disabled'} onclick="confirmPendingPrediction()">✅ 변화 확인하기</button>
+            <button type="button" id="btn-cancel-prediction" class="btn btn-soft" onclick="cancelPendingPrediction()">취소하기</button>
+          </div>
+        `;
+      } else if (appState.predictionResultFeedback) {
+        const fb = appState.predictionResultFeedback;
+        panel.innerHTML = `
+          <div class="feedback-banner ${fb.matched ? 'success' : 'info'}" id="prediction-feedback-banner">
+            <span>${fb.matched ? '🎉' : '🔍'} ${fb.text}</span>
+            <span style="font-family:sans-serif; font-size:0.88rem; font-weight:900;">(내 예상: ${fb.predicted}개 · 실제 ${fb.targetLabel}: ${fb.actual}개)</span>
+          </div>
+        `;
+      }
+    }
+
+    function renderStage2MultiPredictBar() {
+      const bar = document.getElementById('stage2-multi-predict-bar');
+      const show = appState.activity === 2 && appState.settings.predictionMode && !appState.pendingPrediction;
+      bar.classList.toggle('hidden', !show);
+      if (!show) return;
+      const [A, B, C] = appState.parts;
+      document.getElementById('btn-s2-plan-both-up').disabled = C < 3;
+      document.getElementById('btn-s2-plan-up-down').disabled = B <= 1;
+      document.getElementById('btn-s2-plan-down-up').disabled = A <= 1;
+    }
+
+    function renderActivityControlPanel() {
+      const panel = document.getElementById('activity-controls-panel');
+      const act = appState.activity;
+      const lockedByPred = Boolean(appState.pendingPrediction);
+
+      if (act === 1 || act === 2) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      panel.innerHTML = '';
+
+      if (act === 3) {
+        const [S, R] = appState.parts;
+        panel.innerHTML = `
+          <div style="display:flex; gap:0.65rem; flex-wrap:wrap; justify-content:center;">
+            <button type="button" id="btn-s3-remove" class="btn btn-orange" ${lockedByPred || S <= 0 ? 'disabled' : ''} onclick="stage3RemoveOne()">📤 하나 꺼내기</button>
+            <button type="button" id="btn-s3-restore" class="btn btn-primary" ${lockedByPred || R <= 0 ? 'disabled' : ''} onclick="stage3RestoreOne()">📥 하나 다시 넣기</button>
+          </div>
+          <div class="quick-qty-chips" role="radiogroup" aria-label="관계식 보기 방식">
+            <button type="button" class="chip-btn ${appState.stage3ExprView === 'add' ? 'active' : ''}" onclick="setStage3ExprView('add')">덧셈 관계</button>
+            <button type="button" class="chip-btn ${appState.stage3ExprView === 'sub' ? 'active' : ''}" onclick="setStage3ExprView('sub')">뺄셈 관계</button>
+            <button type="button" class="chip-btn ${appState.stage3ExprView === 'both' ? 'active' : ''}" onclick="setStage3ExprView('both')">두 관계 함께 보기</button>
+          </div>
+          ${appState.stage3RestoredNotice ? `<div class="feedback-banner success" id="stage3-restored-banner">🎉 처음과 같은 개수로 돌아왔어!</div>` : ''}
+        `;
+      } else if (act === 4) {
+        let content = '';
+        if (appState.phase === 'prepare') {
+          content = `
+            <div style="font-size:0.94rem; font-weight:800; color:#334155;">먼저 바구니의 처음 모습을 원하는 대로 만든 뒤 아래 버튼을 눌러 기억해 봐!</div>
+            <button type="button" id="btn-s4-save" class="btn btn-primary" onclick="stage4SaveStartingState()">📌 이 모습을 기억하기</button>
+          `;
+        } else if (appState.phase === 'choose_transform') {
+          content = `
+            <div style="font-size:0.95rem; font-weight:900; color:#1e3a5f;">🔀 상태 바꾸기 — 어떤 방법으로 바구니 모습을 바꿀까?</div>
+            <div style="display:flex; gap:0.65rem; flex-wrap:wrap; justify-content:center;">
+              <button type="button" id="btn-s4-manual" class="btn btn-amber" onclick="stage4BeginManualTransform()">✋ 직접 바꾸기</button>
+              <button type="button" id="btn-s4-auto" class="btn btn-orange" onclick="stage4AutoTransform()">🎲 자동으로 바꾸기</button>
+            </div>
+          `;
+        } else if (appState.phase === 'transform_manual') {
+          content = `
+            <div style="font-size:0.94rem; font-weight:800; color:#92400e;">위 조절 버튼으로 바구니 모습을 바꾼 뒤 아래 버튼을 눌러 봐!</div>
+            <button type="button" id="btn-s4-finish-manual" class="btn btn-orange" onclick="stage4FinishManualTransform()">▶️ 이 상태에서 처음 모습으로 돌아가기 시작</button>
+          `;
+        } else if (appState.phase === 'restore') {
+          content = `
+            <div style="font-family:'Jua',sans-serif; font-size:1.25rem; color:#1e3a5f;">처음 모습으로 돌아가 볼까?</div>
+            <button type="button" id="btn-s4-check" class="btn btn-green" onclick="stage4CheckRestoration()">✅ 확인하기</button>
+          `;
+        } else if (appState.phase === 'restored') {
+          content = `
+            <div style="display:flex; gap:0.65rem; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-orange" onclick="stage4AutoTransform()">🎲 같은 처음 모습으로 다시 해보기</button>
+              <button type="button" class="btn btn-soft" onclick="resetCurrentActivity()">🔄 새 처음 모습 만들기</button>
+            </div>
+          `;
+        }
+        const fbHtml = appState.stage4Feedback
+          ? `<div class="feedback-banner ${appState.stage4Feedback.type}" id="stage4-feedback-banner">${appState.stage4Feedback.type === 'success' ? '🎉' : '💬'} ${appState.stage4Feedback.text}</div>`
+          : '';
+        panel.innerHTML = content + fbHtml;
+      } else if (act === 5 && appState.unknownTask) {
+        const solved = appState.phase === 'solved';
+        const emoji = getObjectMeta().emoji;
+        let tokensHtml = '';
+        if (appState.settings.showObjects) {
+          for (let i = 0; i < appState.studentAnswer; i++) {
+            tokensHtml += `<span class="object-token" aria-hidden="true">${emoji}</span>`;
+          }
+        }
+        const fbHtml = appState.stage5Feedback
+          ? `<div class="feedback-banner ${appState.stage5Feedback.type}" id="stage5-feedback-banner">${appState.stage5Feedback.type === 'success' ? '🎉' : '💬'} ${appState.stage5Feedback.text}</div>`
+          : '';
+
+        const solvedBtns = solved
+          ? `
+            <div style="display:flex; gap:0.6rem; flex-wrap:wrap; justify-content:center;">
+              <button type="button" id="btn-s5-show-relations" class="btn btn-green" onclick="revealStage5Relations()">🔗 수량 관계 확인하기</button>
+              <button type="button" id="btn-s5-next-task" class="btn btn-primary" onclick="generateNewStage5SameSettings()">✨ 새로운 문제 탐구하기</button>
+            </div>
+          `
+          : `<button type="button" id="btn-s5-check" class="btn btn-purple" onclick="checkStage5Answer()">✅ 확인하기</button>`;
+
+        panel.innerHTML = `
+          <div class="stage5-answer-builder">
+            <div style="font-family:'Jua',sans-serif; font-size:1.18rem; color:var(--unk-ink);">🧩 내가 생각한 개수: <span id="stage5-student-answer-val">${appState.studentAnswer}</span>개</div>
+            <div class="eq-value-row">
+              <button type="button" id="btn-s5-ans-minus" class="step-btn purple" aria-label="내가 생각한 개수 1 줄이기" ${solved || appState.studentAnswer <= 0 ? 'disabled' : ''} onclick="stepStage5Answer(-1)">−</button>
+              <span class="eq-big-num" style="color:var(--unk-ink);">${appState.studentAnswer}</span>
+              <button type="button" id="btn-s5-ans-plus" class="step-btn purple" aria-label="내가 생각한 개수 1 늘리기" ${solved || appState.studentAnswer >= 30 ? 'disabled' : ''} onclick="stepStage5Answer(1)">+</button>
+            </div>
+            ${appState.settings.showObjects ? `<div class="basket-items-tray" id="stage5-answer-tray" style="justify-content:center; width:100%; min-height:54px;">${tokensHtml || '<span style="color:#7c3aed; font-size:0.86rem; font-weight:800;">+ 버튼을 눌러 물건을 채워 봐!</span>'}</div>` : ''}
+            ${solvedBtns}
+          </div>
+          ${fbHtml}
+        `;
+      }
+    }
+
+    function renderObjectsAndBaskets() {
+      const section = document.getElementById('objects-baskets-section');
+      const grid = document.getElementById('baskets-grid');
+      const showObjs = appState.settings.showObjects;
+      const act = appState.activity;
+
+      if (!showObjs) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      grid.innerHTML = '';
+      const meta = getObjectMeta();
+
+      if (act === 1 || act === 2 || act === 3 || act === 4) {
+        const count = appState.parts.length;
+        grid.className = `baskets-grid cols-${count}`;
+
+        for (let loc = 0; loc < count; loc++) {
+          const card = document.createElement('div');
+          const colorCls = act === 3 ? (loc === 0 ? 'part1' : 'part2') : `part${loc + 1}`;
+          card.className = `basket-card ${colorCls}`;
+          card.setAttribute('data-loc', String(loc));
+
+          const title = act === 3 ? (loc === 0 ? '🧺 남아 있는 물건' : '📤 꺼낸 물건') : `🧺 바구니 ${loc + 1}`;
+          const qty = appState.parts[loc];
+
+          card.innerHTML = `
+            <div class="basket-header">
+              <span class="basket-title">${title}</span>
+              <span class="basket-count-tag">${qty}개</span>
+            </div>
+          `;
+
+          const tray = document.createElement('div');
+          tray.className = 'basket-items-tray';
+          const objsHere = appState.objects.filter((o) => o.location === loc);
+          objsHere.forEach((o) => {
+            const tok = document.createElement('span');
+            tok.className = `object-token ${appState.justArrivedObjectId === o.id ? 'just-arrived' : ''}`;
+            tok.setAttribute('data-obj-id', o.id);
+            tok.setAttribute('aria-label', `${meta.nameKo}`);
+            tok.textContent = meta.emoji;
+            tray.appendChild(tok);
+          });
+          if (objsHere.length === 0) {
+            tray.innerHTML = `<span style="color:#64748b; font-size:0.86rem; font-weight:800;">비어 있어요 (0개)</span>`;
+          }
+          card.appendChild(tray);
+          grid.appendChild(card);
+        }
+      } else if (act === 5 && appState.unknownTask) {
+        // STRICT NON-LEAKAGE: Unknown basket renders fixed mystery placeholder (no countable objects!)
+        const t = appState.unknownTask;
+        const solved = appState.phase === 'solved';
+        const boxes = [];
+
+        if (t.category === 'addition') {
+          t.parts.forEach((p, idx) => {
+            const isHidden = !solved && t.unknownRole === 'part' && t.unknownIndex === idx;
+            boxes.push({
+              title: `🧺 바구니 ${idx + 1}`,
+              colorCls: isHidden ? 'unknown' : `part${idx + 1}`,
+              qty: p,
+              isHidden
+            });
+          });
+        } else {
+          const [S, R] = t.parts;
+          const hideS = !solved && t.unknownRole === 'remaining';
+          const hideR = !solved && t.unknownRole === 'removed';
+          boxes.push({ title: '🧺 남아 있는 물건', colorCls: hideS ? 'unknown' : 'part1', qty: S, isHidden: hideS });
+          boxes.push({ title: '📤 꺼낸 물건', colorCls: hideR ? 'unknown' : 'part2', qty: R, isHidden: hideR });
+        }
+
+        grid.className = `baskets-grid cols-${boxes.length}`;
+        boxes.forEach((b) => {
+          const card = document.createElement('div');
+          card.className = `basket-card ${b.colorCls}`;
+          card.innerHTML = `
+            <div class="basket-header">
+              <span class="basket-title">${b.title}</span>
+              <span class="basket-count-tag">${b.isHidden ? '?개' : `${b.qty}개`}</span>
+            </div>
+          `;
+          if (b.isHidden) {
+            card.innerHTML += `
+              <div class="mystery-basket-placeholder" aria-label="숨겨진 수량">
+                <span class="mystery-q">?</span>
+                <span style="font-size:0.82rem;">숨겨진 수량이에요</span>
+              </div>
+            `;
+          } else {
+            const tray = document.createElement('div');
+            tray.className = 'basket-items-tray';
+            for (let i = 0; i < b.qty; i++) {
+              const tok = document.createElement('span');
+              tok.className = 'object-token';
+              tok.textContent = meta.emoji;
+              tray.appendChild(tok);
+            }
+            card.appendChild(tray);
+          }
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    function renderBarModels() {
+      const section = document.getElementById('bar-models-section');
+      const indBlock = document.getElementById('individual-bars-block');
+      const combBlock = document.getElementById('combined-bar-block');
+      const indHost = document.getElementById('individual-bars-host');
+      const combHost = document.getElementById('combined-bar-host');
+
+      const showInd = appState.settings.showIndividualBars;
+      const showComb = appState.settings.showCombinedBar;
+      const style = appState.settings.barStyle;
+      const act = appState.activity;
+
+      document.getElementById('bar-style-indicator').textContent = BAR_STYLE_LABELS[style];
+      indHost.innerHTML = '';
+      combHost.innerHTML = '';
+
+      // Stage 5 strict non-leakage rules (Section 41)
+      if (act === 5 && appState.unknownTask) {
+        const t = appState.unknownTask;
+        const solved = appState.phase === 'solved';
+
+        if (!solved) {
+          // Always show ONLY student's proposed bar (and known bars ONLY when supported clue mode is active)
+          const clueSupported = appState.settings.stage5ClueMode === 'supported';
+          const showAny = showInd || showComb;
+          section.classList.toggle('hidden', !showAny);
+          if (!showAny) return;
+
+          indBlock.classList.remove('hidden');
+          combBlock.classList.add('hidden');
+
+          // Fixed scale 30 for minimal clue mode so even total/unknown width NEVER leaks answer!
+          const scaleMax = clueSupported ? Math.max(t.total, appState.studentAnswer, 1) : 30;
+          if (clueSupported) {
+            if (t.unknownRole !== 'whole' && t.unknownRole !== 'initial') {
+              indHost.appendChild(
+                createBarRowElement(`전체 (${t.total})`, [{ qty: t.total, colorClass: 'whole' }], scaleMax, style)
+              );
+            }
+            if (t.category === 'addition') {
+              t.parts.forEach((p, idx) => {
+                if (!(t.unknownRole === 'part' && t.unknownIndex === idx)) {
+                  indHost.appendChild(
+                    createBarRowElement(`바구니 ${idx + 1} (${p})`, [{ qty: p, colorClass: `part${idx + 1}` }], scaleMax, style)
+                  );
+                }
+              });
+            } else {
+              const [S, R] = t.parts;
+              if (t.unknownRole !== 'remaining') {
+                indHost.appendChild(createBarRowElement(`남은 물건 (${S})`, [{ qty: S, colorClass: 'part1' }], scaleMax, style));
+              }
+              if (t.unknownRole !== 'removed') {
+                indHost.appendChild(createBarRowElement(`꺼낸 물건 (${R})`, [{ qty: R, colorClass: 'part2' }], scaleMax, style));
+              }
+            }
+          }
+
+          indHost.appendChild(
+            createBarRowElement(
+              `내 예상 (${appState.studentAnswer})`,
+              [{ qty: appState.studentAnswer, colorClass: 'unknown-proposal' }],
+              scaleMax,
+              style
+            )
+          );
+          return;
+        }
+
+        // Solved Stage 5: show full proportional completed model!
+        section.classList.toggle('hidden', !showInd && !showComb);
+        indBlock.classList.toggle('hidden', !showInd);
+        combBlock.classList.toggle('hidden', !showComb);
+
+        const T = t.total;
+        if (t.category === 'addition') {
+          t.parts.forEach((p, idx) => {
+            indHost.appendChild(createBarRowElement(`바구니 ${idx + 1} (${p})`, [{ qty: p, colorClass: `part${idx + 1}` }], T, style));
+          });
+          combHost.appendChild(createBarRowElement(`전체 (${T})`, [{ qty: T, colorClass: 'whole' }], T, style));
+          combHost.appendChild(
+            createBarRowElement(
+              '부분 모음',
+              t.parts.map((p, idx) => ({ qty: p, colorClass: `part${idx + 1}` })),
+              T,
+              style
+            )
+          );
+        } else {
+          const [S, R] = t.parts;
+          indHost.appendChild(createBarRowElement(`남은 물건 (${S})`, [{ qty: S, colorClass: 'part1' }], T, style));
+          indHost.appendChild(createBarRowElement(`꺼낸 물건 (${R})`, [{ qty: R, colorClass: 'part2' }], T, style));
+          combHost.appendChild(createBarRowElement(`처음 전체 (${T})`, [{ qty: T, colorClass: 'whole' }], T, style));
+          combHost.appendChild(
+            createBarRowElement('남음 + 꺼냄', [{ qty: S, colorClass: 'part1' }, { qty: R, colorClass: 'part2' }], T, style)
+          );
+        }
+        return;
+      }
+
+      // Stages 1, 2, 3, 4
+      section.classList.toggle('hidden', !showInd && !showComb);
+      indBlock.classList.toggle('hidden', !showInd);
+      combBlock.classList.toggle('hidden', !showComb);
+      if (!showInd && !showComb) return;
+
+      const T = appState.total;
+      if (act === 3) {
+        const [S, R] = appState.parts;
+        if (showInd) {
+          indHost.appendChild(createBarRowElement(`남아 있음 (${S})`, [{ qty: S, colorClass: 'part1' }], T, style));
+          indHost.appendChild(createBarRowElement(`꺼낸 물건 (${R})`, [{ qty: R, colorClass: 'part2' }], T, style));
+        }
+        if (showComb) {
+          combHost.appendChild(createBarRowElement(`처음 전체 (${T})`, [{ qty: T, colorClass: 'whole' }], T, style));
+          combHost.appendChild(
+            createBarRowElement('남음 + 꺼냄', [{ qty: S, colorClass: 'part1' }, { qty: R, colorClass: 'part2' }], T, style)
+          );
+        }
+      } else {
+        if (showInd) {
+          appState.parts.forEach((p, idx) => {
+            indHost.appendChild(
+              createBarRowElement(`바구니 ${idx + 1} (${p})`, [{ qty: p, colorClass: `part${idx + 1}` }], T, style)
+            );
+          });
+        }
+        if (showComb) {
+          combHost.appendChild(createBarRowElement(`전체 (${T})`, [{ qty: T, colorClass: 'whole' }], T, style));
+          combHost.appendChild(
+            createBarRowElement(
+              '부분 모음',
+              appState.parts.map((p, idx) => ({ qty: p, colorClass: `part${idx + 1}` })),
+              T,
+              style
+            )
+          );
+        }
+      }
+    }
+
+    function renderStage5FamilyPanel() {
+      const panel = document.getElementById('stage5-family-panel');
+      if (appState.activity !== 5 || appState.phase !== 'solved' || !appState.stage5ShowRelations || !appState.unknownTask) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const t = appState.unknownTask;
+      panel.classList.remove('hidden');
+      const eqs = [];
+      if (t.category === 'addition' && t.parts.length === 2) {
+        const [A, B] = t.parts;
+        eqs.push(`${A} + ${B} = ${t.total}`);
+        eqs.push(`${t.total} − ${A} = ${B}`);
+        eqs.push(`${t.total} − ${B} = ${A}`);
+      } else if (t.category === 'addition' && t.parts.length === 3) {
+        const [A, B, C] = t.parts;
+        eqs.push(`${A} + ${B} + ${C} = ${t.total}`);
+        eqs.push(`${t.total} − ${A} − ${B} = ${C}`);
+      } else {
+        const [S, R] = t.parts;
+        eqs.push(`${t.total} − ${R} = ${S}`);
+        eqs.push(`${t.total} − ${S} = ${R}`);
+        eqs.push(`${S} + ${R} = ${t.total}`);
+      }
+
+      panel.innerHTML = `
+        <div style="font-family:'Jua',sans-serif; font-size:1.15rem; color:#065f46;">🔗 같은 수량 구조로 만들 수 있는 식들</div>
+        <div class="family-eq-row">
+          ${eqs.map((e) => `<span class="eq-pill-display">${e}</span>`).join('')}
+        </div>
+      `;
+    }
+
+    function renderReflectionPrompts() {
+      const sec = document.getElementById('reflection-prompts-section');
+      const grid = document.getElementById('reflection-prompts-grid');
+      if (!appState.settings.showPrompts) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      const list = REFLECTION_PROMPTS[appState.activity] || [];
+      grid.innerHTML = list.map((q) => `<div class="prompt-item">💡 "${q}"</div>`).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const setupInp = document.getElementById('setup-total-input');
+      setupInp.addEventListener('change', (e) => setSetupTotalDirect(e.target.value));
+      renderScreenVisibility();
+    });
+
+    // Expose programmatic API for thorough mathematical & UI verification
+    window.PartWholeApp = {
+      appState,
+      validateState,
+      goToHomeScreen,
+      openActivitySetup,
+      returnToActivitySetup,
+      setStage4BasketCount,
+      setStage5Category,
+      setStage5TaskType,
+      setSetupTotalDirect,
+      setObjectType,
+      startConfiguredActivity,
+      resetCurrentActivity,
+      handlePartStep,
+      planStage2MultiAction,
+      stage3RemoveOne,
+      stage3RestoreOne,
+      setStage3ExprView,
+      stage4SaveStartingState,
+      stage4BeginManualTransform,
+      stage4FinishManualTransform,
+      stage4AutoTransform,
+      stage4CheckRestoration,
+      stage4TogglePeek,
+      generateStage5Task,
+      stepStage5Answer,
+      checkStage5Answer,
+      revealStage5Relations,
+      updatePredictionInput,
+      confirmPendingPrediction,
+      cancelPendingPrediction,
+      setBarStyle,
+      setStage4Visibility,
+      setStage5ClueMode,
+      onFacilitatorToggleChange
+    };
+  </script>
+</body>
+</html>
