@@ -1,0 +1,2815 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>붕어빵을 포장해볼까? | Radix Math Lab</title>
+  <meta name="description" content="한 주머니에 담을 붕어빵 개수와 주머니 개수를 조절하며 묶음 단위와 곱셈의 구조를 탐색하는 수학 게임" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #fdf7ee;
+      --card-bg: #fffdf9;
+      --ink-dark: #231f20;
+      --ink-navy: #1e3a5f;
+      --ink-muted: #64584f;
+      --wood-border: #d6b892;
+      --wood-dark: #9c6639;
+      --awning-red: #d9534f;
+      --awning-cream: #fff7eb;
+
+      --pastry-bg: #fff7ed;
+      --pastry-border: #f59e0b;
+      --pastry-strong: #d97706;
+      --pastry-ink: #9a3412;
+
+      --bag-bg: #eff6ff;
+      --bag-border: #3b82f6;
+      --bag-strong: #2563eb;
+      --bag-ink: #1e40af;
+
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --success-ink: #065f46;
+
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-ink: #92400e;
+
+      --danger-bg: #fef2f2;
+      --danger-border: #ef4444;
+      --danger-ink: #991b1b;
+
+      --bp-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f6b856'/%3E%3Cstop offset='55%25' stop-color='%23de8b27'/%3E%3Cstop offset='100%25' stop-color='%23b56114'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M50 22 C54 14 61 11 61 15 C61 19 57 21 56 22 C57 23 61 25 61 29 C61 33 54 30 50 22 Z' fill='%23d47d1e' stroke='%238c460d' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M7 22 C7 11 19 5 33 6 C44 7 50 14 52 22 C50 30 44 37 33 38 C19 39 7 33 7 22 Z' fill='url(%23g)' stroke='%238c460d' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M25 10 C22 15 22 29 25 34 M32 9 C29 15 29 29 32 35 M39 11 C36 16 36 28 39 33 M45 14 C43 18 43 26 45 30' fill='none' stroke='%239d5110' stroke-width='2' stroke-linecap='round' opacity='0.78'/%3E%3Cpath d='M18 11 C15 16 15 28 18 33' fill='none' stroke='%239d5110' stroke-width='2.1' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='18.5' r='2.3' fill='%234a2208'/%3E%3Ccircle cx='13.4' cy='17.8' r='0.7' fill='%23fff6e0'/%3E%3Cpath d='M8.5 24.5 Q11.5 26.5 14 24.8' fill='none' stroke='%236c3309' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M21 11.5 Q31 9.5 41 13' fill='none' stroke='%23fde68a' stroke-width='2' stroke-linecap='round' opacity='0.65'/%3E%3C/svg%3E");
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      color: var(--ink-dark);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(254, 215, 170, 0.45) 0%, transparent 42%),
+        radial-gradient(circle at 90% 14%, rgba(254, 240, 138, 0.42) 0%, transparent 44%),
+        radial-gradient(circle at 50% 96%, rgba(191, 219, 254, 0.38) 0%, transparent 50%),
+        var(--bg-cream);
+      padding-bottom: 2.5rem;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* TOP SHOP HEADER WITH PERMANENT NAVIGATION */
+    .shop-header-card {
+      background: var(--card-bg);
+      border: 3px solid var(--wood-border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(120, 74, 34, 0.09);
+    }
+
+    .shop-awning {
+      height: 14px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--awning-red) 0px,
+        var(--awning-red) 28px,
+        var(--awning-cream) 28px,
+        var(--awning-cream) 56px
+      );
+      border-bottom: 2px solid rgba(156, 102, 57, 0.25);
+    }
+
+    .header-inner {
+      padding: 0.72rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      min-width: 0;
+    }
+
+    .brand-emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #fef3c7 0%, #fed7aa 100%);
+      border: 2.5px solid #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .brand-emblem-fish {
+      width: 34px;
+      height: 24px;
+      background-image: var(--bp-svg);
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.32rem, 2.5vw, 1.72rem);
+      font-weight: 400;
+      color: #7c2d12;
+      line-height: 1.15;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    .mode-badge.explore { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .mode-badge.challenge { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
+
+    .header-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn,
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.48rem 0.92rem;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      min-height: 40px;
+      transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .nav-btn:active,
+    .back-button:active { transform: translateY(2px); }
+
+    .btn-home-nav {
+      background: #fffbeb;
+      color: #92400e;
+      border: 2px solid #fcd34d;
+      box-shadow: 0 3px 0 #d97706;
+    }
+
+    .back-button {
+      background: #ffffff;
+      color: #334155;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 #94a3b8;
+    }
+
+    .back-button:hover { background: #f8fafc; border-color: #94a3b8; }
+
+    /* GENERAL BUTTONS */
+    .btn {
+      font-family: inherit;
+      font-weight: 900;
+      border-radius: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      user-select: none;
+      transition: transform 0.1s ease, filter 0.12s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active:not(:disabled) { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    /* SCREEN 1: HOME MODE SELECTION */
+    .home-hero-card {
+      background: var(--card-bg);
+      border: 3px solid var(--wood-border);
+      border-radius: 28px;
+      padding: 1.5rem 1.4rem 1.6rem;
+      box-shadow: 0 12px 28px rgba(120, 74, 34, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.15rem;
+    }
+
+    .shop-showcase-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #fffbeb 0%, #ffedd5 100%);
+      border: 2.5px solid #fcd34d;
+      border-radius: 22px;
+      padding: 1rem 1.4rem;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    .showcase-fish-trio {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .showcase-fish {
+      width: 54px;
+      height: 38px;
+      background-image: var(--bp-svg);
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      filter: drop-shadow(0 4px 4px rgba(146, 64, 14, 0.2));
+    }
+
+    .showcase-copy {
+      text-align: left;
+      max-width: 500px;
+    }
+
+    .showcase-copy h2 {
+      margin: 0 0 0.25rem 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+      font-weight: 400;
+      color: #7c2d12;
+    }
+
+    .showcase-copy p {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #78350f;
+      line-height: 1.48;
+    }
+
+    .mode-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    .mode-select-card {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 24px;
+      padding: 1.35rem 1.25rem;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      font-family: inherit;
+    }
+
+    .mode-select-card:hover { transform: translateY(-3px); }
+    .mode-select-card.explore-card {
+      background: linear-gradient(180deg, #f4fdf8 0%, #ecfdf5 100%);
+      border-color: #34d399;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.12);
+    }
+    .mode-select-card.challenge-card {
+      background: linear-gradient(180deg, #fffaf2 0%, #fff7ed 100%);
+      border-color: #fb923c;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.12);
+    }
+
+    .mode-card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+    }
+
+    .explore-card .mode-card-icon { background: #d1fae5; border: 2px solid #34d399; }
+    .challenge-card .mode-card-icon { background: #ffedd5; border: 2px solid #fb923c; }
+
+    .mode-card-title {
+      margin: 0.5rem 0 0.25rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.48rem;
+      font-weight: 400;
+    }
+
+    .explore-card .mode-card-title { color: #065f46; }
+    .challenge-card .mode-card-title { color: #9a3412; }
+
+    .mode-card-desc {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #475569;
+      line-height: 1.48;
+    }
+
+    .mode-card-cta {
+      align-self: flex-start;
+      padding: 0.52rem 1.05rem;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .explore-card .mode-card-cta { background: #059669; box-shadow: 0 3px 0 #047857; }
+    .challenge-card .mode-card-cta { background: #ea580c; box-shadow: 0 3px 0 #c2410c; }
+
+    /* SCREEN 2: CHALLENGE DIFFICULTY SELECTION */
+    .difficulty-card {
+      background: var(--card-bg);
+      border: 3px solid var(--wood-border);
+      border-radius: 28px;
+      padding: 1.4rem 1.35rem 1.55rem;
+      box-shadow: 0 12px 28px rgba(120, 74, 34, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.05rem;
+    }
+
+    .difficulty-heading {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.38rem, 2.8vw, 1.72rem);
+      font-weight: 400;
+      color: #7c2d12;
+    }
+
+    .difficulty-mission {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #64584f;
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      padding: 0.62rem 1.05rem;
+    }
+
+    .difficulty-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.8rem;
+      width: 100%;
+      max-width: 820px;
+    }
+
+    .diff-option-btn {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 1rem 0.75rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.38rem;
+      font-family: inherit;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .diff-option-btn:hover { transform: translateY(-2px); border-color: #fb923c; }
+
+    .diff-option-btn.selected {
+      background: linear-gradient(180deg, #fffbeb 0%, #ffedd5 100%);
+      border-color: #ea580c;
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.18);
+    }
+
+    .diff-emoji { font-size: 1.9rem; line-height: 1; }
+    .diff-label { font-family: 'Jua', sans-serif; font-size: 1.2rem; color: #1e293b; }
+    .diff-time {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #c2410c;
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      padding: 0.18rem 0.7rem;
+      border-radius: 999px;
+    }
+    .diff-note { font-size: 0.78rem; font-weight: 800; color: #64748b; }
+
+    .btn-start-shop {
+      padding: 0.85rem 2.2rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.38rem;
+      font-weight: 400;
+      background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff;
+      border: 2.5px solid #c2410c;
+      box-shadow: 0 5px 0 #9a3412;
+      min-height: 56px;
+    }
+
+    /* SCREEN 3: ACTIVE GAMEPLAY */
+    .gameplay-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    /* AREA 2: CUSTOMER COUNTER */
+    .customer-counter-card {
+      background: var(--card-bg);
+      border: 3px solid var(--wood-border);
+      border-radius: 24px;
+      padding: 0.85rem 1.15rem;
+      box-shadow: 0 8px 20px rgba(120, 74, 34, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .customer-stage {
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .customer-avatar-wrap {
+      width: 82px;
+      height: 82px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #fef3c7 0%, #fde68a 100%);
+      border: 3px solid #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+
+    .customer-avatar-wrap.customer-happy {
+      animation: customerBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-color: #10b981;
+      background: linear-gradient(145deg, #d1fae5 0%, #a7f3d0 100%);
+    }
+
+    @keyframes customerBounce {
+      0% { transform: scale(0.92); }
+      45% { transform: scale(1.1) translateY(-5px); }
+      100% { transform: scale(1); }
+    }
+
+    .customer-avatar-svg {
+      width: 74px;
+      height: 74px;
+      display: block;
+    }
+
+    .customer-speech-bubble {
+      position: relative;
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 0.72rem 1.05rem;
+      flex: 1;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .customer-speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 26px;
+      width: 14px;
+      height: 14px;
+      background: #ffffff;
+      border-left: 2.5px solid #cbd5e1;
+      border-bottom: 2.5px solid #cbd5e1;
+      transform: rotate(45deg);
+    }
+
+    .customer-name-tag {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #9a3412;
+      margin-bottom: 0.16rem;
+    }
+
+    .customer-dialogue-text {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.18rem, 2.3vw, 1.48rem);
+      font-weight: 400;
+      color: #1e293b;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .order-highlight-box {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border: 3px solid #f59e0b;
+      border-radius: 20px;
+      padding: 0.58rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 138px;
+      flex-shrink: 0;
+    }
+
+    .order-highlight-label {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #92400e;
+    }
+
+    .order-highlight-num {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 2.15rem;
+      font-weight: 900;
+      line-height: 1.08;
+      color: #b45309;
+    }
+
+    /* AREA 3: CHALLENGE STATUS BAR (Challenge Mode ONLY) */
+    .challenge-status-bar {
+      background: linear-gradient(135deg, #fff7ed 0%, #fffbeb 100%);
+      border: 2.5px solid #fb923c;
+      border-radius: 20px;
+      padding: 0.68rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.09);
+    }
+
+    .challenge-metrics-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .challenge-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .challenge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .pill-customers {
+      background: #ecfdf5;
+      border: 2px solid #34d399;
+      color: #065f46;
+    }
+
+    .pill-difficulty {
+      background: #ffffff;
+      border: 2px solid #fdba74;
+      color: #9a3412;
+    }
+
+    .timer-readout {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: #9a3412;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .timer-readout.urgent {
+      color: #dc2626;
+    }
+
+    .timer-bar-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(251, 146, 60, 0.22);
+      overflow: hidden;
+      border: 1px solid rgba(234, 88, 12, 0.28);
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b 0%, #f97316 100%);
+      transform-origin: left center;
+      transition: background-color 0.2s ease;
+    }
+
+    .timer-bar-fill.urgent {
+      background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+    }
+
+    /* AREA 4 & 5: MATHEMATICAL CONTROLS + ALWAYS-VISIBLE MULTIPLICATION EXPRESSION */
+    .controls-workbench-card {
+      background: var(--card-bg);
+      border: 3px solid var(--wood-border);
+      border-radius: 24px;
+      padding: 0.9rem 1.15rem 1rem;
+      box-shadow: 0 10px 24px rgba(120, 74, 34, 0.08);
+      position: sticky;
+      top: 0.45rem;
+      z-index: 40;
+    }
+
+    .controls-expression-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+
+    .factor-control-box {
+      border-radius: 20px;
+      padding: 0.7rem 0.9rem 0.78rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .factor-box-size {
+      background: linear-gradient(180deg, #fffaf2 0%, var(--pastry-bg) 100%);
+      border: 3px solid var(--pastry-border);
+    }
+
+    .factor-box-count {
+      background: linear-gradient(180deg, #f5f9ff 0%, var(--bag-bg) 100%);
+      border: 3px solid var(--bag-border);
+    }
+
+    .factor-label {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.04rem;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      text-align: center;
+    }
+
+    .factor-box-size .factor-label { color: var(--pastry-ink); }
+    .factor-box-count .factor-label { color: var(--bag-ink); }
+
+    .bag-size-input-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .bag-size-input {
+      width: 112px;
+      height: 52px;
+      border-radius: 15px;
+      border: 3px solid #f59e0b;
+      background: #ffffff;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 1.95rem;
+      font-weight: 900;
+      color: var(--pastry-ink);
+      text-align: center;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .bag-size-input:focus {
+      border-color: #ea580c;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.26);
+    }
+
+    .bag-size-input.is-invalid {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #b91c1c;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.18);
+    }
+
+    .input-unit-suffix {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--pastry-ink);
+    }
+
+    .range-hint-text {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #78350f;
+      min-height: 1.15em;
+      text-align: center;
+    }
+
+    .range-hint-text.is-invalid {
+      color: #dc2626;
+    }
+
+    .bag-count-stepper-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .bag-step-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      border: 2.5px solid #3b82f6;
+      background: #dbeafe;
+      color: #1e40af;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 #2563eb;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .bag-step-btn:hover:not(:disabled) { background: #bfdbfe; }
+    .bag-step-btn:active:not(:disabled) { transform: translateY(2px) scale(0.96); }
+    .bag-step-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+
+    .bag-count-readout {
+      min-width: 78px;
+      height: 52px;
+      border-radius: 15px;
+      background: #ffffff;
+      border: 2.5px solid #93c5fd;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--bag-ink);
+      user-select: none;
+    }
+
+    .bag-count-hint {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #1e40af;
+    }
+
+    .multiply-center-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .multiply-symbol-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2.5px solid #94a3b8;
+      color: #1e293b;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    /* ALWAYS-VISIBLE MULTIPLICATION EXPRESSION BAR (NO PRODUCT EVER!) */
+    .expression-display-bar {
+      margin-top: 0.72rem;
+      padding: 0.5rem 1rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 100%);
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .expression-caption {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #475569;
+    }
+
+    .expression-formula {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.05rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      line-height: 1;
+    }
+
+    .expr-factor-m {
+      color: var(--pastry-ink);
+      background: #ffedd5;
+      border: 2px solid #fb923c;
+      padding: 0.14rem 0.56rem;
+      border-radius: 12px;
+    }
+
+    .expr-times {
+      color: #334155;
+    }
+
+    .expr-factor-l {
+      color: var(--bag-ink);
+      background: #dbeafe;
+      border: 2px solid #60a5fa;
+      padding: 0.14rem 0.56rem;
+      border-radius: 12px;
+    }
+
+    /* AREA 6: PACKAGING WORKSPACE (BAGS & BUNGEOPPANG) */
+    .packaging-workspace-card {
+      background: var(--card-bg);
+      border: 3px solid var(--wood-border);
+      border-radius: 24px;
+      padding: 0.9rem 1.05rem 1.05rem;
+      box-shadow: 0 10px 24px rgba(120, 74, 34, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .workspace-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .workspace-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.16rem;
+      color: #7c2d12;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .rep-indicator-chip {
+      font-size: 0.8rem;
+      font-weight: 900;
+      padding: 0.24rem 0.72rem;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+    }
+
+    .bags-scroll-stage {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(214, 184, 146, 0.09) 0px,
+          rgba(214, 184, 146, 0.09) 2px,
+          transparent 2px,
+          transparent 26px
+        ),
+        #fffaf2;
+      border: 2.5px dashed #d6b892;
+      border-radius: 20px;
+      padding: 0.85rem;
+      min-height: 196px;
+      max-height: 430px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .bags-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.8rem;
+    }
+
+    /* INDIVIDUAL BAG CARD */
+    .pastry-bag-card {
+      position: relative;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.16s ease;
+    }
+
+    .pastry-bag-card.bag-enter {
+      animation: bagAppear 0.24s cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+
+    @keyframes bagAppear {
+      0% { opacity: 0; transform: scale(0.84) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Option 1: 투명 주머니 */
+    .pastry-bag-card.rep-transparent {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(239, 246, 255, 0.72) 100%);
+      border: 2.5px solid #93c5fd;
+      box-shadow: 0 5px 12px rgba(37, 99, 235, 0.09), inset 0 2px 0 rgba(255, 255, 255, 0.95);
+      min-width: 146px;
+      max-width: 100%;
+    }
+
+    .bag-top-crimp {
+      height: 22px;
+      border-bottom: 2px dashed rgba(147, 197, 253, 0.9);
+      background: rgba(219, 234, 254, 0.55);
+      border-radius: 15px 15px 0 0;
+      padding: 0 0.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      font-weight: 900;
+      color: #1e40af;
+    }
+
+    .bag-zoom-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.85);
+      color: #1e40af;
+      border-radius: 6px;
+      padding: 0.05rem 0.35rem;
+      font-size: 0.68rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .bag-pastry-grid {
+      display: grid;
+      gap: 4px;
+      padding: 0.55rem 0.6rem 0.62rem;
+      justify-items: center;
+      align-items: center;
+    }
+
+    .bag-pastry-grid.density-cozy {
+      grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+      width: 152px;
+    }
+
+    .bag-pastry-grid.density-medium {
+      grid-template-columns: repeat(5, 28px);
+    }
+
+    .bag-pastry-grid.density-compact {
+      grid-template-columns: repeat(8, 22px);
+      gap: 3px;
+    }
+
+    .bag-pastry-grid.density-dense {
+      grid-template-columns: repeat(10, 19px);
+      gap: 2.5px;
+    }
+
+    .bp-pastry {
+      width: 34px;
+      height: 24px;
+      background-image: var(--bp-svg);
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .density-medium .bp-pastry { width: 28px; height: 20px; }
+    .density-compact .bp-pastry { width: 22px; height: 16px; }
+    .density-dense .bp-pastry { width: 19px; height: 14px; }
+
+    .bp-pastry.pastry-enter {
+      animation: pastryPop 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes pastryPop {
+      0% { opacity: 0; transform: scale(0.5); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Option 2 & Option 3: Kraft Paper Closed Bag */
+    .pastry-bag-card.rep-numbered,
+    .pastry-bag-card.rep-closed {
+      width: 118px;
+      min-height: 132px;
+      background: linear-gradient(180deg, #f3d5a5 0%, #e5bc82 100%);
+      border: 2.5px solid #b57c41;
+      box-shadow: 0 5px 12px rgba(146, 86, 30, 0.16), inset 0 2px 0 rgba(255, 245, 225, 0.65);
+    }
+
+    .kraft-bag-fold {
+      height: 24px;
+      background: linear-gradient(180deg, #deb172 0%, #cfa05e 100%);
+      border-bottom: 2px solid #b57c41;
+      border-radius: 15px 15px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #6b3d14;
+    }
+
+    .kraft-bag-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      padding: 0.6rem 0.45rem;
+    }
+
+    .kraft-bag-stamp {
+      width: 44px;
+      height: 30px;
+      background-image: var(--bp-svg);
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      opacity: 0.85;
+    }
+
+    .kraft-bag-count-badge {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #7c2d12;
+      background: #fffbeb;
+      border: 2px solid #d97706;
+      border-radius: 999px;
+      padding: 0.12rem 0.65rem;
+    }
+
+    .kraft-bag-closed-label {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #6b3d14;
+      background: rgba(255, 251, 235, 0.7);
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    /* AREA 7 & 8: SUBMISSION & FEEDBACK */
+    .submit-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-submit-order {
+      padding: 0.9rem 2.2rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.38rem;
+      font-weight: 400;
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      border: 3px solid #b45309;
+      box-shadow: 0 5px 0 #92400e;
+      min-height: 58px;
+      min-width: min(300px, 100%);
+    }
+
+    .btn-secondary-action {
+      padding: 0.68rem 1.15rem;
+      font-size: 0.92rem;
+      background: #ffffff;
+      color: #334155;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 #94a3b8;
+      min-height: 46px;
+    }
+
+    .feedback-banner-card {
+      border-radius: 20px;
+      padding: 0.95rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      font-weight: 900;
+      animation: softPop 0.2s ease;
+    }
+
+    @keyframes softPop {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-banner-card.tone-warn {
+      background: var(--warn-bg);
+      border: 2.5px solid var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .feedback-banner-card.tone-success {
+      background: var(--success-bg);
+      border: 2.5px solid var(--success-border);
+      color: var(--success-ink);
+    }
+
+    .feedback-message-text {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.24rem;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .feedback-next-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-try-another {
+      padding: 0.56rem 1rem;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: #065f46;
+      border: 2px solid #34d399;
+      box-shadow: 0 3px 0 #059669;
+      min-height: 42px;
+    }
+
+    .btn-next-customer {
+      padding: 0.56rem 1.1rem;
+      font-size: 0.9rem;
+      background: #059669;
+      color: #ffffff;
+      border: 2px solid #047857;
+      box-shadow: 0 3px 0 #065f46;
+      min-height: 42px;
+    }
+
+    /* SCREEN 4: CHALLENGE RESULT (GAME OVER) */
+    .result-screen-card {
+      background: var(--card-bg);
+      border: 3px solid var(--wood-border);
+      border-radius: 28px;
+      padding: 1.8rem 1.4rem;
+      box-shadow: 0 14px 32px rgba(120, 74, 34, 0.11);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1rem;
+    }
+
+    .result-heading {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.65rem, 3.4vw, 2.15rem);
+      font-weight: 400;
+      color: #7c2d12;
+    }
+
+    .result-reason-pill {
+      background: #fff7ed;
+      border: 2px solid #fdba74;
+      color: #9a3412;
+      border-radius: 16px;
+      padding: 0.65rem 1.15rem;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .result-score-box {
+      background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 3px solid #10b981;
+      border-radius: 24px;
+      padding: 1.2rem 2.2rem;
+      min-width: min(320px, 100%);
+    }
+
+    .result-score-label {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #065f46;
+      margin-bottom: 0.3rem;
+    }
+
+    .result-score-value {
+      font-family: 'Jua', sans-serif;
+      font-size: 3rem;
+      color: #047857;
+      line-height: 1.1;
+    }
+
+    .result-difficulty-text {
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #475569;
+    }
+
+    .result-actions-grid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-top: 0.35rem;
+    }
+
+    .btn-retry-same {
+      padding: 0.72rem 1.35rem;
+      font-size: 0.96rem;
+      background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff;
+      border: 2px solid #c2410c;
+      box-shadow: 0 4px 0 #9a3412;
+      min-height: 48px;
+    }
+
+    .btn-pick-diff {
+      padding: 0.72rem 1.25rem;
+      font-size: 0.94rem;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 2px solid #93c5fd;
+      box-shadow: 0 4px 0 #2563eb;
+      min-height: 48px;
+    }
+
+    .result-actions-grid .btn-home-nav,
+    .result-actions-grid .back-button {
+      min-height: 48px;
+      padding: 0.72rem 1.2rem;
+      font-size: 0.94rem;
+      border-radius: 18px;
+    }
+
+    /* FACILITATOR SETTINGS COLLAPSIBLE PANEL */
+    .facilitator-panel-card {
+      background: #1e293b;
+      border: 2.5px solid #334155;
+      border-radius: 20px;
+      padding: 0.72rem 1.05rem;
+      color: #f8fafc;
+    }
+
+    .facilitator-toggle-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.15rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      cursor: pointer;
+      font-family: inherit;
+      color: #f8fafc;
+    }
+
+    .facilitator-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .facilitator-indicator {
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .facilitator-body {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1.5px dashed #475569;
+    }
+
+    .rep-options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .rep-option-btn {
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 16px;
+      padding: 0.72rem 0.8rem;
+      color: #e2e8f0;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .rep-option-btn:hover { border-color: #93c5fd; }
+    .rep-option-btn.selected {
+      background: #172554;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+
+    .rep-option-title { font-size: 0.92rem; font-weight: 900; color: #ffffff; }
+    .rep-option-desc { font-size: 0.76rem; font-weight: 700; color: #cbd5e1; line-height: 1.38; }
+
+    /* MODALS (LEAVE CHALLENGE CONFIRM & SINGLE-BAG ZOOM VIEW) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 10000;
+    }
+
+    .modal-backdrop.is-open { display: flex; }
+
+    .modal-card {
+      background: #ffffff;
+      border: 3px solid var(--wood-border);
+      border-radius: 24px;
+      max-width: 440px;
+      width: 100%;
+      padding: 1.35rem 1.35rem;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28);
+      text-align: center;
+    }
+
+    .modal-card.zoom-card {
+      max-width: 620px;
+    }
+
+    .modal-title {
+      margin: 0 0 0.45rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: #7c2d12;
+    }
+
+    .modal-desc {
+      margin: 0 0 1.05rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.48;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .zoom-pastry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 6px;
+      max-height: 56vh;
+      overflow-y: auto;
+      padding: 0.8rem;
+      background: #fffaf2;
+      border: 2px dashed #f59e0b;
+      border-radius: 16px;
+      margin-bottom: 1rem;
+      justify-items: center;
+    }
+
+    .zoom-pastry-grid .bp-pastry {
+      width: 42px;
+      height: 30px;
+    }
+
+    /* RESPONSIVE BREAKPOINTS */
+    @media (max-width: 820px) {
+      .difficulty-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rep-options-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .app-shell { padding: 0.55rem 0.65rem 1.2rem; gap: 0.7rem; }
+      .mode-cards-grid { grid-template-columns: 1fr; }
+      .header-inner { padding: 0.65rem 0.85rem; }
+      .controls-workbench-card { padding: 0.72rem 0.75rem 0.82rem; top: 0.3rem; }
+      .controls-expression-grid { gap: 0.42rem; }
+      .factor-control-box { padding: 0.55rem 0.48rem 0.62rem; border-radius: 16px; }
+      .factor-label { font-size: 0.86rem; }
+      .bag-size-input { width: 82px; height: 44px; font-size: 1.55rem; }
+      .bag-step-btn { width: 40px; height: 42px; font-size: 1.45rem; border-radius: 12px; }
+      .bag-count-readout { min-width: 56px; height: 44px; font-size: 1.6rem; }
+      .multiply-symbol-circle { width: 32px; height: 32px; font-size: 1.35rem; }
+      .customer-counter-card { padding: 0.72rem 0.85rem; }
+      .customer-avatar-wrap { width: 66px; height: 66px; }
+      .customer-avatar-svg { width: 58px; height: 58px; }
+      .order-highlight-box { width: 100%; flex-direction: row; gap: 0.6rem; padding: 0.45rem 0.85rem; }
+      .order-highlight-num { font-size: 1.7rem; }
+      .bags-scroll-stage { max-height: 360px; padding: 0.65rem; }
+    }
+
+    @media (max-width: 420px) {
+      .bag-size-input { width: 68px; font-size: 1.4rem; }
+      .bag-step-btn { width: 35px; height: 38px; font-size: 1.3rem; }
+      .bag-count-readout { min-width: 46px; height: 38px; font-size: 1.4rem; }
+      .bag-count-stepper-row { gap: 0.32rem; }
+      .multiply-symbol-circle { width: 28px; height: 28px; font-size: 1.15rem; }
+      .bags-grid { gap: 0.55rem; }
+      .pastry-bag-card.rep-transparent { min-width: 132px; }
+      .bag-pastry-grid.density-cozy { width: 138px; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); padding: 0.45rem 0.45rem 0.52rem; }
+      .bag-pastry-grid.density-cozy .bp-pastry { width: 30px; height: 21px; }
+      .bag-pastry-grid.density-dense { grid-template-columns: repeat(8, 18px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- PERMANENT HEADER WITH WEBSITE BACK BUTTON -->
+    <header class="shop-header-card">
+      <div class="shop-awning" aria-hidden="true"></div>
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-emblem" aria-hidden="true">
+            <span class="brand-emblem-fish"></span>
+          </div>
+          <div>
+            <div class="title-row">
+              <h1 class="app-title">붕어빵을 포장해볼까?</h1>
+              <span id="header-mode-badge" class="mode-badge hidden"></span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="header-nav-actions" aria-label="화면 이동">
+          <button
+            type="button"
+            id="btn-internal-home"
+            class="nav-btn btn-home-nav hidden"
+            onclick="requestNavigateInternalHome()"
+          >
+            <span>🏠</span>
+            <span>게임 처음 화면</span>
+          </button>
+          <a
+            href="index.html"
+            id="btn-back-home"
+            class="back-button"
+            onclick="return handleWebsiteBackClick(event)"
+          >
+            ← 돌아가기
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: MAIN MODE SELECTION -->
+    <section id="screen-home" class="home-hero-card" aria-label="게임 모드 선택">
+      <div class="shop-showcase-banner">
+        <div class="showcase-fish-trio" aria-hidden="true">
+          <span class="showcase-fish"></span>
+          <span class="showcase-fish"></span>
+          <span class="showcase-fish"></span>
+        </div>
+        <div class="showcase-copy">
+          <h2>따끈따끈 붕어빵 가게에 어서 와!</h2>
+          <p>
+            한 주머니에 넣을 붕어빵 개수를 정하고, 똑같은 주머니를 하나씩 늘려 가며 손님이 주문한 붕어빵을 포장해 보자!
+          </p>
+        </div>
+      </div>
+
+      <div class="mode-cards-grid">
+        <button
+          type="button"
+          id="btn-mode-explore"
+          class="mode-select-card explore-card"
+          onclick="startExplorationMode()"
+        >
+          <div>
+            <div class="mode-card-icon" aria-hidden="true">🔍</div>
+            <h3 class="mode-card-title">탐색 모드</h3>
+            <p class="mode-card-desc">시간 제한 없이 다양한 방법으로 붕어빵을 포장해 봐!</p>
+          </div>
+          <span class="mode-card-cta">탐색 시작하기 →</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-mode-challenge"
+          class="mode-select-card challenge-card"
+          onclick="openChallengeDifficultyScreen()"
+        >
+          <div>
+            <div class="mode-card-icon" aria-hidden="true">⏱️</div>
+            <h3 class="mode-card-title">도전 모드</h3>
+            <p class="mode-card-desc">제한 시간 안에 최대한 많은 손님의 주문을 완성해 봐!</p>
+          </div>
+          <span class="mode-card-cta">도전 선택하기 →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: CHALLENGE DIFFICULTY SELECTION -->
+    <section id="screen-difficulty" class="difficulty-card hidden" aria-label="도전 난이도 선택">
+      <h2 class="difficulty-heading">손님이 얼마나 기다릴 수 있는지 선택해 봐!</h2>
+      <p class="difficulty-mission">🔥 한 번도 주문에 실패하지 않고 최대한 많은 손님을 응대해 봐!</p>
+
+      <div class="difficulty-grid" role="radiogroup" aria-label="도전 난이도">
+        <button type="button" class="diff-option-btn" data-difficulty="relaxed" onclick="selectDifficulty('relaxed')">
+          <span class="diff-emoji" aria-hidden="true">🐢</span>
+          <span class="diff-label">여유롭게</span>
+          <span class="diff-time">90초</span>
+          <span class="diff-note">손님 1명당 90초</span>
+        </button>
+        <button type="button" class="diff-option-btn selected" data-difficulty="normal" onclick="selectDifficulty('normal')">
+          <span class="diff-emoji" aria-hidden="true">🚶</span>
+          <span class="diff-label">보통</span>
+          <span class="diff-time">60초</span>
+          <span class="diff-note">손님 1명당 60초</span>
+        </button>
+        <button type="button" class="diff-option-btn" data-difficulty="fast" onclick="selectDifficulty('fast')">
+          <span class="diff-emoji" aria-hidden="true">🏃</span>
+          <span class="diff-label">빠르게</span>
+          <span class="diff-time">30초</span>
+          <span class="diff-note">손님 1명당 30초</span>
+        </button>
+        <button type="button" class="diff-option-btn" data-difficulty="very_fast" onclick="selectDifficulty('very_fast')">
+          <span class="diff-emoji" aria-hidden="true">⚡</span>
+          <span class="diff-label">아주 빠르게</span>
+          <span class="diff-time">15초</span>
+          <span class="diff-note">손님 1명당 15초</span>
+        </button>
+      </div>
+
+      <button type="button" id="btn-start-challenge" class="btn btn-start-shop" onclick="startChallengeSession()">
+        <span>🔥</span>
+        <span>영업 시작!</span>
+      </button>
+    </section>
+
+    <!-- SCREEN 3: ACTIVE GAMEPLAY (EXPLORATION & CHALLENGE) -->
+    <main id="screen-gameplay" class="gameplay-stack hidden" aria-label="붕어빵 포장 활동">
+      <!-- AREA 2: CUSTOMER -->
+      <section class="customer-counter-card" aria-label="손님 주문">
+        <div class="customer-stage">
+          <div id="customer-avatar-wrap" class="customer-avatar-wrap" aria-hidden="true"></div>
+          <div class="customer-speech-bubble">
+            <div id="customer-name-tag" class="customer-name-tag">손님</div>
+            <p id="customer-dialogue-text" class="customer-dialogue-text">붕어빵 12개 포장해 주세요!</p>
+          </div>
+        </div>
+        <div class="order-highlight-box" aria-label="주문 개수">
+          <span class="order-highlight-label">손님 주문</span>
+          <span id="order-quantity-display" class="order-highlight-num">12개</span>
+        </div>
+      </section>
+
+      <!-- AREA 3: CHALLENGE STATUS (CHALLENGE MODE ONLY) -->
+      <section id="challenge-status-bar" class="challenge-status-bar hidden" aria-label="도전 진행 상태">
+        <div class="challenge-metrics-row">
+          <div class="challenge-pill-group">
+            <span class="challenge-pill pill-customers">
+              <span>🎉</span>
+              <span id="challenge-completed-label">주문을 완료한 손님: 0명</span>
+            </span>
+            <span id="challenge-difficulty-pill" class="challenge-pill pill-difficulty">보통 (60초)</span>
+          </div>
+          <div id="timer-readout" class="timer-readout" aria-live="off">
+            <span>⏳</span>
+            <span id="timer-seconds-text">남은 시간: 60초</span>
+          </div>
+        </div>
+        <div class="timer-bar-track" aria-hidden="true">
+          <div id="timer-bar-fill" class="timer-bar-fill"></div>
+        </div>
+      </section>
+
+      <!-- AREA 4 & 5: MATHEMATICAL CONTROLS & ALWAYS-VISIBLE MULTIPLICATION EXPRESSION -->
+      <section class="controls-workbench-card" aria-label="포장 단위와 주머니 개수 조절">
+        <div class="controls-expression-grid">
+          <div class="factor-control-box factor-box-size">
+            <label class="factor-label" for="input-bag-size">
+              <span aria-hidden="true">🐟</span>
+              <span>한 주머니당 붕어빵 개수</span>
+            </label>
+            <div class="bag-size-input-row">
+              <input
+                type="text"
+                id="input-bag-size"
+                class="bag-size-input"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                autocomplete="off"
+                spellcheck="false"
+                value="2"
+                aria-label="한 주머니당 붕어빵 개수 입력"
+              />
+              <span class="input-unit-suffix">개</span>
+            </div>
+            <div id="bag-size-range-hint" class="range-hint-text" aria-live="polite">2~11 사이의 숫자를 입력해 봐.</div>
+          </div>
+
+          <div class="multiply-center-col" aria-hidden="true">
+            <div class="multiply-symbol-circle">×</div>
+          </div>
+
+          <div class="factor-control-box factor-box-count">
+            <span class="factor-label">
+              <span aria-hidden="true">🛍️</span>
+              <span>주머니 개수</span>
+            </span>
+            <div class="bag-count-stepper-row">
+              <button
+                type="button"
+                id="btn-bag-minus"
+                class="bag-step-btn"
+                aria-label="주머니 1개 빼기"
+              >−</button>
+              <div id="bag-count-display" class="bag-count-readout" aria-live="polite" aria-label="현재 주머니 개수">1</div>
+              <button
+                type="button"
+                id="btn-bag-plus"
+                class="bag-step-btn"
+                aria-label="주머니 1개 추가하기"
+              >+</button>
+            </div>
+            <div class="bag-count-hint">버튼으로 주머니를 1개씩 늘리거나 줄여 봐!</div>
+          </div>
+        </div>
+
+        <div class="expression-display-bar" aria-label="현재 곱셈식">
+          <span class="expression-caption">지금 포장한 모양:</span>
+          <div id="multiplication-expression" class="expression-formula">
+            <span id="expr-m" class="expr-factor-m">2</span>
+            <span class="expr-times">×</span>
+            <span id="expr-l" class="expr-factor-l">1</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- AREA 6: PACKAGING WORKSPACE -->
+      <section class="packaging-workspace-card" aria-label="포장 주머니 작업대">
+        <div class="workspace-header-row">
+          <span class="workspace-title">
+            <span aria-hidden="true">🧺</span>
+            <span>포장대</span>
+          </span>
+          <span id="rep-indicator-chip" class="rep-indicator-chip">표시 방법: 투명 주머니</span>
+        </div>
+
+        <div id="bags-scroll-stage" class="bags-scroll-stage">
+          <div id="bags-grid" class="bags-grid"></div>
+        </div>
+      </section>
+
+      <!-- AREA 7: SUBMISSION -->
+      <div class="submit-action-row">
+        <button type="button" id="btn-submit-order" class="btn btn-submit-order" onclick="submitCurrentOrder()">
+          <span>🛍️</span>
+          <span>손님에게 전달하기</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-explore-skip-customer"
+          class="btn btn-secondary-action hidden"
+          onclick="loadNextExplorationCustomer()"
+        >
+          <span>👋</span>
+          <span>다른 손님 받기</span>
+        </button>
+      </div>
+
+      <!-- AREA 8: FEEDBACK & MODE-SPECIFIC COMPLETION ACTIONS -->
+      <div id="feedback-banner" class="feedback-banner-card hidden" role="status" aria-live="polite">
+        <span id="feedback-message-text" class="feedback-message-text"></span>
+        <div id="feedback-next-actions" class="feedback-next-actions hidden">
+          <button type="button" id="btn-try-another-way" class="btn btn-try-another" onclick="tryAnotherMethodSameCustomer()">
+            <span>🔄</span>
+            <span>다른 방법으로 포장하기</span>
+          </button>
+          <button type="button" id="btn-next-customer" class="btn btn-next-customer" onclick="loadNextExplorationCustomer()">
+            <span>👋</span>
+            <span>다음 손님 받기</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 4: CHALLENGE RESULT SCREEN -->
+    <section id="screen-result" class="result-screen-card hidden" aria-label="도전 결과">
+      <h2 class="result-heading">오늘의 영업 종료!</h2>
+      <div id="result-reason-pill" class="result-reason-pill">손님이 기다릴 수 있는 시간이 다 되었어.</div>
+
+      <div class="result-score-box">
+        <div class="result-score-label">성공적으로 주문을 완료한 손님</div>
+        <div id="result-completed-count" class="result-score-value">0명</div>
+      </div>
+
+      <div id="result-difficulty-text" class="result-difficulty-text">도전 난이도: 보통 (60초)</div>
+
+      <div class="result-actions-grid">
+        <button type="button" id="btn-result-retry" class="btn btn-retry-same" onclick="startChallengeSession()">
+          <span>🔥</span>
+          <span>같은 난이도로 다시 도전하기</span>
+        </button>
+        <button type="button" id="btn-result-change-diff" class="btn btn-pick-diff" onclick="openChallengeDifficultyScreen()">
+          <span>⏱️</span>
+          <span>다른 난이도 선택하기</span>
+        </button>
+        <button type="button" id="btn-result-home" class="btn btn-home-nav" onclick="goToHomeScreen()">
+          <span>🏠</span>
+          <span>게임 처음 화면</span>
+        </button>
+        <a href="index.html" id="btn-result-back-website" class="back-button">← 돌아가기</a>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE FACILITATOR SETTINGS PANEL -->
+    <section id="facilitator-panel" class="facilitator-panel-card" aria-label="진행자 설정">
+      <button type="button" id="btn-toggle-facilitator" class="facilitator-toggle-btn" onclick="toggleFacilitatorPanel()">
+        <span class="facilitator-title">
+          <span>⚙️</span>
+          <span>진행자 설정</span>
+        </span>
+        <span id="facilitator-toggle-indicator" class="facilitator-indicator">펼치기 ▼</span>
+      </button>
+
+      <div id="facilitator-body" class="facilitator-body hidden">
+        <div class="rep-options-grid" role="radiogroup" aria-label="주머니 표시 방식 선택">
+          <button type="button" class="rep-option-btn selected" data-rep="transparent" onclick="setBagRepresentation('transparent')">
+            <span class="rep-option-title">🔍 투명 주머니 (기본)</span>
+            <span class="rep-option-desc">주머니 안의 모든 붕어빵을 하나씩 볼 수 있어요.</span>
+          </button>
+          <button type="button" class="rep-option-btn" data-rep="numbered" onclick="setBagRepresentation('numbered')">
+            <span class="rep-option-title">🔢 숫자 주머니</span>
+            <span class="rep-option-desc">닫힌 주머니 겉면에 한 주머니당 개수를 표시해요.</span>
+          </button>
+          <button type="button" class="rep-option-btn" data-rep="closed" onclick="setBagRepresentation('closed')">
+            <span class="rep-option-title">🛍️ 닫힌 주머니</span>
+            <span class="rep-option-desc">주머니 안의 붕어빵과 숫자를 가리고 묶음만 보여줘요.</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CONFIRM LEAVE ACTIVE CHALLENGE MODAL -->
+  <div id="leave-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="leave-modal-title">
+    <div class="modal-card">
+      <h3 id="leave-modal-title" class="modal-title">⏱️ 진행 중인 도전을 마칠까?</h3>
+      <p class="modal-desc">지금 나가면 현재 진행 중인 도전이 끝나고 기록은 저장되지 않아. 정말 이동할까?</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-leave-cancel" class="btn btn-secondary-action" onclick="closeLeaveModal()">계속 도전하기</button>
+        <button type="button" id="btn-leave-confirm" class="btn btn-retry-same" onclick="confirmLeaveChallenge()">나가기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SINGLE-BAG ZOOM MODAL (for inspecting many bungeoppang inside 1 bag) -->
+  <div id="bag-zoom-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="zoom-modal-title">
+    <div class="modal-card zoom-card">
+      <h3 id="zoom-modal-title" class="modal-title">🔍 주머니 안을 크게 살펴보기</h3>
+      <p id="zoom-modal-desc" class="modal-desc">주머니 1개 안에 들어 있는 붕어빵이에요.</p>
+      <div id="zoom-pastry-grid" class="zoom-pastry-grid"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-close-zoom" class="btn btn-secondary-action" onclick="closeBagZoomModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DIFFICULTIES = {
+      relaxed: { key: 'relaxed', label: '여유롭게', seconds: 90, timeLimitMs: 90000 },
+      normal: { key: 'normal', label: '보통', seconds: 60, timeLimitMs: 60000 },
+      fast: { key: 'fast', label: '빠르게', seconds: 30, timeLimitMs: 30000 },
+      very_fast: { key: 'very_fast', label: '아주 빠르게', seconds: 15, timeLimitMs: 15000 }
+    };
+
+    const REPRESENTATIONS = {
+      transparent: { key: 'transparent', label: '투명 주머니' },
+      numbered: { key: 'numbered', label: '숫자 주머니' },
+      closed: { key: 'closed', label: '닫힌 주머니' }
+    };
+
+    const CUSTOMERS = [
+      { name: '민지 손님', hair: '#3b2416', skin: '#fde2c8', outfit: '#ef4444', scarf: '#fbbf24', hat: 'beanie', glasses: false },
+      { name: '준호 손님', hair: '#1f2937', skin: '#fbd8b7', outfit: '#3b82f6', scarf: '#93c5fd', hat: 'none', glasses: true },
+      { name: '서연 손님', hair: '#5c3a21', skin: '#ffe4cc', outfit: '#10b981', scarf: '#fef08a', hat: 'beret', glasses: false },
+      { name: '할머니 손님', hair: '#cbd5e1', skin: '#fbd9be', outfit: '#a855f7', scarf: '#f9a8d4', hat: 'bun', glasses: true },
+      { name: '지우 손님', hair: '#292524', skin: '#fde0c4', outfit: '#f97316', scarf: '#fed7aa', hat: 'earmuffs', glasses: false },
+      { name: '할아버지 손님', hair: '#e2e8f0', skin: '#f8d2b0', outfit: '#0d9488', scarf: '#fde68a', hat: 'cap', glasses: true },
+      { name: '하늘 손님', hair: '#451a03', skin: '#fee5ce', outfit: '#ec4899', scarf: '#fbcfe8', hat: 'beanie', glasses: false },
+      { name: '도윤 손님', hair: '#1e293b', skin: '#f9d6b5', outfit: '#6366f1', scarf: '#c7d2fe', hat: 'none', glasses: false }
+    ];
+
+    const DIALOGUE_TEMPLATES = [
+      (n) => `붕어빵 ${n}개 주세요!`,
+      (n) => `붕어빵 ${n}개 포장해 주세요!`,
+      (n) => `따뜻한 붕어빵 ${n}개 주세요!`,
+      (n) => `맛있는 붕어빵 ${n}개 포장해 주세요!`,
+      (n) => `여기 붕어빵 ${n}개 부탁해요!`
+    ];
+
+    const MIN_ORDER = 3;
+    const MAX_ORDER = 100;
+    const MIN_BAG_SIZE = 2;
+    const MIN_BAG_COUNT = 1;
+    const MAX_BAG_COUNT = 50;
+
+    // Runtime-only state (NEVER persisted to localStorage, sessionStorage, or cookies)
+    const gameState = {
+      currentScreen: 'home', // 'home' | 'difficulty' | 'gameplay' | 'result'
+      selectedMode: null, // 'explore' | 'challenge'
+      selectedDifficulty: 'normal',
+      timeLimitMs: DIFFICULTIES.normal.timeLimitMs,
+
+      customerIdCounter: 0,
+      currentCustomerId: 0,
+      currentCustomerCharacter: CUSTOMERS[0],
+      currentDialogueTemplateIdx: 0,
+      orderQuantity: 12,
+      orderIsPrime: false,
+      maxBagSize: 11,
+
+      rawBagSizeInput: '2',
+      validatedBagSize: 2,
+      bagCount: 1,
+      bagIdCounter: 0,
+      bags: [], // [{ id: 'bag-1' }]
+      bagRepresentation: 'transparent',
+
+      completedCustomersCount: 0,
+      customerDeadline: null,
+      timerStatus: 'stopped', // 'stopped' | 'running'
+      timerRafId: null,
+      timerTimeoutId: null,
+      lastDisplayedSeconds: null,
+
+      submissionFeedback: null, // { type: 'too_few' | 'too_many' | 'success', message: string }
+      customerActive: false,
+      isSubmitting: false,
+      challengeEnded: false,
+      terminationReason: null, // 'timeout' | 'wrong_quantity' | null
+      transitionToken: 0,
+
+      facilitatorOpen: false,
+      pendingLeaveAction: null
+    };
+
+    // Pure Mathematical Helpers (Part D)
+    function isPrime(n) {
+      if (!Number.isInteger(n) || n < 2) return false;
+      for (let d = 2; d * d <= n; d++) {
+        if (n % d === 0) return false;
+      }
+      return true;
+    }
+
+    function getMaximumBagSize(n) {
+      return isPrime(n) ? n : n - 1;
+    }
+
+    function generateRandomOrderQuantity() {
+      return Math.floor(Math.random() * 98) + 3;
+    }
+
+    function parseAndValidateBagSize(rawStr, maxAllowed) {
+      const trimmed = String(rawStr ?? '').trim();
+      if (!/^\d+$/.test(trimmed)) return null;
+      const num = Number(trimmed);
+      if (!Number.isInteger(num)) return null;
+      if (num < MIN_BAG_SIZE || num > maxAllowed) return null;
+      return num;
+    }
+
+    function getCurrentExpressionString() {
+      const mText = gameState.validatedBagSize !== null ? String(gameState.validatedBagSize) : '?';
+      return `${mText} × ${gameState.bagCount}`;
+    }
+
+    function evaluateOrderInternally() {
+      const n = gameState.orderQuantity;
+      const m = gameState.validatedBagSize;
+      const l = gameState.bagCount;
+      const maxM = getMaximumBagSize(n);
+
+      const validOrder = Number.isInteger(n) && n >= MIN_ORDER && n <= MAX_ORDER;
+      const validM = Number.isInteger(m) && m >= MIN_BAG_SIZE && m <= maxM;
+      const validL = Number.isInteger(l) && l >= MIN_BAG_COUNT && l <= MAX_BAG_COUNT;
+      if (!validOrder || !validM || !validL) {
+        return { valid: false, status: 'invalid' };
+      }
+
+      const packagedQuantity = m * l;
+      if (packagedQuantity < n) return { valid: true, status: 'too_few', orderCorrect: false };
+      if (packagedQuantity > n) return { valid: true, status: 'too_many', orderCorrect: false };
+      return { valid: true, status: 'correct', orderCorrect: true };
+    }
+
+    // Original Inline Customer SVG Generator
+    function buildCustomerSvg(char, mood = 'normal') {
+      const mouthPath =
+        mood === 'happy'
+          ? 'M 33 50 Q 40 58 47 50'
+          : mood === 'sad'
+            ? 'M 34 54 Q 40 49 46 54'
+            : 'M 34 51 Q 40 55 46 51';
+
+      const hatMarkup =
+        char.hat === 'beanie'
+          ? `<path d="M 19 33 C 19 14 61 14 61 33 Z" fill="${char.outfit}" stroke="#231f20" stroke-width="2.2"/>
+             <circle cx="40" cy="13" r="5" fill="${char.scarf}" stroke="#231f20" stroke-width="2"/>`
+          : char.hat === 'beret'
+            ? `<ellipse cx="40" cy="21" rx="22" ry="9" fill="${char.outfit}" stroke="#231f20" stroke-width="2.2"/>`
+            : char.hat === 'earmuffs'
+              ? `<path d="M 18 39 C 18 16 62 16 62 39" fill="none" stroke="${char.outfit}" stroke-width="4.5" stroke-linecap="round"/>
+                 <circle cx="17" cy="41" r="6" fill="${char.scarf}" stroke="#231f20" stroke-width="2"/>
+                 <circle cx="63" cy="41" r="6" fill="${char.scarf}" stroke="#231f20" stroke-width="2"/>`
+              : char.hat === 'bun'
+                ? `<circle cx="40" cy="14" r="8" fill="${char.hair}" stroke="#231f20" stroke-width="2"/>`
+                : char.hat === 'cap'
+                  ? `<path d="M 20 31 C 21 16 59 16 60 31 Z" fill="${char.outfit}" stroke="#231f20" stroke-width="2.2"/>
+                     <path d="M 20 31 L 64 31" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>`
+                  : '';
+
+      const glassesMarkup = char.glasses
+        ? `<circle cx="32" cy="40" r="5.5" fill="none" stroke="#334155" stroke-width="2"/>
+           <circle cx="48" cy="40" r="5.5" fill="none" stroke="#334155" stroke-width="2"/>
+           <line x1="37.5" y1="40" x2="42.5" y2="40" stroke="#334155" stroke-width="2"/>`
+        : '';
+
+      return `
+        <svg class="customer-avatar-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 16 78 C 16 60 64 60 64 78 Z" fill="${char.outfit}" stroke="#231f20" stroke-width="2.2"/>
+          <rect x="26" y="57" width="28" height="10" rx="5" fill="${char.scarf}" stroke="#231f20" stroke-width="2"/>
+          <path d="M 44 65 L 49 77 L 41 77 L 38 66 Z" fill="${char.scarf}" stroke="#231f20" stroke-width="1.8"/>
+          <circle cx="40" cy="40" r="20" fill="${char.skin}" stroke="#231f20" stroke-width="2.2"/>
+          <path d="M 20 38 C 20 20 60 20 60 38 C 54 30 26 30 20 38 Z" fill="${char.hair}"/>
+          ${hatMarkup}
+          <circle cx="32" cy="40" r="2.4" fill="#1e293b"/>
+          <circle cx="48" cy="40" r="2.4" fill="#1e293b"/>
+          <circle cx="27" cy="46" r="3" fill="#fda4af" opacity="0.55"/>
+          <circle cx="53" cy="46" r="3" fill="#fda4af" opacity="0.55"/>
+          ${glassesMarkup}
+          <path d="${mouthPath}" fill="none" stroke="#231f20" stroke-width="2.3" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    // Timer Lifecycle Management (Part K, Section 26)
+    function stopTimer() {
+      if (gameState.timerRafId !== null) {
+        cancelAnimationFrame(gameState.timerRafId);
+        gameState.timerRafId = null;
+      }
+      if (gameState.timerTimeoutId !== null) {
+        clearTimeout(gameState.timerTimeoutId);
+        gameState.timerTimeoutId = null;
+      }
+      gameState.timerStatus = 'stopped';
+      gameState.customerDeadline = null;
+      gameState.lastDisplayedSeconds = null;
+    }
+
+    function cancelPendingTransitions() {
+      gameState.transitionToken += 1;
+    }
+
+    function isDeadlineExpired(nowMs = performance.now()) {
+      return gameState.customerDeadline !== null && nowMs >= gameState.customerDeadline;
+    }
+
+    function startCustomerCountdown() {
+      stopTimer();
+      if (gameState.selectedMode !== 'challenge' || gameState.challengeEnded || !gameState.customerActive) {
+        return;
+      }
+
+      const now = performance.now();
+      gameState.customerDeadline = now + gameState.timeLimitMs;
+      gameState.timerStatus = 'running';
+      updateTimerDisplay(now);
+
+      const expectedCustomerId = gameState.currentCustomerId;
+      gameState.timerTimeoutId = setTimeout(() => {
+        if (
+          gameState.timerStatus === 'running' &&
+          gameState.currentCustomerId === expectedCustomerId &&
+          !gameState.challengeEnded &&
+          gameState.customerActive
+        ) {
+          if (isDeadlineExpired(performance.now())) {
+            handleChallengeTimeout();
+          }
+        }
+      }, gameState.timeLimitMs + 25);
+
+      const tick = (frameNow) => {
+        if (gameState.timerStatus !== 'running' || gameState.challengeEnded || !gameState.customerActive) {
+          return;
+        }
+        const currentNow = performance.now();
+        if (isDeadlineExpired(currentNow)) {
+          updateTimerDisplay(currentNow);
+          handleChallengeTimeout();
+          return;
+        }
+        updateTimerDisplay(currentNow);
+        gameState.timerRafId = requestAnimationFrame(tick);
+      };
+
+      gameState.timerRafId = requestAnimationFrame(tick);
+    }
+
+    function updateTimerDisplay(nowMs = performance.now()) {
+      if (gameState.customerDeadline === null) return;
+      const remainingMs = Math.max(0, gameState.customerDeadline - nowMs);
+      const ratio = Math.max(0, Math.min(1, remainingMs / gameState.timeLimitMs));
+      const ceilSec = Math.ceil(remainingMs / 1000);
+
+      const readoutEl = document.getElementById('timer-readout');
+      const secTextEl = document.getElementById('timer-seconds-text');
+      const fillEl = document.getElementById('timer-bar-fill');
+
+      if (gameState.lastDisplayedSeconds !== ceilSec) {
+        gameState.lastDisplayedSeconds = ceilSec;
+        secTextEl.textContent = `남은 시간: ${ceilSec}초`;
+      }
+
+      const isUrgent = ceilSec <= 5;
+      readoutEl.classList.toggle('urgent', isUrgent);
+      fillEl.classList.toggle('urgent', isUrgent);
+      fillEl.style.transform = `scaleX(${ratio})`;
+    }
+
+    // Bag State & Incremental DOM Rendering (Part F & Part G)
+    function createInitialBagState(count = 1) {
+      gameState.bags = [];
+      for (let i = 0; i < count; i++) {
+        gameState.bagIdCounter += 1;
+        gameState.bags.push({ id: `bag-${gameState.bagIdCounter}` });
+      }
+      gameState.bagCount = gameState.bags.length;
+    }
+
+    function getDensityClass(m) {
+      if (m <= 12) return 'density-cozy';
+      if (m <= 25) return 'density-medium';
+      if (m <= 56) return 'density-compact';
+      return 'density-dense';
+    }
+
+    function syncBagCardContents(bagEl, displayNum, bagSize, rep, animateNewPastries = false) {
+      bagEl.className = `pastry-bag-card rep-${rep}`;
+      bagEl.setAttribute('data-bag-display-number', String(displayNum));
+
+      if (rep === 'transparent') {
+        let header = bagEl.querySelector('.bag-top-crimp');
+        let grid = bagEl.querySelector('.bag-pastry-grid');
+
+        if (!header || !grid) {
+          bagEl.innerHTML = '';
+          header = document.createElement('div');
+          header.className = 'bag-top-crimp';
+          header.innerHTML = `<span class="bag-num-label">주머니 ${displayNum}</span><button type="button" class="bag-zoom-btn hidden" aria-label="주머니 ${displayNum} 크게 보기">🔍 확대</button>`;
+          bagEl.appendChild(header);
+
+          grid = document.createElement('div');
+          grid.className = 'bag-pastry-grid';
+          bagEl.appendChild(grid);
+        }
+
+        header.querySelector('.bag-num-label').textContent = `주머니 ${displayNum}`;
+        const zoomBtn = header.querySelector('.bag-zoom-btn');
+        const showZoom = bagSize !== null && bagSize >= 20;
+        zoomBtn.classList.toggle('hidden', !showZoom);
+        zoomBtn.onclick = () => openBagZoomModal(displayNum);
+
+        const targetCount = bagSize !== null ? bagSize : 0;
+        grid.className = `bag-pastry-grid ${getDensityClass(targetCount || 2)}`;
+
+        const existingCount = grid.children.length;
+        if (existingCount < targetCount) {
+          const frag = document.createDocumentFragment();
+          for (let i = existingCount; i < targetCount; i++) {
+            const p = document.createElement('span');
+            p.className = animateNewPastries && targetCount <= 40 ? 'bp-pastry pastry-enter' : 'bp-pastry';
+            p.setAttribute('aria-hidden', 'true');
+            frag.appendChild(p);
+          }
+          grid.appendChild(frag);
+        } else if (existingCount > targetCount) {
+          for (let i = existingCount; i > targetCount; i--) {
+            grid.removeChild(grid.lastElementChild);
+          }
+        }
+      } else if (rep === 'numbered') {
+        const countLabel = bagSize !== null ? `${bagSize}개` : '?개';
+        bagEl.innerHTML = `
+          <div class="kraft-bag-fold">주머니 ${displayNum}</div>
+          <div class="kraft-bag-body">
+            <span class="kraft-bag-stamp" aria-hidden="true"></span>
+            <span class="kraft-bag-count-badge">${countLabel}</span>
+          </div>
+        `;
+      } else {
+        bagEl.innerHTML = `
+          <div class="kraft-bag-fold">주머니 ${displayNum}</div>
+          <div class="kraft-bag-body">
+            <span class="kraft-bag-stamp" aria-hidden="true"></span>
+            <span class="kraft-bag-closed-label">포장 완료</span>
+          </div>
+        `;
+      }
+    }
+
+    function renderBagsIncremental({ animateNewBagId = null, animatePastryDiff = false, forceRebuild = false } = {}) {
+      const gridEl = document.getElementById('bags-grid');
+      const rep = gameState.bagRepresentation;
+      const m = gameState.validatedBagSize;
+
+      document.getElementById('rep-indicator-chip').textContent =
+        `표시 방법: ${REPRESENTATIONS[rep].label}`;
+
+      if (forceRebuild) {
+        gridEl.innerHTML = '';
+      }
+
+      const activeIdSet = new Set(gameState.bags.map((b) => b.id));
+      Array.from(gridEl.children).forEach((child) => {
+        if (!activeIdSet.has(child.getAttribute('data-bag-id'))) {
+          gridEl.removeChild(child);
+        }
+      });
+
+      gameState.bags.forEach((bag, idx) => {
+        const displayNum = idx + 1;
+        let bagEl = gridEl.querySelector(`[data-bag-id="${bag.id}"]`);
+        const isNewlyCreated = !bagEl;
+
+        if (!bagEl) {
+          bagEl = document.createElement('div');
+          bagEl.setAttribute('data-bag-id', bag.id);
+          gridEl.appendChild(bagEl);
+        }
+
+        syncBagCardContents(bagEl, displayNum, m, rep, animatePastryDiff && !isNewlyCreated);
+
+        if (animateNewBagId === bag.id) {
+          bagEl.classList.add('bag-enter');
+        }
+      });
+
+      if (animateNewBagId) {
+        const stage = document.getElementById('bags-scroll-stage');
+        if (stage) {
+          stage.scrollTop = stage.scrollHeight;
+        }
+      }
+    }
+
+    // Customer Lifecycle
+    function spawnCustomer(explicitOrderQuantity = null) {
+      cancelPendingTransitions();
+      stopTimer();
+
+      const orderQty =
+        explicitOrderQuantity !== null
+          ? explicitOrderQuantity
+          : generateRandomOrderQuantity();
+
+      gameState.customerIdCounter += 1;
+      gameState.currentCustomerId = gameState.customerIdCounter;
+      gameState.currentCustomerCharacter =
+        CUSTOMERS[(gameState.customerIdCounter - 1 + Math.floor(Math.random() * CUSTOMERS.length)) % CUSTOMERS.length];
+      gameState.currentDialogueTemplateIdx = Math.floor(Math.random() * DIALOGUE_TEMPLATES.length);
+
+      gameState.orderQuantity = orderQty;
+      gameState.orderIsPrime = isPrime(orderQty);
+      gameState.maxBagSize = getMaximumBagSize(orderQty);
+
+      gameState.rawBagSizeInput = '2';
+      gameState.validatedBagSize = 2;
+      createInitialBagState(1);
+
+      gameState.submissionFeedback = null;
+      gameState.customerActive = true;
+      gameState.isSubmitting = false;
+
+      const inputEl = document.getElementById('input-bag-size');
+      if (inputEl) inputEl.value = '2';
+
+      renderGameplayUI({ forceRebuildBags: true, customerMood: 'normal' });
+
+      if (gameState.selectedMode === 'challenge' && !gameState.challengeEnded) {
+        startCustomerCountdown();
+      }
+    }
+
+    // Core Student Interactions (Part E)
+    function handleBagSizeInput(rawValue) {
+      if (!gameState.customerActive || gameState.isSubmitting || gameState.challengeEnded) return;
+
+      gameState.rawBagSizeInput = rawValue;
+      const parsed = parseAndValidateBagSize(rawValue, gameState.maxBagSize);
+      const prevM = gameState.validatedBagSize;
+      gameState.validatedBagSize = parsed;
+
+      if (gameState.selectedMode === 'explore' && gameState.submissionFeedback) {
+        gameState.submissionFeedback = null;
+      }
+
+      updateControlsAndExpressionUI();
+
+      if (parsed !== null && parsed !== prevM) {
+        renderBagsIncremental({ animatePastryDiff: true });
+      } else if (parsed === null) {
+        renderBagsIncremental();
+      }
+      renderFeedbackUI();
+    }
+
+    function addOneBag() {
+      if (!gameState.customerActive || gameState.isSubmitting || gameState.challengeEnded) return;
+      if (gameState.validatedBagSize === null) return;
+      if (gameState.bagCount >= MAX_BAG_COUNT) return;
+
+      gameState.bagIdCounter += 1;
+      const newBag = { id: `bag-${gameState.bagIdCounter}` };
+      gameState.bags.push(newBag);
+      gameState.bagCount = gameState.bags.length;
+
+      if (gameState.selectedMode === 'explore' && gameState.submissionFeedback) {
+        gameState.submissionFeedback = null;
+      }
+
+      updateControlsAndExpressionUI();
+      renderBagsIncremental({ animateNewBagId: newBag.id });
+      renderFeedbackUI();
+    }
+
+    function removeOneBag() {
+      if (!gameState.customerActive || gameState.isSubmitting || gameState.challengeEnded) return;
+      if (gameState.validatedBagSize === null) return;
+      if (gameState.bagCount <= MIN_BAG_COUNT) return;
+
+      gameState.bags.pop();
+      gameState.bagCount = gameState.bags.length;
+
+      if (gameState.selectedMode === 'explore' && gameState.submissionFeedback) {
+        gameState.submissionFeedback = null;
+      }
+
+      updateControlsAndExpressionUI();
+      renderBagsIncremental();
+      renderFeedbackUI();
+    }
+
+    // Order Submission & Validation (Part I, J, K)
+    function submitCurrentOrder() {
+      if (!gameState.customerActive || gameState.isSubmitting || gameState.challengeEnded) return;
+      if (gameState.validatedBagSize === null) return;
+
+      if (gameState.selectedMode === 'challenge' && isDeadlineExpired(performance.now())) {
+        handleChallengeTimeout();
+        return;
+      }
+
+      const result = evaluateOrderInternally();
+      if (!result.valid) return;
+
+      if (gameState.selectedMode === 'explore') {
+        handleExplorationSubmission(result);
+      } else if (gameState.selectedMode === 'challenge') {
+        handleChallengeSubmission(result);
+      }
+    }
+
+    function handleExplorationSubmission(result) {
+      if (result.status === 'too_few') {
+        gameState.submissionFeedback = {
+          type: 'too_few',
+          message: '붕어빵이 조금 더 필요해요!'
+        };
+        renderCustomerAvatar('sad');
+        renderFeedbackUI();
+      } else if (result.status === 'too_many') {
+        gameState.submissionFeedback = {
+          type: 'too_many',
+          message: '붕어빵이 너무 많아요!'
+        };
+        renderCustomerAvatar('sad');
+        renderFeedbackUI();
+      } else if (result.status === 'correct') {
+        gameState.submissionFeedback = {
+          type: 'success',
+          message: '고마워요! 맛있게 먹을게요!'
+        };
+        renderCustomerAvatar('happy');
+        renderFeedbackUI();
+      }
+    }
+
+    function handleChallengeSubmission(result) {
+      gameState.isSubmitting = true;
+      gameState.customerActive = false;
+      stopTimer();
+
+      if (!result.orderCorrect) {
+        endChallenge('wrong_quantity');
+        return;
+      }
+
+      // Success!
+      gameState.completedCustomersCount += 1;
+      gameState.submissionFeedback = {
+        type: 'success',
+        message: '고마워요! 맛있게 먹을게요!'
+      };
+      renderChallengeStatusUI();
+      renderCustomerAvatar('happy');
+      updateControlsAndExpressionUI();
+      renderFeedbackUI();
+
+      const myToken = gameState.transitionToken;
+      setTimeout(() => {
+        if (
+          gameState.transitionToken !== myToken ||
+          gameState.challengeEnded ||
+          gameState.selectedMode !== 'challenge' ||
+          gameState.currentScreen !== 'gameplay'
+        ) {
+          return;
+        }
+        spawnCustomer();
+      }, 650);
+    }
+
+    function handleChallengeTimeout() {
+      if (gameState.challengeEnded || gameState.selectedMode !== 'challenge') return;
+      stopTimer();
+      gameState.isSubmitting = true;
+      gameState.customerActive = false;
+      endChallenge('timeout');
+    }
+
+    function endChallenge(reason) {
+      cancelPendingTransitions();
+      stopTimer();
+      gameState.challengeEnded = true;
+      gameState.customerActive = false;
+      gameState.isSubmitting = false;
+      gameState.terminationReason = reason;
+      gameState.currentScreen = 'result';
+
+      const diff = DIFFICULTIES[gameState.selectedDifficulty];
+      const reasonText =
+        reason === 'timeout'
+          ? '손님이 기다릴 수 있는 시간이 다 되었어.'
+          : '손님이 주문한 개수와 포장한 개수가 달랐어.';
+
+      document.getElementById('result-reason-pill').textContent = reasonText;
+      document.getElementById('result-completed-count').textContent = `${gameState.completedCustomersCount}명`;
+      document.getElementById('result-difficulty-text').textContent =
+        `도전 난이도: ${diff.label} (${diff.seconds}초)`;
+
+      renderScreenVisibility();
+    }
+
+    // Exploration Completion Actions (Section 22)
+    function tryAnotherMethodSameCustomer() {
+      if (gameState.selectedMode !== 'explore') return;
+      gameState.rawBagSizeInput = '2';
+      gameState.validatedBagSize = 2;
+      createInitialBagState(1);
+      gameState.submissionFeedback = null;
+      const inputEl = document.getElementById('input-bag-size');
+      if (inputEl) inputEl.value = '2';
+      renderGameplayUI({ forceRebuildBags: true, customerMood: 'normal' });
+    }
+
+    function loadNextExplorationCustomer() {
+      if (gameState.selectedMode !== 'explore') return;
+      spawnCustomer();
+    }
+
+    // Mode & Screen Navigation
+    function startExplorationMode(explicitOrder = null) {
+      cancelPendingTransitions();
+      stopTimer();
+      closeLeaveModal();
+      closeBagZoomModal();
+      gameState.selectedMode = 'explore';
+      gameState.challengeEnded = false;
+      gameState.terminationReason = null;
+      gameState.currentScreen = 'gameplay';
+      renderScreenVisibility();
+      spawnCustomer(explicitOrder);
+    }
+
+    function openChallengeDifficultyScreen() {
+      cancelPendingTransitions();
+      stopTimer();
+      closeLeaveModal();
+      closeBagZoomModal();
+      gameState.selectedMode = 'challenge';
+      gameState.challengeEnded = false;
+      gameState.customerActive = false;
+      gameState.currentScreen = 'difficulty';
+      renderDifficultyButtons();
+      renderScreenVisibility();
+    }
+
+    function selectDifficulty(diffKey) {
+      if (!DIFFICULTIES[diffKey]) return;
+      gameState.selectedDifficulty = diffKey;
+      gameState.timeLimitMs = DIFFICULTIES[diffKey].timeLimitMs;
+      renderDifficultyButtons();
+    }
+
+    function renderDifficultyButtons() {
+      document.querySelectorAll('.diff-option-btn').forEach((btn) => {
+        const isSel = btn.getAttribute('data-difficulty') === gameState.selectedDifficulty;
+        btn.classList.toggle('selected', isSel);
+        btn.setAttribute('aria-checked', String(isSel));
+      });
+    }
+
+    function startChallengeSession(explicitOrder = null) {
+      cancelPendingTransitions();
+      stopTimer();
+      closeLeaveModal();
+      closeBagZoomModal();
+      const diff = DIFFICULTIES[gameState.selectedDifficulty] || DIFFICULTIES.normal;
+      gameState.selectedMode = 'challenge';
+      gameState.timeLimitMs = diff.timeLimitMs;
+      gameState.completedCustomersCount = 0;
+      gameState.challengeEnded = false;
+      gameState.terminationReason = null;
+      gameState.currentScreen = 'gameplay';
+      renderScreenVisibility();
+      spawnCustomer(explicitOrder);
+    }
+
+    function goToHomeScreen() {
+      cancelPendingTransitions();
+      stopTimer();
+      closeLeaveModal();
+      closeBagZoomModal();
+      gameState.currentScreen = 'home';
+      gameState.selectedMode = null;
+      gameState.customerActive = false;
+      gameState.isSubmitting = false;
+      gameState.challengeEnded = false;
+      gameState.submissionFeedback = null;
+      renderScreenVisibility();
+    }
+
+    function isActiveTimedChallenge() {
+      return (
+        gameState.currentScreen === 'gameplay' &&
+        gameState.selectedMode === 'challenge' &&
+        !gameState.challengeEnded
+      );
+    }
+
+    function requestNavigateInternalHome() {
+      if (isActiveTimedChallenge()) {
+        gameState.pendingLeaveAction = () => goToHomeScreen();
+        openLeaveModal();
+        return;
+      }
+      goToHomeScreen();
+    }
+
+    function handleWebsiteBackClick(event) {
+      if (isActiveTimedChallenge()) {
+        event.preventDefault();
+        gameState.pendingLeaveAction = () => {
+          stopTimer();
+          window.location.href = 'index.html';
+        };
+        openLeaveModal();
+        return false;
+      }
+      stopTimer();
+      return true;
+    }
+
+    function openLeaveModal() {
+      document.getElementById('leave-confirm-modal').classList.add('is-open');
+    }
+
+    function closeLeaveModal() {
+      document.getElementById('leave-confirm-modal').classList.remove('is-open');
+      gameState.pendingLeaveAction = null;
+    }
+
+    function confirmLeaveChallenge() {
+      const action = gameState.pendingLeaveAction;
+      closeLeaveModal();
+      if (typeof action === 'function') action();
+    }
+
+    // Single-Bag Zoom Modal (only shows 1 bag's bungeoppang, never total product)
+    function openBagZoomModal(displayNum) {
+      if (gameState.validatedBagSize === null) return;
+      document.getElementById('zoom-modal-title').textContent = `🔍 주머니 ${displayNum} 크게 보기`;
+      document.getElementById('zoom-modal-desc').textContent = `주머니 1개 안에 들어 있는 붕어빵을 하나씩 살펴볼 수 있어요.`;
+      const zoomGrid = document.getElementById('zoom-pastry-grid');
+      zoomGrid.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < gameState.validatedBagSize; i++) {
+        const p = document.createElement('span');
+        p.className = 'bp-pastry';
+        p.setAttribute('aria-hidden', 'true');
+        frag.appendChild(p);
+      }
+      zoomGrid.appendChild(frag);
+      document.getElementById('bag-zoom-modal').classList.add('is-open');
+    }
+
+    function closeBagZoomModal() {
+      document.getElementById('bag-zoom-modal').classList.remove('is-open');
+    }
+
+    // Facilitator Representation Settings (Part G & Part M)
+    function toggleFacilitatorPanel() {
+      gameState.facilitatorOpen = !gameState.facilitatorOpen;
+      document.getElementById('facilitator-body').classList.toggle('hidden', !gameState.facilitatorOpen);
+      document.getElementById('facilitator-toggle-indicator').textContent = gameState.facilitatorOpen
+        ? '접기 ▲'
+        : '펼치기 ▼';
+    }
+
+    function setBagRepresentation(repKey) {
+      if (!REPRESENTATIONS[repKey]) return;
+      gameState.bagRepresentation = repKey;
+      document.querySelectorAll('.rep-option-btn').forEach((btn) => {
+        const isSel = btn.getAttribute('data-rep') === repKey;
+        btn.classList.toggle('selected', isSel);
+        btn.setAttribute('aria-checked', String(isSel));
+      });
+      if (gameState.currentScreen === 'gameplay') {
+        renderBagsIncremental({ forceRebuild: true });
+      }
+    }
+
+    // UI Render Helpers
+    function renderScreenVisibility() {
+      const scr = gameState.currentScreen;
+      document.getElementById('screen-home').classList.toggle('hidden', scr !== 'home');
+      document.getElementById('screen-difficulty').classList.toggle('hidden', scr !== 'difficulty');
+      document.getElementById('screen-gameplay').classList.toggle('hidden', scr !== 'gameplay');
+      document.getElementById('screen-result').classList.toggle('hidden', scr !== 'result');
+
+      document.getElementById('btn-internal-home').classList.toggle('hidden', scr === 'home');
+
+      const badge = document.getElementById('header-mode-badge');
+      if (scr === 'gameplay' && gameState.selectedMode === 'explore') {
+        badge.className = 'mode-badge explore';
+        badge.textContent = '🔍 탐색 모드';
+      } else if (scr === 'difficulty' || (scr === 'gameplay' && gameState.selectedMode === 'challenge') || scr === 'result') {
+        badge.className = 'mode-badge challenge';
+        badge.textContent = '⏱️ 도전 모드';
+      } else {
+        badge.className = 'mode-badge hidden';
+      }
+
+      // Show facilitator panel on home, difficulty, and exploration/gameplay screens (never pauses timer)
+      document.getElementById('facilitator-panel').classList.toggle('hidden', scr === 'result');
+    }
+
+    function renderCustomerAvatar(mood = 'normal') {
+      const wrap = document.getElementById('customer-avatar-wrap');
+      wrap.innerHTML = buildCustomerSvg(gameState.currentCustomerCharacter, mood);
+      wrap.classList.toggle('customer-happy', mood === 'happy');
+    }
+
+    function renderChallengeStatusUI() {
+      const bar = document.getElementById('challenge-status-bar');
+      const isChallenge = gameState.selectedMode === 'challenge';
+      bar.classList.toggle('hidden', !isChallenge);
+      if (!isChallenge) return;
+
+      const diff = DIFFICULTIES[gameState.selectedDifficulty];
+      document.getElementById('challenge-completed-label').textContent =
+        `주문을 완료한 손님: ${gameState.completedCustomersCount}명`;
+      document.getElementById('challenge-difficulty-pill').textContent =
+        `${diff.label} (${diff.seconds}초)`;
+    }
+
+    function updateControlsAndExpressionUI() {
+      const isValidM = gameState.validatedBagSize !== null;
+      const canInteract = gameState.customerActive && !gameState.isSubmitting && !gameState.challengeEnded;
+
+      const inputEl = document.getElementById('input-bag-size');
+      inputEl.disabled = !canInteract;
+      inputEl.classList.toggle('is-invalid', !isValidM);
+
+      const hintEl = document.getElementById('bag-size-range-hint');
+      hintEl.classList.toggle('is-invalid', !isValidM);
+      hintEl.textContent = isValidM
+        ? `2~${gameState.maxBagSize} 사이의 숫자를 입력해 봐.`
+        : `2~${gameState.maxBagSize} 사이의 자연수를 입력해 봐.`;
+
+      document.getElementById('bag-count-display').textContent = String(gameState.bagCount);
+      document.getElementById('btn-bag-minus').disabled =
+        !canInteract || !isValidM || gameState.bagCount <= MIN_BAG_COUNT;
+      document.getElementById('btn-bag-plus').disabled =
+        !canInteract || !isValidM || gameState.bagCount >= MAX_BAG_COUNT;
+
+      document.getElementById('expr-m').textContent = isValidM ? String(gameState.validatedBagSize) : '?';
+      document.getElementById('expr-l').textContent = String(gameState.bagCount);
+
+      document.getElementById('btn-submit-order').disabled = !canInteract || !isValidM;
+      document.getElementById('btn-explore-skip-customer').classList.toggle(
+        'hidden',
+        gameState.selectedMode !== 'explore'
+      );
+    }
+
+    function renderFeedbackUI() {
+      const banner = document.getElementById('feedback-banner');
+      const textEl = document.getElementById('feedback-message-text');
+      const actionsEl = document.getElementById('feedback-next-actions');
+
+      if (!gameState.submissionFeedback) {
+        banner.className = 'feedback-banner-card hidden';
+        actionsEl.classList.add('hidden');
+        return;
+      }
+
+      const fb = gameState.submissionFeedback;
+      const isSuccess = fb.type === 'success';
+      banner.className = `feedback-banner-card ${isSuccess ? 'tone-success' : 'tone-warn'}`;
+      textEl.textContent = `${isSuccess ? '🎉' : '💬'} "${fb.message}"`;
+
+      const showExploreCompletionButtons = isSuccess && gameState.selectedMode === 'explore';
+      actionsEl.classList.toggle('hidden', !showExploreCompletionButtons);
+    }
+
+    function renderGameplayUI({ forceRebuildBags = false, customerMood = 'normal' } = {}) {
+      renderCustomerAvatar(customerMood);
+      document.getElementById('customer-name-tag').textContent = gameState.currentCustomerCharacter.name;
+      const tmpl = DIALOGUE_TEMPLATES[gameState.currentDialogueTemplateIdx] || DIALOGUE_TEMPLATES[0];
+      document.getElementById('customer-dialogue-text').textContent = `"${tmpl(gameState.orderQuantity)}"`;
+      document.getElementById('order-quantity-display').textContent = `${gameState.orderQuantity}개`;
+
+      renderChallengeStatusUI();
+      updateControlsAndExpressionUI();
+      renderBagsIncremental({ forceRebuild: forceRebuildBags });
+      renderFeedbackUI();
+    }
+
+    // Event Wiring (prevent auto-repeat on hold & duplicate touch/click activations)
+    function bindEventListeners() {
+      const inputEl = document.getElementById('input-bag-size');
+      inputEl.addEventListener('input', (e) => {
+        handleBagSizeInput(e.target.value);
+      });
+
+      // Prevent keydown repeat on +/- buttons so holding Space/Enter never adds multiple bags
+      const plusBtn = document.getElementById('btn-bag-plus');
+      const minusBtn = document.getElementById('btn-bag-minus');
+
+      [plusBtn, minusBtn].forEach((btn) => {
+        btn.addEventListener('keydown', (e) => {
+          if (e.repeat) {
+            e.preventDefault();
+          }
+        });
+      });
+
+      plusBtn.addEventListener('click', () => addOneBag());
+      minusBtn.addEventListener('click', () => removeOneBag());
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEventListeners();
+      renderDifficultyButtons();
+      renderScreenVisibility();
+    });
+
+    // Expose read/test API on window for automated verification (no persistent storage)
+    window.BungeoppangGame = {
+      gameState,
+      isPrime,
+      getMaximumBagSize,
+      generateRandomOrderQuantity,
+      parseAndValidateBagSize,
+      getCurrentExpressionString,
+      evaluateOrderInternally,
+      startExplorationMode,
+      openChallengeDifficultyScreen,
+      selectDifficulty,
+      startChallengeSession,
+      goToHomeScreen,
+      spawnCustomer,
+      handleBagSizeInput,
+      addOneBag,
+      removeOneBag,
+      submitCurrentOrder,
+      tryAnotherMethodSameCustomer,
+      loadNextExplorationCustomer,
+      setBagRepresentation,
+      stopTimer
+    };
+  </script>
+</body>
+</html>
