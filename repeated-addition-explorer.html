@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>다 더해볼까? | Radix Math Lab</title>
+  <meta name="description" content="같은 개수가 담긴 주머니를 늘리고 줄이며 동수누가(반복 덧셈)와 곱셈, 전체 개수의 관계를 스스로 탐구하는 인터랙티브 수학 교구" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #fcf9f2;
+      --card-white: #fffdf9;
+      --ink-dark: #1e293b;
+      --ink-navy: #1e3a5f;
+      --ink-muted: #5a6d7c;
+      --border-soft: #d6c7b2;
+
+      /* Diagram & color-matching tokens */
+      --total-bg: #fffbeb;
+      --total-border: #f59e0b;
+      --total-ink: #92400e;
+      --total-accent: #fef3c7;
+
+      --perbag-bg: #ecfdf5;
+      --perbag-border: #10b981;
+      --perbag-ink: #065f46;
+      --perbag-accent: #d1fae5;
+
+      --bags-bg: #eff6ff;
+      --bags-border: #3b82f6;
+      --bags-ink: #1e40af;
+      --bags-accent: #dbeafe;
+
+      --mult-bg: #f5f3ff;
+      --mult-border: #8b5cf6;
+      --mult-ink: #5b21b6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      color: var(--ink-dark);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(254, 240, 138, 0.42) 0%, transparent 44%),
+        radial-gradient(circle at 88% 15%, rgba(186, 230, 253, 0.45) 0%, transparent 46%),
+        radial-gradient(circle at 50% 92%, rgba(187, 247, 208, 0.42) 0%, transparent 54%),
+        var(--bg-cream);
+      padding-bottom: 3rem;
+      overflow-x: hidden;
+      word-break: keep-all;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.85rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    /* 1. HEADER & OBJECT SELECTOR */
+    .top-header-card {
+      background: rgba(255, 253, 249, 0.97);
+      border: 3px solid var(--border-soft);
+      border-radius: 26px;
+      padding: 0.9rem 1.25rem;
+      box-shadow: 0 8px 22px rgba(92, 64, 51, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      min-width: 0;
+    }
+
+    .title-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #d1fae5 0%, #fef3c7 100%);
+      border: 2.5px solid #10b981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+      font-weight: 400;
+      color: var(--ink-navy);
+      line-height: 1.15;
+    }
+
+    .app-subtitle {
+      margin: 0.14rem 0 0 0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 #94a3b8;
+      color: #334155;
+      font-size: 0.88rem;
+      font-weight: 900;
+      text-decoration: none;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+      user-select: none;
+      flex-shrink: 0;
+      min-height: 40px;
+    }
+    .back-home-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+    .back-home-btn:active { transform: translateY(2px); }
+
+    .object-selector-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 0.55rem 0.9rem;
+    }
+
+    .control-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-family: 'Jua', sans-serif;
+      font-size: 1rem;
+      color: var(--ink-navy);
+      margin-right: 0.15rem;
+    }
+
+    .object-type-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .obj-type-btn {
+      padding: 0.4rem 0.78rem;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      transition: all 0.14s ease;
+      user-select: none;
+      min-height: 40px;
+    }
+    .obj-type-btn:hover { border-color: #93c5fd; background: #f0f9ff; }
+    .obj-type-btn.active {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+
+    /* 2. RELATIONSHIP DIAGRAM */
+    .relationship-diagram-section {
+      background: rgba(255, 253, 249, 0.98);
+      border: 3px solid var(--border-soft);
+      border-radius: 26px;
+      padding: 1rem 1.25rem 1.1rem;
+      box-shadow: 0 10px 26px rgba(92, 64, 51, 0.08), inset 0 2px 0 #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .diagram-canvas {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .diagram-top-row {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .diagram-card {
+      border-radius: 22px;
+      padding: 0.75rem 1rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.48rem;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .diagram-card-total {
+      background: linear-gradient(180deg, #fffdf2 0%, var(--total-bg) 100%);
+      border: 3px solid var(--total-border);
+      min-width: min(310px, 100%);
+    }
+
+    .diagram-card-total.is-revealed {
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.24), inset 0 2px 0 #ffffff;
+      border-color: #d97706;
+    }
+
+    .diagram-card-perbag {
+      background: linear-gradient(180deg, #f2fdf8 0%, var(--perbag-bg) 100%);
+      border: 3px solid var(--perbag-border);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .diagram-card-bags {
+      background: linear-gradient(180deg, #f5f9ff 0%, var(--bags-bg) 100%);
+      border: 3px solid var(--bags-border);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .diagram-card-perbag.is-highlighted {
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.26), 0 8px 18px rgba(16, 185, 129, 0.18);
+    }
+    .diagram-card-bags.is-highlighted {
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.26), 0 8px 18px rgba(59, 130, 246, 0.18);
+    }
+
+    .diagram-card-label {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.06rem;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+    .diagram-card-total .diagram-card-label { color: var(--total-ink); }
+    .diagram-card-perbag .diagram-card-label { color: var(--perbag-ink); }
+    .diagram-card-bags .diagram-card-label { color: var(--bags-ink); }
+
+    .total-value-box {
+      min-width: 120px;
+      height: 52px;
+      padding: 0 1rem;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2.5px dashed #fbbf24;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 2.05rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #b45309;
+      transition: all 0.22s ease;
+    }
+
+    .diagram-card-total.is-revealed .total-value-box {
+      border-style: solid;
+      border-color: #f59e0b;
+      background: #ffffff;
+      color: #92400e;
+    }
+
+    .total-value-box.animate-total-pop {
+      animation: totalRevealPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes totalRevealPop {
+      0% { transform: scale(0.72); background-color: #fef3c7; }
+      55% { transform: scale(1.14); background-color: #fde68a; }
+      100% { transform: scale(1); background-color: #ffffff; }
+    }
+
+    .btn-reveal-total {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      padding: 0.5rem 1.15rem;
+      border-radius: 14px;
+      border: 2px solid #d97706;
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #451a03;
+      font-family: 'Jua', sans-serif;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #b45309;
+      transition: transform 0.1s ease, filter 0.14s ease, opacity 0.14s ease;
+      min-height: 42px;
+      user-select: none;
+    }
+    .btn-reveal-total:hover:not(:disabled) { filter: brightness(1.04); }
+    .btn-reveal-total:active:not(:disabled) { transform: translateY(2px); }
+    .btn-reveal-total.is-done {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .diagram-connector-wrap {
+      width: 100%;
+      height: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+    }
+    .diagram-connector-svg {
+      width: 100%;
+      height: 30px;
+      display: block;
+      overflow: visible;
+    }
+
+    .diagram-bottom-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.1rem;
+      align-items: stretch;
+    }
+
+    .diagram-control-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+    }
+
+    .diagram-step-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 2.5px solid transparent;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+    .diagram-step-btn:active:not(:disabled) { transform: translateY(2px) scale(0.96); }
+    .diagram-step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .diagram-card-perbag .diagram-step-btn {
+      background: var(--perbag-accent);
+      border-color: #10b981;
+      color: #065f46;
+      box-shadow: 0 3px 0 #059669;
+    }
+    .diagram-card-bags .diagram-step-btn {
+      background: var(--bags-accent);
+      border-color: #3b82f6;
+      color: #1e40af;
+      box-shadow: 0 3px 0 #2563eb;
+    }
+
+    .diagram-number-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 80px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid rgba(15, 23, 42, 0.12);
+      padding: 0 0.35rem;
+    }
+
+    .diagram-number-select {
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+      text-align: center;
+      text-align-last: center;
+      background: transparent;
+      border: none;
+      width: 100%;
+      height: 100%;
+      padding: 0 1.05rem 0 0.35rem;
+      cursor: pointer;
+      color: inherit;
+    }
+    .diagram-card-perbag .diagram-number-select { color: #047857; }
+    .diagram-card-bags .diagram-number-select { color: #1d4ed8; }
+
+    .diagram-select-caret {
+      position: absolute;
+      right: 7px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    /* 3. BAG VISUALIZATION STAGE */
+    .stage-card {
+      background: var(--card-white);
+      border: 3px solid var(--border-soft);
+      border-radius: 26px;
+      padding: 1.05rem 1.2rem 1.2rem;
+      box-shadow: 0 8px 22px rgba(92, 64, 51, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .stage-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .stage-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.18rem;
+      color: var(--ink-navy);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .stage-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+    .legend-pill.perbag { background: var(--perbag-bg); color: var(--perbag-ink); border: 1.5px solid #6ee7b7; }
+    .legend-pill.bags { background: var(--bags-bg); color: var(--bags-ink); border: 1.5px solid #93c5fd; }
+
+    .bags-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.9rem;
+      align-items: stretch;
+      position: relative;
+    }
+
+    .bag-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 14px;
+      transition: transform 0.18s ease;
+    }
+
+    .bag-card.animate-bag-enter {
+      animation: bagEnter 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes bagEnter {
+      0% { opacity: 0; transform: scale(0.76) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Open-top transparent basket / tote bag visual */
+    .bag-handle {
+      width: 56px;
+      height: 18px;
+      border: 4px solid #60a5fa;
+      border-bottom: none;
+      border-radius: 18px 18px 0 0;
+      margin-bottom: -3px;
+      background: transparent;
+      transition: border-color 0.2s ease;
+    }
+
+    .bag-body {
+      width: 100%;
+      min-height: 124px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(239, 246, 255, 0.78) 100%);
+      border: 3px solid #93c5fd;
+      border-top: 5px solid #60a5fa;
+      border-radius: 14px 14px 24px 24px;
+      padding: 0.55rem 0.65rem 0.75rem;
+      box-shadow: 0 6px 14px rgba(59, 130, 246, 0.08), inset 0 2px 0 #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .bags-grid.is-mult-highlighted .bag-body {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16), 0 8px 16px rgba(59, 130, 246, 0.14);
+    }
+    .bags-grid.is-mult-highlighted .bag-handle {
+      border-color: #2563eb;
+    }
+
+    .bag-top-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.3rem;
+    }
+
+    .bag-index-tag {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: var(--bags-ink);
+      background: #dbeafe;
+      padding: 0.14rem 0.52rem;
+      border-radius: 999px;
+    }
+
+    .bag-count-tag {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: var(--perbag-ink);
+      background: #d1fae5;
+      padding: 0.14rem 0.52rem;
+      border-radius: 999px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bags-grid.is-mult-highlighted .bag-count-tag {
+      box-shadow: 0 0 0 2px #10b981;
+      transform: scale(1.06);
+    }
+
+    .bag-items-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      width: 100%;
+      flex: 1;
+      padding: 0.2rem 0.1rem;
+    }
+
+    .bag-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      font-size: 1.55rem;
+      line-height: 1;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05);
+      user-select: none;
+    }
+
+    .bag-item.animate-item-pop {
+      animation: itemPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes itemPop {
+      0% { transform: scale(0.65); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .bag-exit-banner {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    /* 4. REPEATED ADDITION & MULTIPLICATION EXPRESSION PANEL */
+    .expression-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fafaf9 100%);
+      border: 3px solid var(--border-soft);
+      border-radius: 26px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: 0 10px 24px rgba(92, 64, 51, 0.07);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+      text-align: center;
+    }
+
+    .expression-label {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.06rem;
+      color: var(--ink-muted);
+    }
+
+    .math-expression-box {
+      width: 100%;
+      background: #ffffff;
+      border: 2.5px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.32rem 0.42rem;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: clamp(1.45rem, 3.2vw, 2.15rem);
+      font-weight: 900;
+      line-height: 1.35;
+      color: var(--ink-dark);
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .expr-term-m {
+      color: var(--perbag-ink);
+      background: var(--perbag-bg);
+      border: 1.5px solid #a7f3d0;
+      padding: 0.04rem 0.42rem;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+    .expr-op {
+      color: #64748b;
+      font-weight: 900;
+      padding: 0 0.06rem;
+    }
+
+    .expr-mult-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.34rem;
+      background: var(--mult-bg);
+      border: 2px solid #c4b5fd;
+      padding: 0.08rem 0.65rem;
+      border-radius: 14px;
+      animation: exprRevealPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .expr-mult-m { color: var(--perbag-ink); }
+    .expr-mult-times { color: var(--mult-ink); }
+    .expr-mult-l { color: var(--bags-ink); }
+
+    .expr-total-chip {
+      display: inline-flex;
+      align-items: center;
+      color: var(--total-ink);
+      background: var(--total-accent);
+      border: 2px solid #f59e0b;
+      padding: 0.08rem 0.68rem;
+      border-radius: 14px;
+      animation: exprRevealPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes exprRevealPop {
+      0% { opacity: 0; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .mult-guide-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      background: #f5f3ff;
+      border: 2px solid #ddd6fe;
+      border-radius: 16px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #4c1d95;
+      animation: exprRevealPop 0.3s ease;
+    }
+
+    .hl-m {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 0.1rem 0.48rem;
+      border-radius: 8px;
+      font-weight: 900;
+    }
+    .hl-l {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 0.1rem 0.48rem;
+      border-radius: 8px;
+      font-weight: 900;
+    }
+
+    .expression-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    /* SHARED BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      padding: 0.55rem 1.05rem;
+      border-radius: 15px;
+      border: 2px solid transparent;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      user-select: none;
+      min-height: 44px;
+      transition: transform 0.1s ease, filter 0.12s ease, background-color 0.14s ease;
+    }
+    .btn:active:not(:disabled) { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-mult {
+      background: linear-gradient(180deg, #8b5cf6 0%, #7c3aed 100%);
+      color: #ffffff;
+      border-color: #6d28d9;
+      box-shadow: 0 3px 0 #5b21b6;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.05rem;
+      padding: 0.55rem 1.3rem;
+    }
+    .btn-mult:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-mult.is-shown {
+      background: #ede9fe;
+      color: #5b21b6;
+      border-color: #c4b5fd;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .btn-save {
+      background: #eff6ff;
+      color: #1e40af;
+      border-color: #93c5fd;
+      box-shadow: 0 3px 0 #60a5fa;
+    }
+    .btn-save:hover { background: #dbeafe; }
+
+    .btn-soft {
+      background: #ffffff;
+      color: #334155;
+      border-color: #cbd5e1;
+      box-shadow: 0 3px 0 #94a3b8;
+    }
+    .btn-soft:hover { background: #f8fafc; }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0.25rem 0.68rem;
+      font-size: 0.8rem;
+      border-radius: 10px;
+      box-shadow: none;
+    }
+
+    .toast-note {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #0f766e;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 12px;
+      padding: 0.32rem 0.8rem;
+      display: none;
+    }
+    .toast-note.is-visible { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+    /* 5. COLLAPSIBLE SECTIONS */
+    .collapsible-card {
+      background: var(--card-white);
+      border: 2.5px solid var(--border-soft);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(92, 64, 51, 0.05);
+    }
+
+    .collapsible-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.85rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+    .collapsible-toggle:hover { background: rgba(248, 250, 252, 0.7); }
+
+    .collapsible-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.1rem;
+      color: var(--ink-navy);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .count-badge {
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 900;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 0.1rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .collapsible-arrow {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--ink-muted);
+    }
+
+    .collapsible-body {
+      padding: 0 1.15rem 1.1rem;
+      border-top: 1.5px dashed #e2e8f0;
+    }
+    .collapsible-body.is-collapsed { display: none; }
+
+    .prompts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+    }
+
+    .prompt-bubble {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 14px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #78350f;
+      line-height: 1.45;
+    }
+
+    .snapshots-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+
+    .snapshot-item {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 0.75rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .snapshot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .snapshot-title {
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: var(--ink-navy);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .snapshot-expr {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: #1e293b;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 0.4rem 0.6rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .snapshot-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .snapshot-total-badge {
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1.5px solid #fcd34d;
+    }
+
+    .empty-history-msg {
+      margin-top: 0.85rem;
+      text-align: center;
+      padding: 0.9rem;
+      color: #64748b;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .footer-tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      background: rgba(255, 253, 249, 0.9);
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 0.75rem 1.1rem;
+    }
+
+    .footer-tools-note {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    button:focus-visible, a:focus-visible, select:focus-visible {
+      outline: 3px solid #0f766e;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell { padding: 0.6rem 0.68rem; gap: 0.72rem; }
+      .top-header-card, .relationship-diagram-section, .stage-card, .expression-card {
+        padding: 0.8rem 0.85rem;
+        border-radius: 20px;
+      }
+      .diagram-bottom-row { gap: 0.55rem; }
+      .diagram-card { padding: 0.6rem 0.5rem 0.7rem; border-radius: 18px; }
+      .diagram-card-label { font-size: 0.88rem; }
+      .diagram-step-btn { width: 38px; height: 38px; font-size: 1.35rem; border-radius: 11px; }
+      .diagram-number-select-wrap { min-width: 62px; height: 42px; }
+      .diagram-number-select { font-size: 1.65rem; }
+      .diagram-control-row { gap: 0.3rem; }
+      .bags-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+      .bag-item { width: 30px; height: 30px; font-size: 1.35rem; }
+    }
+
+    @media (max-width: 420px) {
+      .diagram-card-label { font-size: 0.8rem; }
+      .diagram-step-btn { width: 34px; height: 34px; font-size: 1.25rem; }
+      .diagram-number-select-wrap { min-width: 54px; height: 38px; }
+      .diagram-number-select { font-size: 1.45rem; padding: 0 0.8rem 0 0.25rem; }
+      .obj-type-btn { padding: 0.35rem 0.62rem; font-size: 0.82rem; min-height: 36px; }
+      .bag-item { width: 28px; height: 28px; font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. HEADER & OBJECT SELECTION -->
+    <header class="top-header-card">
+      <div class="header-top-row">
+        <div class="brand-title-group">
+          <div class="title-icon-circle" aria-hidden="true">🛍️</div>
+          <div>
+            <h1 class="app-title">다 더해볼까?</h1>
+            <p class="app-subtitle">똑같은 수가 여러 번 나타나면 어떻게 표현할 수 있을까?</p>
+          </div>
+        </div>
+        <a href="index.html" id="btn-back-home" class="back-home-btn">← 돌아가기</a>
+      </div>
+
+      <div class="object-selector-strip" role="region" aria-label="물건 선택">
+        <div class="control-cluster">
+          <span class="control-label">무엇을 담아볼까?</span>
+          <div class="object-type-pills" id="object-type-pills" role="group" aria-label="물건 종류 선택">
+            <button type="button" class="obj-type-btn active" data-object="apple" aria-pressed="true">🍎 사과</button>
+            <button type="button" class="obj-type-btn" data-object="cookie" aria-pressed="false">🍪 쿠키</button>
+            <button type="button" class="obj-type-btn" data-object="strawberry" aria-pressed="false">🍓 딸기</button>
+            <button type="button" class="obj-type-btn" data-object="star" aria-pressed="false">⭐ 별</button>
+            <button type="button" class="obj-type-btn" data-object="bear" aria-pressed="false">🧸 곰인형</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. MAIN MATHEMATICAL RELATIONSHIP DIAGRAM -->
+    <section class="relationship-diagram-section" aria-label="수량 관계 도식">
+      <div class="diagram-canvas">
+        <!-- TOP: TOTAL QUANTITY (HIDDEN BY DEFAULT) -->
+        <div class="diagram-top-row">
+          <div class="diagram-card diagram-card-total" id="card-total">
+            <div class="diagram-card-label">✨ 전체 물건 개수</div>
+            <div class="total-value-box" id="total-value-display" aria-live="polite">?</div>
+            <button type="button" id="btn-reveal-total" class="btn-reveal-total">👀 전체 개수 보기</button>
+          </div>
+        </div>
+
+        <!-- TREE CONNECTOR -->
+        <div class="diagram-connector-wrap" aria-hidden="true">
+          <svg class="diagram-connector-svg" viewBox="0 0 780 30" preserveAspectRatio="none">
+            <line x1="390" y1="0" x2="390" y2="15" stroke="#b8a894" stroke-width="3.2" stroke-linecap="round" />
+            <line x1="192" y1="15" x2="588" y2="15" stroke="#b8a894" stroke-width="3.2" stroke-linecap="round" />
+            <line x1="192" y1="15" x2="192" y2="30" stroke="#10b981" stroke-width="3.2" stroke-linecap="round" />
+            <line x1="588" y1="15" x2="588" y2="30" stroke="#3b82f6" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <!-- BOTTOM ROW: m (OBJECTS PER BAG) & l (NUMBER OF BAGS) -->
+        <div class="diagram-bottom-row">
+          <div class="diagram-card diagram-card-perbag" id="card-perbag">
+            <label class="diagram-card-label" for="select-m">🟢 한 주머니당 물건 개수</label>
+            <div class="diagram-control-row">
+              <button type="button" id="btn-m-minus" class="diagram-step-btn" aria-label="한 주머니당 물건 개수 줄이기">−</button>
+              <div class="diagram-number-select-wrap">
+                <select id="select-m" class="diagram-number-select" aria-label="한 주머니당 물건 개수 선택"></select>
+                <span class="diagram-select-caret" aria-hidden="true">▼</span>
+              </div>
+              <button type="button" id="btn-m-plus" class="diagram-step-btn" aria-label="한 주머니당 물건 개수 늘리기">+</button>
+            </div>
+          </div>
+
+          <div class="diagram-card diagram-card-bags" id="card-bags">
+            <label class="diagram-card-label" for="select-l">🔵 주머니 개수</label>
+            <div class="diagram-control-row">
+              <button type="button" id="btn-l-minus" class="diagram-step-btn" aria-label="주머니 개수 줄이기">−</button>
+              <div class="diagram-number-select-wrap">
+                <select id="select-l" class="diagram-number-select" aria-label="주머니 개수 선택"></select>
+                <span class="diagram-select-caret" aria-hidden="true">▼</span>
+              </div>
+              <button type="button" id="btn-l-plus" class="diagram-step-btn" aria-label="주머니 개수 늘리기">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. VISUAL GROUPING STAGE (BAGS) -->
+    <section class="stage-card" aria-label="주머니 묶음 보기">
+      <div class="stage-header-row">
+        <div class="stage-title">🧺 주머니에 담긴 물건 살펴보기</div>
+        <div class="stage-legend">
+          <span class="legend-pill perbag" id="legend-perbag">한 주머니에 3개씩</span>
+          <span class="legend-pill bags" id="legend-bags">주머니 4개</span>
+        </div>
+      </div>
+      <div class="bags-grid" id="bags-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- 4. REPEATED ADDITION & MULTIPLICATION REPRESENTATION -->
+    <section class="expression-card" aria-label="덧셈식과 곱셈식 표현">
+      <div class="expression-label" id="expression-caption">주머니에 담긴 물건을 덧셈식으로 나타내 볼까?</div>
+      <div class="math-expression-box" id="math-expression-box" aria-live="polite"></div>
+      <div id="mult-guide-host"></div>
+
+      <div class="expression-actions-row">
+        <button type="button" id="btn-reveal-mult" class="btn btn-mult">✖️ 곱셈으로 보이기</button>
+        <button type="button" id="btn-save-snapshot" class="btn btn-save">📌 이 모습 기록하기</button>
+        <button type="button" id="btn-reset-all" class="btn btn-soft">🔄 새롭게 시작하기</button>
+      </div>
+      <div id="save-toast" class="toast-note" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- 5. COLLAPSIBLE: SAVED CONFIGURATIONS ("내가 만든 묶음들") -->
+    <section class="collapsible-card" aria-label="내가 만든 묶음들">
+      <button type="button" class="collapsible-toggle" id="toggle-snapshots" aria-expanded="false" aria-controls="body-snapshots">
+        <span class="collapsible-title">
+          <span>📒 내가 만든 묶음들</span>
+          <span class="count-badge" id="snapshots-count-badge">0개</span>
+        </span>
+        <span class="collapsible-arrow" id="arrow-snapshots">펼치기 ▼</span>
+      </button>
+      <div class="collapsible-body is-collapsed" id="body-snapshots">
+        <div id="snapshots-container"></div>
+      </div>
+    </section>
+
+    <!-- 6. COLLAPSIBLE: REFLECTION PROMPTS ("생각 이야기하기") -->
+    <section class="collapsible-card" aria-label="생각 이야기하기">
+      <button type="button" class="collapsible-toggle" id="toggle-prompts" aria-expanded="false" aria-controls="body-prompts">
+        <span class="collapsible-title"><span>💬 생각 이야기하기</span></span>
+        <span class="collapsible-arrow" id="arrow-prompts">펼치기 ▼</span>
+      </button>
+      <div class="collapsible-body is-collapsed" id="body-prompts">
+        <div class="prompts-grid">
+          <div class="prompt-bubble">💡 "한 주머니에는 몇 개씩 들어 있어?"</div>
+          <div class="prompt-bubble">💡 "주머니가 하나 더 생기면 덧셈식은 어떻게 바뀔까?"</div>
+          <div class="prompt-bubble">💡 "같은 숫자가 몇 번 반복되고 있어?"</div>
+          <div class="prompt-bubble">💡 "곱셈으로 나타내면 어떻게 될까?"</div>
+          <div class="prompt-bubble">💡 "주머니 개수는 그대로인데 한 주머니에 들어 있는 물건이 늘어나면 어떻게 될까?"</div>
+          <div class="prompt-bubble">💡 "전체 개수를 보지 않고 몇 개일지 예상해볼까?"</div>
+          <div class="prompt-bubble">💡 "같은 전체 개수를 다른 방법으로도 만들 수 있을까?"</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. LOCAL JSON ACTIVITY LOG EXPORT -->
+    <footer class="footer-tools-row" aria-label="활동 기록 저장">
+      <span class="footer-tools-note">탐구 과정은 브라우저 안에서만 유지되며 개인정보를 수집하지 않아요.</span>
+      <button type="button" id="btn-export-log" class="btn btn-soft btn-sm">💾 활동 기록 저장하기 (JSON)</button>
+    </footer>
+  </div>
+
+  <script>
+    const OBJECT_TYPES = {
+      apple: { id: 'apple', label: '사과', emoji: '🍎' },
+      cookie: { id: 'cookie', label: '쿠키', emoji: '🍪' },
+      strawberry: { id: 'strawberry', label: '딸기', emoji: '🍓' },
+      star: { id: 'star', label: '별', emoji: '⭐' },
+      bear: { id: 'bear', label: '곰인형', emoji: '🧸' }
+    };
+
+    const MIN_VAL = 1;
+    const MAX_VAL = 10;
+
+    // Single source of truth (in-memory only; no localStorage/sessionStorage/cookies)
+    const state = {
+      sessionStartedAt: new Date().toISOString(),
+      objectType: 'apple',
+      objectsPerBag: 3, // m
+      bagCount: 4,      // l
+      multiplicationRevealed: false,
+      totalRevealed: false,
+      savedSnapshots: [],
+      interactionLogs: []
+    };
+
+    // Animation tracking (transient UI state)
+    let lastChangeMeta = {
+      kind: 'init', // 'init' | 'm_change' | 'l_inc' | 'l_dec' | 'object' | 'mult' | 'total' | 'reset'
+      prevBagCount: 4,
+      prevObjectsPerBag: 3
+    };
+
+    let toastTimer = null;
+
+    function getInternalTotal() {
+      return state.objectsPerBag * state.bagCount;
+    }
+
+    function buildRepeatedAdditionText(m, l) {
+      return Array.from({ length: l }, () => String(m)).join(' + ');
+    }
+
+    function buildMultiplicationText(m, l) {
+      return `${m} × ${l}`;
+    }
+
+    function logInteraction(eventType, details = {}) {
+      state.interactionLogs.push({
+        seq: state.interactionLogs.length + 1,
+        timestamp: new Date().toISOString(),
+        eventType,
+        objectType: state.objectType,
+        objectsPerBag: state.objectsPerBag,
+        bagCount: state.bagCount,
+        internalTotal: getInternalTotal(),
+        multiplicationRevealed: state.multiplicationRevealed,
+        totalRevealed: state.totalRevealed,
+        ...details
+      });
+    }
+
+    function clampVal(v) {
+      const n = Math.round(Number(v));
+      if (Number.isNaN(n)) return MIN_VAL;
+      return Math.max(MIN_VAL, Math.min(MAX_VAL, n));
+    }
+
+    function showToast(message) {
+      const el = document.getElementById('save-toast');
+      el.textContent = message;
+      el.classList.add('is-visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('is-visible');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // STATE ACTIONS
+    // =========================================================================
+    function setObjectType(newType) {
+      if (!OBJECT_TYPES[newType] || state.objectType === newType) return;
+      const prev = state.objectType;
+      state.objectType = newType;
+      lastChangeMeta = {
+        kind: 'object',
+        prevBagCount: state.bagCount,
+        prevObjectsPerBag: state.objectsPerBag
+      };
+      logInteraction('object_type_change', { from: prev, to: newType });
+      renderAll();
+    }
+
+    function setObjectsPerBag(newM) {
+      const clamped = clampVal(newM);
+      if (clamped === state.objectsPerBag) return;
+      const prevM = state.objectsPerBag;
+      state.objectsPerBag = clamped;
+      // Critical hidden-answer & consistency reset whenever m changes
+      state.totalRevealed = false;
+      state.multiplicationRevealed = false;
+      lastChangeMeta = {
+        kind: 'm_change',
+        prevBagCount: state.bagCount,
+        prevObjectsPerBag: prevM
+      };
+      logInteraction('objects_per_bag_change', { from: prevM, to: clamped });
+      renderAll();
+    }
+
+    function setBagCount(newL) {
+      const clamped = clampVal(newL);
+      if (clamped === state.bagCount) return;
+      const prevL = state.bagCount;
+      state.bagCount = clamped;
+      // Critical hidden-answer & consistency reset whenever l changes
+      state.totalRevealed = false;
+      state.multiplicationRevealed = false;
+      lastChangeMeta = {
+        kind: clamped > prevL ? 'l_inc' : 'l_dec',
+        prevBagCount: prevL,
+        prevObjectsPerBag: state.objectsPerBag
+      };
+      logInteraction('bag_count_change', { from: prevL, to: clamped });
+      renderAll();
+    }
+
+    function revealMultiplication() {
+      if (state.multiplicationRevealed) return;
+      state.multiplicationRevealed = true;
+      lastChangeMeta = {
+        kind: 'mult',
+        prevBagCount: state.bagCount,
+        prevObjectsPerBag: state.objectsPerBag
+      };
+      logInteraction('reveal_multiplication', {
+        repeatedAddition: buildRepeatedAdditionText(state.objectsPerBag, state.bagCount),
+        multiplicationExpression: buildMultiplicationText(state.objectsPerBag, state.bagCount)
+      });
+      renderAll();
+    }
+
+    function revealTotal() {
+      if (state.totalRevealed) return;
+      state.totalRevealed = true;
+      lastChangeMeta = {
+        kind: 'total',
+        prevBagCount: state.bagCount,
+        prevObjectsPerBag: state.objectsPerBag
+      };
+      logInteraction('reveal_total', { revealedTotal: getInternalTotal() });
+      renderAll();
+    }
+
+    function saveConfigurationSnapshot() {
+      const m = state.objectsPerBag;
+      const l = state.bagCount;
+      const total = getInternalTotal();
+      const snap = {
+        id: `snap-${Date.now()}-${state.savedSnapshots.length + 1}`,
+        savedAt: new Date().toISOString(),
+        objectType: state.objectType,
+        objectsPerBag: m,
+        bagCount: l,
+        total,
+        repeatedAddition: buildRepeatedAdditionText(m, l),
+        multiplicationExpression: buildMultiplicationText(m, l),
+        multiplicationRevealed: state.multiplicationRevealed,
+        totalRevealed: state.totalRevealed
+      };
+      state.savedSnapshots.push(snap);
+      logInteraction('save_snapshot', { snapshotId: snap.id });
+      renderSnapshots();
+      showToast(`📌 기록했어요! (내가 만든 묶음들 ${state.savedSnapshots.length}개)`);
+      return snap;
+    }
+
+    function deleteSnapshot(snapId) {
+      state.savedSnapshots = state.savedSnapshots.filter((s) => s.id !== snapId);
+      logInteraction('delete_snapshot', { snapshotId: snapId });
+      renderSnapshots();
+    }
+
+    function restoreSnapshotConfiguration(snapId) {
+      const snap = state.savedSnapshots.find((s) => s.id === snapId);
+      if (!snap) return;
+      state.objectType = snap.objectType;
+      state.objectsPerBag = snap.objectsPerBag;
+      state.bagCount = snap.bagCount;
+      // Preserve the saved reveal state faithfully (hidden stays hidden!)
+      state.multiplicationRevealed = snap.multiplicationRevealed;
+      state.totalRevealed = snap.totalRevealed;
+      lastChangeMeta = {
+        kind: 'init',
+        prevBagCount: state.bagCount,
+        prevObjectsPerBag: state.objectsPerBag
+      };
+      logInteraction('restore_snapshot', { snapshotId: snap.id });
+      renderAll();
+    }
+
+    function resetExplorer() {
+      state.objectType = 'apple';
+      state.objectsPerBag = 3;
+      state.bagCount = 4;
+      state.multiplicationRevealed = false;
+      state.totalRevealed = false;
+      lastChangeMeta = {
+        kind: 'reset',
+        prevBagCount: 4,
+        prevObjectsPerBag: 3
+      };
+      logInteraction('reset_explorer');
+      renderAll();
+      showToast('🔄 처음 상태(한 주머니에 3개씩, 주머니 4개)로 돌아왔어요.');
+    }
+
+    function buildActivityLogPayload() {
+      return {
+        application: '다 더해볼까? (Repeated Addition and Multiplication Explorer)',
+        formatVersion: '1.0',
+        sessionStartedAt: state.sessionStartedAt,
+        exportedAt: new Date().toISOString(),
+        currentConfiguration: {
+          objectType: state.objectType,
+          objectsPerBag: state.objectsPerBag,
+          bagCount: state.bagCount,
+          internalTotal: getInternalTotal(),
+          repeatedAddition: buildRepeatedAdditionText(state.objectsPerBag, state.bagCount),
+          multiplicationExpression: buildMultiplicationText(state.objectsPerBag, state.bagCount),
+          multiplicationRevealed: state.multiplicationRevealed,
+          totalRevealed: state.totalRevealed
+        },
+        savedSnapshots: state.savedSnapshots.map((s) => ({ ...s })),
+        interactionLogs: state.interactionLogs.map((entry) => ({ ...entry }))
+      };
+    }
+
+    function exportActivityLogJson() {
+      logInteraction('export_activity_log');
+      const payload = buildActivityLogPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      a.download = `repeated-addition-activity-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('💾 활동 기록 JSON 파일을 저장했어요.');
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function populateSelectOptions() {
+      const selM = document.getElementById('select-m');
+      const selL = document.getElementById('select-l');
+      selM.innerHTML = '';
+      selL.innerHTML = '';
+      for (let i = MIN_VAL; i <= MAX_VAL; i++) {
+        const optM = document.createElement('option');
+        optM.value = String(i);
+        optM.textContent = String(i);
+        selM.appendChild(optM);
+
+        const optL = document.createElement('option');
+        optL.value = String(i);
+        optL.textContent = String(i);
+        selL.appendChild(optL);
+      }
+    }
+
+    function renderHeaderControls() {
+      document.querySelectorAll('#object-type-pills .obj-type-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-object') === state.objectType;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+    }
+
+    function renderDiagram() {
+      const m = state.objectsPerBag;
+      const l = state.bagCount;
+      const total = getInternalTotal();
+
+      // Top Total Card — NEVER place internal total into DOM/aria/title while hidden
+      const cardTotal = document.getElementById('card-total');
+      const totalDisplay = document.getElementById('total-value-display');
+      const btnRevealTotal = document.getElementById('btn-reveal-total');
+
+      cardTotal.classList.toggle('is-revealed', state.totalRevealed);
+      totalDisplay.classList.remove('animate-total-pop');
+      if (state.totalRevealed) {
+        totalDisplay.textContent = `${total}개`;
+        if (lastChangeMeta.kind === 'total') {
+          void totalDisplay.offsetWidth;
+          totalDisplay.classList.add('animate-total-pop');
+        }
+        btnRevealTotal.textContent = '✓ 전체 개수 확인했어요';
+        btnRevealTotal.classList.add('is-done');
+        btnRevealTotal.disabled = true;
+      } else {
+        totalDisplay.textContent = '?';
+        btnRevealTotal.textContent = '👀 전체 개수 보기';
+        btnRevealTotal.classList.remove('is-done');
+        btnRevealTotal.disabled = false;
+      }
+
+      // Highlight m and l cards gently when multiplication is revealed
+      document.getElementById('card-perbag').classList.toggle('is-highlighted', state.multiplicationRevealed);
+      document.getElementById('card-bags').classList.toggle('is-highlighted', state.multiplicationRevealed);
+
+      // Update m controls
+      document.getElementById('select-m').value = String(m);
+      document.getElementById('btn-m-minus').disabled = m <= MIN_VAL;
+      document.getElementById('btn-m-plus').disabled = m >= MAX_VAL;
+
+      // Update l controls
+      document.getElementById('select-l').value = String(l);
+      document.getElementById('btn-l-minus').disabled = l <= MIN_VAL;
+      document.getElementById('btn-l-plus').disabled = l >= MAX_VAL;
+    }
+
+    function renderBags() {
+      const m = state.objectsPerBag;
+      const l = state.bagCount;
+      const obj = OBJECT_TYPES[state.objectType];
+      const grid = document.getElementById('bags-grid');
+
+      document.getElementById('legend-perbag').textContent = `한 주머니에 ${obj.label} ${m}개씩`;
+      document.getElementById('legend-bags').textContent = `주머니 ${l}개`;
+
+      grid.classList.toggle('is-mult-highlighted', state.multiplicationRevealed);
+      grid.innerHTML = '';
+
+      for (let bagIdx = 1; bagIdx <= l; bagIdx++) {
+        const bagCard = document.createElement('div');
+        bagCard.className = 'bag-card';
+        if (lastChangeMeta.kind === 'l_inc' && bagIdx > lastChangeMeta.prevBagCount) {
+          bagCard.classList.add('animate-bag-enter');
+        }
+
+        const handle = document.createElement('div');
+        handle.className = 'bag-handle';
+        handle.setAttribute('aria-hidden', 'true');
+
+        const body = document.createElement('div');
+        body.className = 'bag-body';
+
+        const meta = document.createElement('div');
+        meta.className = 'bag-top-meta';
+        meta.innerHTML = `<span class="bag-index-tag">${bagIdx}번 주머니</span><span class="bag-count-tag">${m}개</span>`;
+
+        const itemsWrap = document.createElement('div');
+        itemsWrap.className = 'bag-items-grid';
+        itemsWrap.setAttribute('aria-label', `${bagIdx}번 주머니에 ${obj.label} ${m}개`);
+
+        for (let itemIdx = 0; itemIdx < m; itemIdx++) {
+          const item = document.createElement('span');
+          item.className = 'bag-item';
+          if (lastChangeMeta.kind === 'm_change') {
+            item.classList.add('animate-item-pop');
+          }
+          item.textContent = obj.emoji;
+          item.setAttribute('aria-hidden', 'true');
+          itemsWrap.appendChild(item);
+        }
+
+        body.appendChild(meta);
+        body.appendChild(itemsWrap);
+        bagCard.appendChild(handle);
+        bagCard.appendChild(body);
+        grid.appendChild(bagCard);
+      }
+    }
+
+    function renderExpression() {
+      const m = state.objectsPerBag;
+      const l = state.bagCount;
+      const total = getInternalTotal();
+      const obj = OBJECT_TYPES[state.objectType];
+      const box = document.getElementById('math-expression-box');
+      const caption = document.getElementById('expression-caption');
+      const guideHost = document.getElementById('mult-guide-host');
+      const btnMult = document.getElementById('btn-reveal-mult');
+
+      // Build explicit repeated addition terms (exactly l terms, no ellipsis)
+      const parts = [];
+      for (let i = 0; i < l; i++) {
+        if (i > 0) parts.push('<span class="expr-op">+</span>');
+        parts.push(`<span class="expr-term-m">${m}</span>`);
+      }
+
+      // Independent reveal logic:
+      // 1) neither: m + m + ...
+      // 2) mult only: m + m + ... = m × l
+      // 3) total only: m + m + ... = n
+      // 4) both: m + m + ... = m × l = n
+      if (state.multiplicationRevealed) {
+        parts.push('<span class="expr-op">=</span>');
+        parts.push(
+          `<span class="expr-mult-group"><span class="expr-mult-m">${m}</span><span class="expr-mult-times">×</span><span class="expr-mult-l">${l}</span></span>`
+        );
+      }
+
+      if (state.totalRevealed) {
+        parts.push('<span class="expr-op">=</span>');
+        parts.push(`<span class="expr-total-chip">${total}</span>`);
+      }
+
+      box.innerHTML = parts.join('');
+
+      // Caption & educational guide
+      if (state.multiplicationRevealed && state.totalRevealed) {
+        caption.textContent = '반복 덧셈, 곱셈, 전체 개수가 모두 연결되었어요!';
+      } else if (state.multiplicationRevealed) {
+        caption.textContent = '같은 수를 여러 번 더한 식을 곱셈으로 나타내 보았어요!';
+      } else if (state.totalRevealed) {
+        caption.textContent = '주머니에 담긴 전체 개수를 확인했어요!';
+      } else {
+        caption.textContent = '주머니에 담긴 물건을 덧셈식으로 나타내 볼까?';
+      }
+
+      if (state.multiplicationRevealed) {
+        guideHost.innerHTML = `
+          <div class="mult-guide-strip" id="mult-guide-strip">
+            <span>한 주머니에 <span class="hl-m">${obj.label} ${m}개</span>씩,</span>
+            <span>주머니가 <span class="hl-l">${l}개</span> 있어요 →</span>
+            <span><span class="hl-m">${m}</span> × <span class="hl-l">${l}</span></span>
+          </div>
+        `;
+        btnMult.textContent = '✓ 곱셈으로 나타냈어요';
+        btnMult.classList.add('is-shown');
+        btnMult.disabled = true;
+      } else {
+        guideHost.innerHTML = '';
+        btnMult.textContent = '✖️ 곱셈으로 보이기';
+        btnMult.classList.remove('is-shown');
+        btnMult.disabled = false;
+      }
+    }
+
+    function renderSnapshots() {
+      const badge = document.getElementById('snapshots-count-badge');
+      const container = document.getElementById('snapshots-container');
+      badge.textContent = `${state.savedSnapshots.length}개`;
+
+      if (state.savedSnapshots.length === 0) {
+        container.innerHTML = '<div class="empty-history-msg">아직 기록한 묶음이 없어요. 비교해보고 싶은 모습에서 <strong>[📌 이 모습 기록하기]</strong>를 눌러 봐!</div>';
+        return;
+      }
+
+      const list = document.createElement('div');
+      list.className = 'snapshots-list';
+
+      state.savedSnapshots.forEach((snap, idx) => {
+        const obj = OBJECT_TYPES[snap.objectType] || OBJECT_TYPES.apple;
+
+        // Build student-facing expression WITHOUT leaking hidden total or hidden multiplication
+        let visibleExpr = snap.repeatedAddition;
+        if (snap.multiplicationRevealed) {
+          visibleExpr += ` = ${snap.multiplicationExpression}`;
+        }
+        if (snap.totalRevealed) {
+          visibleExpr += ` = ${snap.total}`;
+        }
+
+        const totalLabel = snap.totalRevealed ? `전체 개수: ${snap.total}개` : '전체 개수: ?';
+
+        const card = document.createElement('article');
+        card.className = 'snapshot-item';
+        card.innerHTML = `
+          <div class="snapshot-head">
+            <span class="snapshot-title">${obj.emoji} 기록 ${idx + 1} · ${snap.objectsPerBag}개씩 ${snap.bagCount}주머니</span>
+            <button type="button" class="btn btn-soft btn-sm" data-del-snap="${snap.id}" aria-label="기록 ${idx + 1} 삭제">✕</button>
+          </div>
+          <div class="snapshot-expr">${visibleExpr}</div>
+          <div class="snapshot-meta-row">
+            <span class="snapshot-total-badge">${totalLabel}</span>
+            <button type="button" class="btn btn-soft btn-sm" data-restore-snap="${snap.id}">이 모습 불러오기</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      container.innerHTML = '';
+      container.appendChild(list);
+
+      container.querySelectorAll('[data-del-snap]').forEach((btn) => {
+        btn.addEventListener('click', () => deleteSnapshot(btn.getAttribute('data-del-snap')));
+      });
+      container.querySelectorAll('[data-restore-snap]').forEach((btn) => {
+        btn.addEventListener('click', () => restoreSnapshotConfiguration(btn.getAttribute('data-restore-snap')));
+      });
+    }
+
+    function renderAll() {
+      renderHeaderControls();
+      renderDiagram();
+      renderBags();
+      renderExpression();
+      renderSnapshots();
+    }
+
+    // =========================================================================
+    // COLLAPSIBLE PANEL HELPERS & EVENT WIRING
+    // =========================================================================
+    function wireCollapsible(toggleId, bodyId, arrowId) {
+      const toggle = document.getElementById(toggleId);
+      const body = document.getElementById(bodyId);
+      const arrow = document.getElementById(arrowId);
+      toggle.addEventListener('click', () => {
+        const isCollapsed = body.classList.toggle('is-collapsed');
+        toggle.setAttribute('aria-expanded', String(!isCollapsed));
+        arrow.textContent = isCollapsed ? '펼치기 ▼' : '접기 ▲';
+      });
+    }
+
+    function initApp() {
+      populateSelectOptions();
+
+      // Object selector buttons
+      document.querySelectorAll('#object-type-pills .obj-type-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setObjectType(btn.getAttribute('data-object')));
+      });
+
+      // m controls (objects per bag)
+      document.getElementById('btn-m-minus').addEventListener('click', () => setObjectsPerBag(state.objectsPerBag - 1));
+      document.getElementById('btn-m-plus').addEventListener('click', () => setObjectsPerBag(state.objectsPerBag + 1));
+      document.getElementById('select-m').addEventListener('change', (e) => setObjectsPerBag(Number(e.target.value)));
+
+      // l controls (number of bags)
+      document.getElementById('btn-l-minus').addEventListener('click', () => setBagCount(state.bagCount - 1));
+      document.getElementById('btn-l-plus').addEventListener('click', () => setBagCount(state.bagCount + 1));
+      document.getElementById('select-l').addEventListener('change', (e) => setBagCount(Number(e.target.value)));
+
+      // Reveal & action buttons
+      document.getElementById('btn-reveal-mult').addEventListener('click', revealMultiplication);
+      document.getElementById('btn-reveal-total').addEventListener('click', revealTotal);
+      document.getElementById('btn-save-snapshot').addEventListener('click', saveConfigurationSnapshot);
+      document.getElementById('btn-reset-all').addEventListener('click', resetExplorer);
+      document.getElementById('btn-export-log').addEventListener('click', exportActivityLogJson);
+
+      // Collapsible sections
+      wireCollapsible('toggle-snapshots', 'body-snapshots', 'arrow-snapshots');
+      wireCollapsible('toggle-prompts', 'body-prompts', 'arrow-prompts');
+
+      logInteraction('session_start');
+      renderAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+
+    // Expose clean API for verification
+    window.RepeatedAdditionApp = {
+      state,
+      OBJECT_TYPES,
+      getInternalTotal,
+      buildRepeatedAdditionText,
+      buildMultiplicationText,
+      setObjectType,
+      setObjectsPerBag,
+      setBagCount,
+      revealMultiplication,
+      revealTotal,
+      saveConfigurationSnapshot,
+      deleteSnapshot,
+      restoreSnapshotConfiguration,
+      resetExplorer,
+      buildActivityLogPayload
+    };
+  </script>
+</body>
+</html>
