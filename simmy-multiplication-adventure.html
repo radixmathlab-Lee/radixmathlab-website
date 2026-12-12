@@ -762,6 +762,52 @@
       color: #065f46;
     }
 
+    /* Guided box-exploration state after wrong choice in Exploration Mode */
+    .adventure-viewport.is-inactivated {
+      filter: saturate(0.62) brightness(0.93);
+      transition: filter 0.25s ease;
+    }
+
+    .adventure-viewport.is-inactivated::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(248, 250, 252, 0.34);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .adventure-viewport.is-inactivated .path-sign-btn {
+      opacity: 0.52;
+      filter: grayscale(0.25);
+      box-shadow: 0 3px 0 #92400e;
+      cursor: not-allowed;
+    }
+
+    .explore-lock-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(30, 41, 59, 0.92);
+      color: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 0.36rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.24);
+      pointer-events: none;
+    }
+
+    .panel-card.is-guided-focus {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28), 0 12px 26px rgba(180, 83, 9, 0.14);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
     .keyboard-hint-row {
       display: flex;
       align-items: center;
@@ -1497,7 +1543,7 @@
     <!-- SCREEN 3: EXPLORATION MODE (LEFT: ADVENTURE, RIGHT: MANIPULATIVE) -->
     <main id="screen-explore" class="explore-grid hidden" aria-label="탐색 모드 활동">
       <!-- LEFT PANEL: 심이의 모험 -->
-      <section class="panel-card" aria-label="심이의 모험">
+      <section id="explore-adventure-panel" class="panel-card" aria-label="심이의 모험">
         <div class="panel-header-row">
           <span class="panel-title">🌲 심이의 모험</span>
           <button type="button" id="btn-explore-change-level" class="btn btn-soft btn-sm" onclick="openSetupScreen('explore')">📚 단계 바꾸기</button>
@@ -1581,6 +1627,8 @@
           <div id="explore-simmy-actor" class="simmy-actor anim-idle">
             <img src="./simmy-character.webp" onerror="this.onerror=null;this.src='./simmy-character.png';" data-simmy-img alt="모험하는 심이" />
           </div>
+
+          <div id="explore-lock-banner" class="explore-lock-banner hidden" role="status" aria-live="polite"></div>
         </div>
 
         <div class="keyboard-hint-row">
@@ -1590,7 +1638,7 @@
       </section>
 
       <!-- RIGHT PANEL: 구구단 탐색 도구 -->
-      <section class="panel-card" aria-label="구구단 탐색 도구">
+      <section id="explore-manip-panel" class="panel-card" aria-label="구구단 탐색 도구">
         <div class="panel-header-row">
           <span class="panel-title">📦 구구단 탐색 도구</span>
           <span id="manip-target-pill" class="target-problem-pill">4 × 5</span>
@@ -1813,6 +1861,7 @@
       groupingStructure: 'A', // 'A' (a per box, b boxes) | 'B' (b per box, a boxes)
       openedBoxes: 0,
       lastOpenedIndex: -1,
+      mustExploreAllBoxes: false,
 
       // Interaction lock during animations
       inputLocked: false,
@@ -2008,6 +2057,29 @@
     // =========================================================================
     // EXPLORATION MODE FLOW (Sections 4–10)
     // =========================================================================
+    function syncExploreActivationUI() {
+      const vp = document.getElementById('explore-viewport');
+      const manipPanel = document.getElementById('explore-manip-panel');
+      const lockBanner = document.getElementById('explore-lock-banner');
+      const leftBtn = document.getElementById('btn-explore-left');
+      const rightBtn = document.getElementById('btn-explore-right');
+
+      const lockedByManip = appState.mustExploreAllBoxes;
+      vp.classList.toggle('is-inactivated', lockedByManip);
+      manipPanel.classList.toggle('is-guided-focus', lockedByManip);
+
+      if (lockedByManip) {
+        lockBanner.textContent = `📦 오른쪽 상자를 모두 열어 봐! (${appState.openedBoxes} / ${appState.totalBoxes})`;
+        lockBanner.classList.remove('hidden');
+      } else {
+        lockBanner.classList.add('hidden');
+      }
+
+      const disablePath = appState.inputLocked || lockedByManip;
+      leftBtn.disabled = disablePath;
+      rightBtn.disabled = disablePath;
+    }
+
     function loadNextExplorationProblem(explicitPair = null) {
       clearAnimTimeouts();
       const prob = generateProblem(appState.selectedLevel, appState.lastProblemKey, explicitPair);
@@ -2024,6 +2096,7 @@
       appState.groupingStructure = prob.structure;
       appState.openedBoxes = 0;
       appState.lastOpenedIndex = -1;
+      appState.mustExploreAllBoxes = false;
       appState.inputLocked = false;
 
       // Update Adventure panel
@@ -2037,10 +2110,9 @@
       const rightBtn = document.getElementById('btn-explore-right');
       leftBtn.className = 'path-sign-btn';
       rightBtn.className = 'path-sign-btn';
-      leftBtn.disabled = false;
-      rightBtn.disabled = false;
 
       hideToast('explore-simmy-toast');
+      syncExploreActivationUI();
       animateExploreSimmyApproach();
       renderManipulativeBoxes();
       renderManipulativeExpression();
@@ -2069,37 +2141,44 @@
     }
 
     function openNextBox(boxIndex) {
-      if (appState.screen !== 'explore' || appState.inputLocked) return;
+      if (appState.screen !== 'explore') return;
+      if (appState.inputLocked && !appState.mustExploreAllBoxes) return;
       if (boxIndex !== appState.openedBoxes) return;
       if (appState.openedBoxes >= appState.totalBoxes) return;
 
       appState.openedBoxes += 1;
       appState.lastOpenedIndex = boxIndex;
+
+      if (appState.mustExploreAllBoxes && appState.openedBoxes >= appState.totalBoxes) {
+        appState.mustExploreAllBoxes = false;
+        showToast('explore-simmy-toast', '상자를 모두 살펴봤어! 이제 길을 골라 볼까? ✨', true);
+      }
+
       renderManipulativeBoxes();
       renderManipulativeExpression();
+      syncExploreActivationUI();
     }
 
     function recloseAllBoxes() {
-      if (appState.screen !== 'explore' || appState.inputLocked) return;
+      if (appState.screen !== 'explore') return;
+      if (appState.inputLocked && !appState.mustExploreAllBoxes) return;
       appState.openedBoxes = 0;
       appState.lastOpenedIndex = -1;
       renderManipulativeBoxes();
       renderManipulativeExpression();
+      syncExploreActivationUI();
     }
 
     function chooseExploreDirection(side) {
-      if (appState.screen !== 'explore' || appState.inputLocked) return;
+      if (appState.screen !== 'explore' || appState.inputLocked || appState.mustExploreAllBoxes) return;
 
       const isCorrect = side === appState.correctSide;
-      const leftBtn = document.getElementById('btn-explore-left');
-      const rightBtn = document.getElementById('btn-explore-right');
       const actor = document.getElementById('explore-simmy-actor');
       const vp = document.getElementById('explore-viewport');
 
       // Step 1: Neutral prompt "가볼까?!" — never reveal right/wrong before Simmy travels along the chosen path
       appState.inputLocked = true;
-      leftBtn.disabled = true;
-      rightBtn.disabled = true;
+      syncExploreActivationUI();
       showToast('explore-simmy-toast', '가볼까?!', false);
 
       vp.classList.add('is-running');
@@ -2127,10 +2206,18 @@
             }
           }, 360);
         } else {
-          // Playful tumble right at the chosen path, then return to fork keeping manipulative intact!
+          // Playful tumble at chosen path -> gently inactivate left panel & require opening all boxes on right (same problem & grouping!)
           vp.classList.remove('is-running');
           actor.className = side === 'left' ? 'simmy-actor anim-tumble-left' : 'simmy-actor anim-tumble-right';
           showToast('explore-simmy-toast', '어이쿠! 상자를 다시 살펴볼까?', false);
+
+          // Reset opened boxes to 0 (keeping same problem & grouping structure) so student opens/re-opens every box
+          appState.openedBoxes = 0;
+          appState.lastOpenedIndex = -1;
+          appState.mustExploreAllBoxes = true;
+          renderManipulativeBoxes();
+          renderManipulativeExpression();
+          syncExploreActivationUI();
 
           scheduleAnimTimeout(() => {
             if (appState.screen !== 'explore') return;
@@ -2143,9 +2230,8 @@
             scheduleAnimTimeout(() => {
               if (appState.screen !== 'explore') return;
               actor.className = 'simmy-actor anim-idle';
-              leftBtn.disabled = false;
-              rightBtn.disabled = false;
               appState.inputLocked = false;
+              syncExploreActivationUI();
             }, 440);
           }, 760);
         }
