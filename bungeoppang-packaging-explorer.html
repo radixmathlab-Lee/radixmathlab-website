@@ -458,6 +458,153 @@
       min-height: 56px;
     }
 
+    /* SCREEN 1B: EXPLORATION LEVEL SELECTION */
+    .explore-level-card {
+      background: var(--card-bg);
+      border: 3px solid var(--wood-border);
+      border-radius: 28px;
+      padding: 1.45rem 1.35rem 1.6rem;
+      box-shadow: 0 12px 28px rgba(120, 74, 34, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.05rem;
+    }
+
+    .explore-level-heading {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.38rem, 2.8vw, 1.72rem);
+      font-weight: 400;
+      color: #065f46;
+    }
+
+    .explore-level-sub {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #047857;
+      background: #ecfdf5;
+      border: 2px solid #a7f3d0;
+      border-radius: 16px;
+      padding: 0.58rem 1.05rem;
+      word-break: keep-all;
+    }
+
+    .explore-level-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .explore-level-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #f4fdf8 100%);
+      border: 3px solid #6ee7b7;
+      border-radius: 22px;
+      padding: 1.05rem 0.8rem 1rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      font-family: inherit;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.1);
+    }
+
+    .explore-level-btn:hover {
+      transform: translateY(-3px);
+      border-color: #059669;
+      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.18);
+    }
+
+    .explore-level-btn:active { transform: translateY(1px); }
+
+    .explore-level-btn.selected {
+      background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #059669;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+    }
+
+    .explore-level-badge {
+      font-family: 'Jua', sans-serif;
+      font-size: 0.94rem;
+      color: #065f46;
+      background: #d1fae5;
+      border: 1.5px solid #6ee7b7;
+      padding: 0.16rem 0.72rem;
+      border-radius: 999px;
+    }
+
+    .explore-level-emoji { font-size: 2rem; line-height: 1; }
+
+    .explore-level-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.24rem;
+      color: #1e293b;
+      word-break: keep-all;
+    }
+
+    .explore-level-desc {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #475569;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .explore-level-start-chip {
+      margin-top: 0.25rem;
+      padding: 0.32rem 0.82rem;
+      border-radius: 12px;
+      background: #059669;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 900;
+      box-shadow: 0 2px 0 #047857;
+    }
+
+    /* EXPLORATION STATUS BAR (Exploration Mode ONLY — no timer, no score) */
+    .explore-status-bar {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+      border: 2.5px solid #6ee7b7;
+      border-radius: 20px;
+      padding: 0.6rem 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      box-shadow: 0 5px 14px rgba(16, 185, 129, 0.08);
+    }
+
+    .explore-current-level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.08rem;
+      color: #065f46;
+    }
+
+    .btn-change-explore-level {
+      padding: 0.42rem 0.92rem;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #065f46;
+      border: 2px solid #34d399;
+      box-shadow: 0 3px 0 #059669;
+      font-size: 0.86rem;
+      font-weight: 900;
+      min-height: 38px;
+    }
+
+    .btn-change-explore-level:hover { background: #f0fdf4; }
+
     /* SCREEN 3: ACTIVE GAMEPLAY */
     .gameplay-stack {
       display: flex;
@@ -900,6 +1047,30 @@
       border: 2px solid #60a5fa;
       padding: 0.14rem 0.56rem;
       border-radius: 12px;
+    }
+
+    .expr-result-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .expr-equals {
+      color: #334155;
+    }
+
+    .expr-result {
+      color: #065f46;
+      background: #d1fae5;
+      border: 2px solid #34d399;
+      padding: 0.14rem 0.62rem;
+      border-radius: 12px;
+    }
+
+    .expr-result.is-unknown {
+      color: #b91c1c;
+      background: #fef2f2;
+      border-color: #fca5a5;
     }
 
     /* AREA 6: PACKAGING WORKSPACE (BAGS & BUNGEOPPANG) */
@@ -1405,6 +1576,95 @@
     .rep-option-title { font-size: 0.92rem; font-weight: 900; color: #ffffff; }
     .rep-option-desc { font-size: 0.76rem; font-weight: 700; color: #cbd5e1; line-height: 1.38; }
 
+    .facilitator-divider {
+      margin: 0.75rem 0;
+      border: none;
+      border-top: 1.5px dashed #475569;
+    }
+
+    .facilitator-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 16px;
+      padding: 0.72rem 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .facilitator-toggle-row:hover { border-color: #93c5fd; }
+
+    .facilitator-toggle-row.is-on {
+      background: #172554;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .facilitator-toggle-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      text-align: left;
+    }
+
+    .facilitator-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .facilitator-switch-state {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #94a3b8;
+      min-width: 28px;
+      text-align: right;
+    }
+
+    .facilitator-toggle-row.is-on .facilitator-switch-state {
+      color: #38bdf8;
+    }
+
+    .facilitator-switch-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: #334155;
+      border: 2px solid #64748b;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .facilitator-switch-input::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    .facilitator-switch-input:checked {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+
+    .facilitator-switch-input:checked::after {
+      transform: translateX(20px);
+      background: #ffffff;
+    }
+
     /* MODALS (LEAVE CHALLENGE CONFIRM & SINGLE-BAG ZOOM VIEW) */
     .modal-backdrop {
       position: fixed;
@@ -1478,7 +1738,7 @@
 
     /* RESPONSIVE BREAKPOINTS */
     @media (max-width: 820px) {
-      .difficulty-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .difficulty-grid, .explore-level-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .rep-options-grid { grid-template-columns: 1fr; }
     }
 
@@ -1486,7 +1746,7 @@
       .app-shell { padding: 0.55rem 0.65rem 1.2rem; gap: 0.7rem; }
       .mode-cards-grid { grid-template-columns: 1fr; }
       .header-inner { padding: 0.65rem 0.85rem; }
-      .controls-workbench-card { padding: 0.72rem 0.75rem 0.82rem; top: 0.3rem; }
+      .controls-workbench-card { position: static; padding: 0.72rem 0.75rem 0.82rem; }
       .controls-expression-grid { gap: 0.42rem; }
       .factor-control-box { padding: 0.55rem 0.48rem 0.62rem; border-radius: 16px; }
       .factor-label { font-size: 0.86rem; }
@@ -1577,7 +1837,7 @@
           type="button"
           id="btn-mode-explore"
           class="mode-select-card explore-card"
-          onclick="startExplorationMode()"
+          onclick="openExplorationLevelScreen()"
         >
           <div>
             <div class="mode-card-icon" aria-hidden="true">🔍</div>
@@ -1599,6 +1859,46 @@
             <p class="mode-card-desc">제한 시간 안에 최대한 많은 손님의 주문을 완성해 봐!</p>
           </div>
           <span class="mode-card-cta">도전 선택하기 →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 1B: EXPLORATION LEVEL SELECTION -->
+    <section id="screen-explore-level" class="explore-level-card hidden" aria-label="탐색 모드 단계 선택">
+      <h2 class="explore-level-heading">어떤 단계에서 붕어빵을 포장해 볼까?</h2>
+      <p class="explore-level-sub">🌱 원하는 단계를 자유롭게 골라 시간 제한 없이 여러 가지 묶음으로 포장해 봐!</p>
+
+      <div class="explore-level-grid" role="group" aria-label="탐색 단계 선택">
+        <button type="button" id="btn-explore-level1" class="explore-level-btn" data-explore-level="level1" onclick="startExplorationLevel('level1')">
+          <span class="explore-level-badge">1단계</span>
+          <span class="explore-level-emoji" aria-hidden="true">🌱</span>
+          <span class="explore-level-title">구구단 2~5단</span>
+          <span class="explore-level-desc">작은 수 묶음부터 차근차근 탐색해 봐!</span>
+          <span class="explore-level-start-chip">시작하기 →</span>
+        </button>
+
+        <button type="button" id="btn-explore-level2" class="explore-level-btn" data-explore-level="level2" onclick="startExplorationLevel('level2')">
+          <span class="explore-level-badge">2단계</span>
+          <span class="explore-level-emoji" aria-hidden="true">🌿</span>
+          <span class="explore-level-title">구구단 4~9단</span>
+          <span class="explore-level-desc">여러 구구단 묶음으로 포장해 봐!</span>
+          <span class="explore-level-start-chip">시작하기 →</span>
+        </button>
+
+        <button type="button" id="btn-explore-level3" class="explore-level-btn" data-explore-level="level3" onclick="startExplorationLevel('level3')">
+          <span class="explore-level-badge">3단계</span>
+          <span class="explore-level-emoji" aria-hidden="true">🌳</span>
+          <span class="explore-level-title">구구단 7~13단</span>
+          <span class="explore-level-desc">더 큰 묶음 단위까지 넓혀서 도전해 봐!</span>
+          <span class="explore-level-start-chip">시작하기 →</span>
+        </button>
+
+        <button type="button" id="btn-explore-level4" class="explore-level-btn" data-explore-level="level4" onclick="startExplorationLevel('level4')">
+          <span class="explore-level-badge">4단계</span>
+          <span class="explore-level-emoji" aria-hidden="true">🌈</span>
+          <span class="explore-level-title">자유 탐색</span>
+          <span class="explore-level-desc">3~100개까지 모든 주문을 자유롭게 탐색해 봐!</span>
+          <span class="explore-level-start-chip">시작하기 →</span>
         </button>
       </div>
     </section>
@@ -1656,6 +1956,20 @@
           <span class="order-highlight-label">손님 주문</span>
           <span id="order-quantity-display" class="order-highlight-num">12개</span>
         </div>
+      </section>
+
+      <!-- AREA 3A: EXPLORATION LEVEL BAR (EXPLORATION MODE ONLY — NO TIMER/SCORE) -->
+      <section id="explore-status-bar" class="explore-status-bar hidden" aria-label="현재 탐색 단계">
+        <span id="explore-current-level-label" class="explore-current-level-pill">🌱 1단계: 구구단 2~5단</span>
+        <button
+          type="button"
+          id="btn-change-explore-level"
+          class="btn btn-change-explore-level"
+          onclick="openExplorationLevelScreen()"
+        >
+          <span>📚</span>
+          <span>다른 단계 선택하기</span>
+        </button>
       </section>
 
       <!-- AREA 3: CHALLENGE STATUS (CHALLENGE MODE ONLY) -->
@@ -1737,6 +2051,10 @@
             <span id="expr-m" class="expr-factor-m">2</span>
             <span class="expr-times">×</span>
             <span id="expr-l" class="expr-factor-l">1</span>
+            <span id="expr-result-wrap" class="expr-result-wrap hidden">
+              <span class="expr-equals">=</span>
+              <span id="expr-result" class="expr-result"></span>
+            </span>
           </div>
         </div>
       </section>
@@ -1844,6 +2162,26 @@
             <span class="rep-option-desc">주머니 안의 붕어빵과 숫자를 가리고 묶음만 보여줘요.</span>
           </button>
         </div>
+
+        <hr class="facilitator-divider" />
+
+        <label class="facilitator-toggle-row" id="row-show-mult-result" for="toggle-show-mult-result">
+          <span class="facilitator-toggle-copy">
+            <span class="rep-option-title">🧮 곱셈 결과 보이기</span>
+            <span class="rep-option-desc">현재 포장한 곱셈식 옆에 계산된 전체 개수를 함께 보여줘요. (기본: 꺼짐)</span>
+          </span>
+          <span class="facilitator-switch-wrap">
+            <span id="mult-result-switch-state" class="facilitator-switch-state">OFF</span>
+            <input
+              type="checkbox"
+              id="toggle-show-mult-result"
+              class="facilitator-switch-input"
+              role="switch"
+              aria-label="곱셈 결과 보이기"
+              onchange="setShowMultiplicationResult(this.checked)"
+            />
+          </span>
+        </label>
       </div>
     </section>
   </div>
@@ -1911,10 +2249,66 @@
     const MIN_BAG_COUNT = 1;
     const MAX_BAG_COUNT = 50;
 
+    function buildMultiplicationPool(aMin, aMax, bMin, bMax, maxOrder = MAX_ORDER) {
+      const unique = new Set();
+      for (let a = aMin; a <= aMax; a++) {
+        for (let b = bMin; b <= bMax; b++) {
+          const prod = a * b;
+          if (prod >= MIN_ORDER && prod <= maxOrder) {
+            unique.add(prod);
+          }
+        }
+      }
+      return Array.from(unique).sort((x, y) => x - y);
+    }
+
+    const EXPLORATION_PRIMES_UP_TO_20 = [3, 5, 7, 11, 13, 17, 19];
+    const FULL_ORDER_POOL = Array.from({ length: MAX_ORDER - MIN_ORDER + 1 }, (_, i) => MIN_ORDER + i);
+
+    const EXPLORATION_LEVELS = {
+      level1: {
+        key: 'level1',
+        stageLabel: '1단계',
+        title: '구구단 2~5단',
+        emoji: '🌱',
+        primeProbability: 0.05,
+        multPool: buildMultiplicationPool(2, 5, 2, 9, MAX_ORDER),
+        primePool: EXPLORATION_PRIMES_UP_TO_20
+      },
+      level2: {
+        key: 'level2',
+        stageLabel: '2단계',
+        title: '구구단 4~9단',
+        emoji: '🌿',
+        primeProbability: 0.03,
+        multPool: buildMultiplicationPool(4, 9, 2, 9, MAX_ORDER),
+        primePool: EXPLORATION_PRIMES_UP_TO_20
+      },
+      level3: {
+        key: 'level3',
+        stageLabel: '3단계',
+        title: '구구단 7~13단',
+        emoji: '🌳',
+        primeProbability: 0,
+        multPool: buildMultiplicationPool(7, 13, 2, 9, MAX_ORDER),
+        primePool: []
+      },
+      level4: {
+        key: 'level4',
+        stageLabel: '4단계',
+        title: '자유 탐색',
+        emoji: '🌈',
+        primeProbability: null,
+        fullPool: FULL_ORDER_POOL
+      }
+    };
+
     // Runtime-only state (NEVER persisted to localStorage, sessionStorage, or cookies)
     const gameState = {
-      currentScreen: 'home', // 'home' | 'difficulty' | 'gameplay' | 'result'
+      currentScreen: 'home', // 'home' | 'explore_level' | 'difficulty' | 'gameplay' | 'result'
       selectedMode: null, // 'explore' | 'challenge'
+      selectedExploreLevel: 'level1',
+      lastExploreOrderQuantity: null,
       selectedDifficulty: 'normal',
       timeLimitMs: DIFFICULTIES.normal.timeLimitMs,
 
@@ -1932,6 +2326,7 @@
       bagIdCounter: 0,
       bags: [], // [{ id: 'bag-1' }]
       bagRepresentation: 'transparent',
+      showMultiplicationResult: false,
 
       completedCustomersCount: 0,
       customerDeadline: null,
@@ -1968,6 +2363,30 @@
       return Math.floor(Math.random() * 98) + 3;
     }
 
+    function sampleFromPoolAvoidingPrevious(pool, previousOrder) {
+      if (!pool || pool.length === 0) return generateRandomOrderQuantity();
+      const candidates =
+        previousOrder !== null && pool.length > 1
+          ? pool.filter((val) => val !== previousOrder)
+          : pool;
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function generateExplorationOrderQuantity(levelKey = gameState.selectedExploreLevel, previousOrder = null) {
+      const level = EXPLORATION_LEVELS[levelKey] || EXPLORATION_LEVELS.level4;
+      if (level.key === 'level4') {
+        return sampleFromPoolAvoidingPrevious(level.fullPool, previousOrder);
+      }
+      if (
+        level.primeProbability > 0 &&
+        level.primePool.length > 0 &&
+        Math.random() < level.primeProbability
+      ) {
+        return sampleFromPoolAvoidingPrevious(level.primePool, previousOrder);
+      }
+      return sampleFromPoolAvoidingPrevious(level.multPool, previousOrder);
+    }
+
     function parseAndValidateBagSize(rawStr, maxAllowed) {
       const trimmed = String(rawStr ?? '').trim();
       if (!/^\d+$/.test(trimmed)) return null;
@@ -1979,7 +2398,15 @@
 
     function getCurrentExpressionString() {
       const mText = gameState.validatedBagSize !== null ? String(gameState.validatedBagSize) : '?';
-      return `${mText} × ${gameState.bagCount}`;
+      const baseExpr = `${mText} × ${gameState.bagCount}`;
+      if (!gameState.showMultiplicationResult) {
+        return baseExpr;
+      }
+      const productText =
+        gameState.validatedBagSize !== null
+          ? String(gameState.validatedBagSize * gameState.bagCount)
+          : '?';
+      return `${baseExpr} = ${productText}`;
     }
 
     function evaluateOrderInternally() {
@@ -2268,10 +2695,21 @@
       cancelPendingTransitions();
       stopTimer();
 
-      const orderQty =
-        explicitOrderQuantity !== null
-          ? explicitOrderQuantity
-          : generateRandomOrderQuantity();
+      let orderQty;
+      if (explicitOrderQuantity !== null) {
+        orderQty = explicitOrderQuantity;
+      } else if (gameState.selectedMode === 'explore') {
+        orderQty = generateExplorationOrderQuantity(
+          gameState.selectedExploreLevel,
+          gameState.lastExploreOrderQuantity
+        );
+      } else {
+        orderQty = generateRandomOrderQuantity();
+      }
+
+      if (gameState.selectedMode === 'explore') {
+        gameState.lastExploreOrderQuantity = orderQty;
+      }
 
       gameState.customerIdCounter += 1;
       gameState.currentCustomerId = gameState.customerIdCounter;
@@ -2489,6 +2927,37 @@
     }
 
     // Mode & Screen Navigation
+    function openExplorationLevelScreen() {
+      cancelPendingTransitions();
+      stopTimer();
+      closeLeaveModal();
+      closeBagZoomModal();
+      gameState.selectedMode = 'explore';
+      gameState.challengeEnded = false;
+      gameState.customerActive = false;
+      gameState.isSubmitting = false;
+      gameState.submissionFeedback = null;
+      gameState.currentScreen = 'explore_level';
+      renderExploreLevelButtons();
+      renderScreenVisibility();
+    }
+
+    function renderExploreLevelButtons() {
+      document.querySelectorAll('.explore-level-btn').forEach((btn) => {
+        const isSel = btn.getAttribute('data-explore-level') === gameState.selectedExploreLevel;
+        btn.classList.toggle('selected', isSel);
+      });
+    }
+
+    function startExplorationLevel(levelKey = 'level1', explicitOrder = null) {
+      const validKey = EXPLORATION_LEVELS[levelKey] ? levelKey : 'level1';
+      if (gameState.selectedExploreLevel !== validKey) {
+        gameState.lastExploreOrderQuantity = null;
+      }
+      gameState.selectedExploreLevel = validKey;
+      startExplorationMode(explicitOrder);
+    }
+
     function startExplorationMode(explicitOrder = null) {
       cancelPendingTransitions();
       stopTimer();
@@ -2650,10 +3119,24 @@
       }
     }
 
+    function setShowMultiplicationResult(enabled) {
+      gameState.showMultiplicationResult = Boolean(enabled);
+      const toggleEl = document.getElementById('toggle-show-mult-result');
+      const rowEl = document.getElementById('row-show-mult-result');
+      const stateEl = document.getElementById('mult-result-switch-state');
+      if (toggleEl) toggleEl.checked = gameState.showMultiplicationResult;
+      if (rowEl) rowEl.classList.toggle('is-on', gameState.showMultiplicationResult);
+      if (stateEl) stateEl.textContent = gameState.showMultiplicationResult ? 'ON' : 'OFF';
+      if (gameState.currentScreen === 'gameplay') {
+        updateControlsAndExpressionUI();
+      }
+    }
+
     // UI Render Helpers
     function renderScreenVisibility() {
       const scr = gameState.currentScreen;
       document.getElementById('screen-home').classList.toggle('hidden', scr !== 'home');
+      document.getElementById('screen-explore-level').classList.toggle('hidden', scr !== 'explore_level');
       document.getElementById('screen-difficulty').classList.toggle('hidden', scr !== 'difficulty');
       document.getElementById('screen-gameplay').classList.toggle('hidden', scr !== 'gameplay');
       document.getElementById('screen-result').classList.toggle('hidden', scr !== 'result');
@@ -2661,9 +3144,13 @@
       document.getElementById('btn-internal-home').classList.toggle('hidden', scr === 'home');
 
       const badge = document.getElementById('header-mode-badge');
-      if (scr === 'gameplay' && gameState.selectedMode === 'explore') {
+      if (scr === 'explore_level') {
         badge.className = 'mode-badge explore';
         badge.textContent = '🔍 탐색 모드';
+      } else if (scr === 'gameplay' && gameState.selectedMode === 'explore') {
+        const lv = EXPLORATION_LEVELS[gameState.selectedExploreLevel] || EXPLORATION_LEVELS.level1;
+        badge.className = 'mode-badge explore';
+        badge.textContent = `🔍 탐색 모드 · ${lv.stageLabel} (${lv.title})`;
       } else if (scr === 'difficulty' || (scr === 'gameplay' && gameState.selectedMode === 'challenge') || scr === 'result') {
         badge.className = 'mode-badge challenge';
         badge.textContent = '⏱️ 도전 모드';
@@ -2671,7 +3158,7 @@
         badge.className = 'mode-badge hidden';
       }
 
-      // Show facilitator panel on home, difficulty, and exploration/gameplay screens (never pauses timer)
+      // Show facilitator panel on home, level selection, difficulty, and gameplay screens (never pauses timer)
       document.getElementById('facilitator-panel').classList.toggle('hidden', scr === 'result');
     }
 
@@ -2679,6 +3166,17 @@
       const wrap = document.getElementById('customer-avatar-wrap');
       wrap.innerHTML = buildCustomerSvg(gameState.currentCustomerCharacter, mood);
       wrap.classList.toggle('customer-happy', mood === 'happy');
+    }
+
+    function renderExploreStatusUI() {
+      const bar = document.getElementById('explore-status-bar');
+      const isExplore = gameState.selectedMode === 'explore';
+      bar.classList.toggle('hidden', !isExplore);
+      if (!isExplore) return;
+
+      const lv = EXPLORATION_LEVELS[gameState.selectedExploreLevel] || EXPLORATION_LEVELS.level1;
+      document.getElementById('explore-current-level-label').textContent =
+        `${lv.emoji} ${lv.stageLabel}: ${lv.title}`;
     }
 
     function renderChallengeStatusUI() {
@@ -2717,6 +3215,23 @@
       document.getElementById('expr-m').textContent = isValidM ? String(gameState.validatedBagSize) : '?';
       document.getElementById('expr-l').textContent = String(gameState.bagCount);
 
+      const resultWrapEl = document.getElementById('expr-result-wrap');
+      const resultEl = document.getElementById('expr-result');
+      if (gameState.showMultiplicationResult) {
+        resultWrapEl.classList.remove('hidden');
+        if (isValidM) {
+          resultEl.textContent = String(gameState.validatedBagSize * gameState.bagCount);
+          resultEl.classList.remove('is-unknown');
+        } else {
+          resultEl.textContent = '?';
+          resultEl.classList.add('is-unknown');
+        }
+      } else {
+        resultWrapEl.classList.add('hidden');
+        resultEl.textContent = '';
+        resultEl.classList.remove('is-unknown');
+      }
+
       document.getElementById('btn-submit-order').disabled = !canInteract || !isValidM;
       document.getElementById('btn-explore-skip-customer').classList.toggle(
         'hidden',
@@ -2751,6 +3266,7 @@
       document.getElementById('customer-dialogue-text').textContent = `"${tmpl(gameState.orderQuantity)}"`;
       document.getElementById('order-quantity-display').textContent = `${gameState.orderQuantity}개`;
 
+      renderExploreStatusUI();
       renderChallengeStatusUI();
       updateControlsAndExpressionUI();
       renderBagsIncremental({ forceRebuild: forceRebuildBags });
@@ -2783,18 +3299,24 @@
     window.addEventListener('DOMContentLoaded', () => {
       bindEventListeners();
       renderDifficultyButtons();
+      renderExploreLevelButtons();
+      setShowMultiplicationResult(false);
       renderScreenVisibility();
     });
 
     // Expose read/test API on window for automated verification (no persistent storage)
     window.BungeoppangGame = {
       gameState,
+      EXPLORATION_LEVELS,
       isPrime,
       getMaximumBagSize,
       generateRandomOrderQuantity,
+      generateExplorationOrderQuantity,
       parseAndValidateBagSize,
       getCurrentExpressionString,
       evaluateOrderInternally,
+      openExplorationLevelScreen,
+      startExplorationLevel,
       startExplorationMode,
       openChallengeDifficultyScreen,
       selectDifficulty,
@@ -2808,6 +3330,7 @@
       tryAnotherMethodSameCustomer,
       loadNextExplorationCustomer,
       setBagRepresentation,
+      setShowMultiplicationResult,
       stopTimer
     };
   </script>
