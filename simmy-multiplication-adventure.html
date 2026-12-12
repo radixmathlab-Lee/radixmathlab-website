@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>심이의 모험: 구구단 갈림길 | Radix Math Lab</title>
+  <meta name="description" content="심이와 함께 숲속 모험 길을 달리며 상자를 하나씩 열어 구구단의 묶음 단위와 곱셈의 의미를 탐구하는 인터랙티브 수학 게임" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #fbf7ee;
+      --card-bg: #fffdf8;
+      --border-wood: #d6c3a5;
+      --ink-dark: #1f2937;
+      --ink-navy: #1b3b4b;
+      --ink-muted: #5b6970;
+
+      /* Mathematical color coding (Section 6) */
+      --orange-bg: #fff7ed;
+      --orange-soft: #ffedd5;
+      --orange-border: #fb923c;
+      --orange-ink: #c2410c;
+
+      --blue-bg: #eff6ff;
+      --blue-soft: #dbeafe;
+      --blue-border: #60a5fa;
+      --blue-ink: #1d4ed8;
+
+      --green-bg: #ecfdf5;
+      --green-soft: #d1fae5;
+      --green-border: #34d399;
+      --green-ink: #047857;
+
+      --amber-bg: #fffbeb;
+      --amber-border: #f59e0b;
+      --amber-ink: #92400e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      color: var(--ink-dark);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(187, 247, 208, 0.48) 0%, transparent 44%),
+        radial-gradient(circle at 88% 12%, rgba(254, 240, 138, 0.44) 0%, transparent 45%),
+        radial-gradient(circle at 50% 96%, rgba(191, 219, 254, 0.42) 0%, transparent 52%),
+        var(--bg-cream);
+      padding-bottom: 2.6rem;
+      overflow-x: hidden;
+      word-break: keep-all;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* TOP HEADER */
+    .top-header {
+      background: var(--card-bg);
+      border: 3px solid var(--border-wood);
+      border-radius: 24px;
+      padding: 0.68rem 1.15rem;
+      box-shadow: 0 8px 22px rgba(92, 68, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      min-width: 0;
+    }
+
+    .brand-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #fef3c7 0%, #dcfce7 100%);
+      border: 2.5px solid #34d399;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 4px;
+    }
+
+    .brand-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.28rem, 2.5vw, 1.72rem);
+      font-weight: 400;
+      color: var(--ink-navy);
+      line-height: 1.15;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.2rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+    }
+    .mode-pill.explore { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .mode-pill.challenge { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn,
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.46rem 0.92rem;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      min-height: 40px;
+      transition: transform 0.1s ease, background-color 0.12s ease;
+    }
+    .nav-btn:active, .back-button:active { transform: translateY(2px); }
+    .btn-home-nav {
+      background: #fffbeb;
+      color: #92400e;
+      border: 2px solid #fcd34d;
+      box-shadow: 0 3px 0 #d97706;
+    }
+    .back-button {
+      background: #ffffff;
+      color: #334155;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 #94a3b8;
+    }
+    .back-button:hover { background: #f8fafc; }
+
+    /* SHARED CARD & BUTTONS */
+    .surface-card {
+      background: var(--card-bg);
+      border: 3px solid var(--border-wood);
+      border-radius: 26px;
+      padding: 1.35rem 1.3rem;
+      box-shadow: 0 10px 26px rgba(92, 68, 42, 0.08);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 900;
+      border-radius: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      user-select: none;
+      text-decoration: none;
+      border: 2px solid transparent;
+      min-height: 44px;
+      padding: 0.52rem 1.1rem;
+      font-size: 0.94rem;
+      transition: transform 0.1s ease, filter 0.12s ease, opacity 0.14s ease;
+    }
+    .btn:active:not(:disabled) { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-soft {
+      background: #ffffff;
+      color: #334155;
+      border-color: #cbd5e1;
+      box-shadow: 0 3px 0 #94a3b8;
+    }
+    .btn-soft:hover:not(:disabled) { background: #f8fafc; }
+    .btn-green {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border-color: #047857;
+      box-shadow: 0 4px 0 #065f46;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.24rem;
+      font-weight: 400;
+      padding: 0.72rem 2rem;
+      min-height: 54px;
+    }
+    .btn-orange {
+      background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff;
+      border-color: #c2410c;
+      box-shadow: 0 4px 0 #9a3412;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.24rem;
+      font-weight: 400;
+      padding: 0.72rem 2rem;
+      min-height: 54px;
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0.3rem 0.78rem;
+      font-size: 0.84rem;
+      border-radius: 12px;
+    }
+
+    /* SCREEN 1: MAIN MENU */
+    .home-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.2rem;
+    }
+
+    .hero-banner {
+      width: 100%;
+      max-width: 840px;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(254, 249, 195, 0.75) 0%, transparent 45%),
+        linear-gradient(135deg, #ecfdf5 0%, #fef9c3 55%, #e0f2fe 100%);
+      border: 2.5px solid #a7f3d0;
+      border-radius: 24px;
+      padding: 1.15rem 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-simmy-img {
+      width: 122px;
+      height: 114px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 10px rgba(68, 52, 32, 0.18));
+      animation: simmyIdleBob 2.4s ease-in-out infinite;
+    }
+
+    @keyframes simmyIdleBob {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-6px) rotate(1.5deg); }
+    }
+
+    .hero-copy {
+      text-align: left;
+      max-width: 520px;
+    }
+
+    .hero-copy h2 {
+      margin: 0 0 0.35rem 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.38rem, 2.8vw, 1.75rem);
+      font-weight: 400;
+      color: var(--ink-navy);
+    }
+
+    .hero-copy p {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #475569;
+      line-height: 1.55;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      width: 100%;
+      max-width: 840px;
+    }
+
+    .mode-card {
+      border-radius: 24px;
+      padding: 1.35rem 1.25rem;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.95rem;
+      cursor: pointer;
+      font-family: inherit;
+      border: 3px solid transparent;
+      transition: transform 0.14s ease, box-shadow 0.16s ease;
+    }
+    .mode-card:hover { transform: translateY(-3px); }
+    .mode-card.explore-card {
+      background: linear-gradient(180deg, #f3fdf8 0%, #ecfdf5 100%);
+      border-color: #34d399;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.14);
+    }
+    .mode-card.challenge-card {
+      background: linear-gradient(180deg, #fffaf2 0%, #fff7ed 100%);
+      border-color: #fb923c;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.14);
+    }
+
+    .mode-icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+    }
+    .explore-card .mode-icon-box { background: #d1fae5; border: 2px solid #34d399; }
+    .challenge-card .mode-icon-box { background: #ffedd5; border: 2px solid #fb923c; }
+
+    .mode-card h3 {
+      margin: 0.55rem 0 0.25rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+    }
+    .explore-card h3 { color: #065f46; }
+    .challenge-card h3 { color: #9a3412; }
+
+    .mode-card p {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .mode-cta {
+      align-self: flex-start;
+      padding: 0.5rem 1.05rem;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .explore-card .mode-cta { background: #059669; box-shadow: 0 3px 0 #047857; }
+    .challenge-card .mode-cta { background: #ea580c; box-shadow: 0 3px 0 #c2410c; }
+
+    /* SCREEN 2: LEVEL & SPEED SETUP */
+    .setup-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.15rem;
+    }
+
+    .setup-heading {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.38rem, 2.7vw, 1.72rem);
+      font-weight: 400;
+      color: var(--ink-navy);
+    }
+
+    .setup-sub {
+      margin: -0.45rem 0 0;
+      font-size: 0.93rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .setup-section-block {
+      width: 100%;
+      max-width: 880px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .setup-section-label {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.12rem;
+      color: var(--ink-navy);
+      text-align: left;
+      padding-left: 0.2rem;
+    }
+
+    .option-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.8rem;
+    }
+
+    .choice-tile {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 0.95rem 0.7rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: inherit;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .choice-tile:hover { transform: translateY(-2px); border-color: #60a5fa; }
+    .choice-tile.selected-green {
+      background: linear-gradient(180deg, #f0fdf4 0%, #d1fae5 100%);
+      border-color: #059669;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+    }
+    .choice-tile.selected-orange {
+      background: linear-gradient(180deg, #fffbeb 0%, #ffedd5 100%);
+      border-color: #ea580c;
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.2);
+    }
+
+    .tile-emoji { font-size: 1.85rem; line-height: 1; }
+    .tile-badge {
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 0.12rem 0.6rem;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .choice-tile.selected-green .tile-badge { background: #a7f3d0; color: #065f46; }
+    .choice-tile.selected-orange .tile-badge { background: #fed7aa; color: #9a3412; }
+    .tile-title { font-family: 'Jua', sans-serif; font-size: 1.18rem; color: #1e293b; }
+    .tile-note { font-size: 0.78rem; font-weight: 800; color: #64748b; }
+
+    /* SCREEN 3: EXPLORATION MODE TWO-PANEL LAYOUT */
+    .explore-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+      gap: 0.95rem;
+      align-items: start;
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      border: 3px solid var(--border-wood);
+      border-radius: 26px;
+      padding: 0.95rem 1.05rem 1.05rem;
+      box-shadow: 0 10px 24px rgba(92, 68, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 0.78rem;
+    }
+
+    .panel-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.18rem;
+      color: var(--ink-navy);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .target-problem-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2.5px solid #f59e0b;
+      border-radius: 16px;
+      padding: 0.3rem 0.9rem;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: #92400e;
+    }
+
+    /* ADVENTURE SCENE (SHARED BY EXPLORATION & CHALLENGE) */
+    .adventure-viewport {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 3px solid #a7d5b5;
+      background: linear-gradient(180deg, #d6f1ff 0%, #e9f9e7 46%, #bfe4b4 100%);
+      box-shadow: inset 0 2px 12px rgba(255, 255, 255, 0.7);
+      user-select: none;
+    }
+
+    .adventure-viewport.challenge-viewport {
+      height: 440px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .adventure-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Subtle scrolling foliage & stone motion during running */
+    .scenery-motion {
+      transition: transform 0.2s linear;
+    }
+
+    .adventure-viewport.is-running .trail-dash {
+      animation: trailScroll 0.55s linear infinite;
+    }
+
+    @keyframes trailScroll {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -36; }
+    }
+
+    .target-banner-floating {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      background: rgba(255, 253, 245, 0.96);
+      border: 3px solid #f59e0b;
+      border-radius: 20px;
+      padding: 0.42rem 1.35rem;
+      box-shadow: 0 8px 18px rgba(120, 74, 34, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .target-banner-label {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #b45309;
+    }
+
+    .target-banner-expr {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: clamp(1.55rem, 3vw, 2.05rem);
+      font-weight: 900;
+      color: #1e293b;
+      letter-spacing: 0.03em;
+    }
+
+    /* Fork signposts directly on left & right pathways */
+    .fork-choices-overlay {
+      position: absolute;
+      top: 112px;
+      left: 0;
+      right: 0;
+      z-index: 7;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 8%;
+      gap: 1rem;
+      pointer-events: none;
+    }
+
+    .path-sign-btn {
+      pointer-events: auto;
+      min-width: 122px;
+      padding: 0.65rem 1.05rem 0.72rem;
+      border-radius: 20px;
+      border: 3.5px solid #92400e;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+      color: #451a03;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.12rem;
+      box-shadow: 0 6px 0 #92400e, 0 12px 20px rgba(69, 26, 3, 0.22);
+      transition: transform 0.12s ease, filter 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+      font-family: inherit;
+    }
+
+    .path-sign-btn:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.03);
+      filter: brightness(1.03);
+    }
+
+    .path-sign-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .path-sign-btn:disabled {
+      cursor: default;
+    }
+
+    .path-sign-btn.choice-correct {
+      background: linear-gradient(180deg, #d1fae5 0%, #6ee7b7 100%);
+      border-color: #047857;
+      box-shadow: 0 6px 0 #047857, 0 0 0 6px rgba(16, 185, 129, 0.3);
+      color: #064e3b;
+    }
+
+    .path-sign-btn.choice-wrong {
+      background: linear-gradient(180deg, #fef2f2 0%, #fecaca 100%);
+      border-color: #dc2626;
+      box-shadow: 0 6px 0 #b91c1c;
+      color: #7f1d1d;
+      animation: signShake 0.35s ease;
+    }
+
+    @keyframes signShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .path-dir-tag {
+      font-size: 0.78rem;
+      font-weight: 900;
+      opacity: 0.85;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .path-answer-num {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 2.05rem;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    /* Simmy Actor inside Adventure Viewport */
+    .simmy-actor {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      width: 112px;
+      height: 104px;
+      transform: translate(-50%, 0);
+      z-index: 8;
+      pointer-events: none;
+      will-change: transform, left, bottom;
+    }
+
+    .simmy-actor img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 8px rgba(45, 36, 22, 0.25));
+      display: block;
+    }
+
+    .simmy-actor.anim-idle img {
+      animation: simmyWaitBob 1.9s ease-in-out infinite;
+    }
+
+    .simmy-actor.anim-run img {
+      animation: simmyRunBounce 0.32s ease-in-out infinite;
+    }
+
+    .simmy-actor.anim-cheer img {
+      animation: simmyCheerJump 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .simmy-actor.anim-wobble img {
+      animation: signShake 0.38s ease;
+    }
+
+    .simmy-actor.anim-tumble-left img {
+      animation: simmyTumbleLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .simmy-actor.anim-tumble-right img {
+      animation: simmyTumbleRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes simmyWaitBob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.02); }
+    }
+
+    @keyframes simmyRunBounce {
+      0%, 100% { transform: translateY(0) rotate(-3.5deg) scale(1); }
+      50% { transform: translateY(-10px) rotate(3.5deg) scale(1.04); }
+    }
+
+    @keyframes simmyCheerJump {
+      0% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-18px) scale(1.12); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes simmyTumbleLeft {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      22% { transform: translate(-8px, -16px) rotate(-26deg); }
+      56% { transform: translate(-18px, 14px) rotate(-84deg); }
+      74% { transform: translate(-15px, 6px) rotate(-70deg); }
+      100% { transform: translate(-17px, 13px) rotate(-78deg); }
+    }
+
+    @keyframes simmyTumbleRight {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      22% { transform: translate(8px, -16px) rotate(26deg); }
+      56% { transform: translate(18px, 14px) rotate(84deg); }
+      74% { transform: translate(15px, 6px) rotate(70deg); }
+      100% { transform: translate(17px, 13px) rotate(78deg); }
+    }
+
+    .simmy-speech-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 126px;
+      transform: translateX(-50%);
+      z-index: 9;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2.5px solid #f59e0b;
+      border-radius: 16px;
+      padding: 0.42rem 0.9rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.04rem;
+      color: #92400e;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .simmy-speech-toast.tone-success {
+      border-color: #10b981;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .keyboard-hint-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    /* RIGHT PANEL: BOX-BASED MULTIPLICATION MANIPULATIVE */
+    .manip-instruction-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 0.5rem 0.8rem;
+    }
+
+    .manip-instruction-text {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .boxes-stage {
+      background: linear-gradient(180deg, #fffdf7 0%, #f8fafc 100%);
+      border: 2.5px dashed #cbd5e1;
+      border-radius: 20px;
+      padding: 0.8rem;
+      min-height: 210px;
+      max-height: 470px;
+      overflow-y: auto;
+    }
+
+    .boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 0.65rem;
+      align-items: stretch;
+    }
+
+    .boxes-grid.many-boxes {
+      grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+      gap: 0.52rem;
+    }
+
+    .manip-box {
+      position: relative;
+      border-radius: 18px;
+      min-height: 94px;
+      padding: 0.48rem 0.45rem 0.52rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      font-family: inherit;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+      user-select: none;
+    }
+
+    /* Closed box */
+    .manip-box.is-closed {
+      background: linear-gradient(180deg, #f3d5a5 0%, #dfa962 100%);
+      border: 3px solid #a1622a;
+      box-shadow: 0 4px 0 #854d1e;
+      color: #5c3310;
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    /* Next closed box to open (highlighted & interactive!) */
+    .manip-box.is-next {
+      opacity: 1;
+      cursor: pointer;
+      background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%);
+      border-color: #b45309;
+      box-shadow: 0 5px 0 #92400e, 0 0 0 4px rgba(245, 158, 11, 0.28);
+      animation: nextBoxPulse 1.6s ease-in-out infinite;
+    }
+    .manip-box.is-next:hover {
+      transform: translateY(-3px) scale(1.03);
+    }
+    .manip-box.is-next:active {
+      transform: translateY(2px);
+    }
+
+    @keyframes nextBoxPulse {
+      0%, 100% { box-shadow: 0 5px 0 #92400e, 0 0 0 3px rgba(245, 158, 11, 0.25); }
+      50% { box-shadow: 0 5px 0 #92400e, 0 0 0 7px rgba(245, 158, 11, 0.42); }
+    }
+
+    .box-lid-ribbon {
+      width: 100%;
+      height: 10px;
+      border-radius: 6px;
+      background: rgba(146, 64, 14, 0.24);
+      border-bottom: 2px solid rgba(146, 64, 14, 0.35);
+    }
+
+    .box-closed-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.14rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.92rem;
+    }
+
+    .box-open-cta {
+      font-size: 0.74rem;
+      font-weight: 900;
+      background: #ffffff;
+      color: #9a3412;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    /* Opened box */
+    .manip-box.is-opened {
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      border: 3px solid var(--blue-border);
+      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.12);
+      cursor: default;
+    }
+
+    .manip-box.just-opened {
+      animation: boxOpenPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes boxOpenPop {
+      0% { transform: scale(0.76) rotate(-3deg); background: #fef3c7; }
+      65% { transform: scale(1.07) rotate(1deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .box-opened-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25rem;
+    }
+
+    .box-num-chip {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--blue-ink);
+      background: var(--blue-soft);
+      padding: 0.08rem 0.42rem;
+      border-radius: 999px;
+    }
+
+    .box-qty-chip {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: var(--orange-ink);
+      background: var(--orange-soft);
+      border: 1.5px solid var(--orange-border);
+      padding: 0.06rem 0.42rem;
+      border-radius: 999px;
+    }
+
+    .box-objects-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      width: 100%;
+      flex: 1;
+      padding: 0.18rem 0.08rem;
+    }
+
+    .star-token {
+      width: 19px;
+      height: 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .star-token.compact {
+      width: 15px;
+      height: 15px;
+    }
+    .star-token svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .box-hidden-contents {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #64748b;
+      background: rgba(219, 234, 254, 0.45);
+      border: 1.5px dashed #93c5fd;
+      border-radius: 10px;
+      width: 100%;
+      padding: 0.35rem 0.25rem;
+      text-align: center;
+    }
+
+    /* DYNAMIC MATHEMATICAL EXPRESSION BOX */
+    .dynamic-math-card {
+      background: linear-gradient(135deg, #fffaf2 0%, #eff6ff 100%);
+      border: 2.5px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.48rem;
+      text-align: center;
+    }
+
+    .dynamic-placeholder-msg {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.18rem;
+      color: #64748b;
+      padding: 0.35rem 0;
+    }
+
+    .dynamic-mult-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: clamp(1.7rem, 3.2vw, 2.2rem);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .c-orange-pill {
+      color: var(--orange-ink);
+      background: var(--orange-soft);
+      border: 2.5px solid var(--orange-border);
+      padding: 0.14rem 0.62rem;
+      border-radius: 13px;
+    }
+
+    .c-blue-pill {
+      color: var(--blue-ink);
+      background: var(--blue-soft);
+      border: 2.5px solid var(--blue-border);
+      padding: 0.14rem 0.62rem;
+      border-radius: 13px;
+    }
+
+    .c-green-pill {
+      color: var(--green-ink);
+      background: var(--green-soft);
+      border: 2.5px solid var(--green-border);
+      padding: 0.14rem 0.65rem;
+      border-radius: 13px;
+    }
+
+    .dynamic-group-desc {
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .desc-orange { color: var(--orange-ink); }
+    .desc-blue { color: var(--blue-ink); }
+
+    .repeated-add-line {
+      width: 100%;
+      margin-top: 0.18rem;
+      padding-top: 0.5rem;
+      border-top: 1.5px dashed #cbd5e1;
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: clamp(1.02rem, 2vw, 1.25rem);
+      font-weight: 900;
+      color: #475569;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28rem;
+    }
+
+    .rep-term {
+      color: var(--orange-ink);
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 8px;
+      padding: 0.04rem 0.36rem;
+    }
+
+    /* CHALLENGE HUD */
+    .challenge-hud-bar {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #fff7ed 0%, #fffbeb 100%);
+      border: 2.5px solid #fb923c;
+      border-radius: 20px;
+      padding: 0.7rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .challenge-hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.26rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 900;
+    }
+    .hud-pill.score { background: #ecfdf5; border: 2px solid #34d399; color: #065f46; }
+    .hud-pill.meta { background: #ffffff; border: 2px solid #fdba74; color: #9a3412; }
+
+    .timer-text {
+      font-family: 'Nunito', 'Pretendard', sans-serif;
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: #9a3412;
+    }
+    .timer-text.urgent { color: #dc2626; }
+
+    .timer-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(251, 146, 60, 0.24);
+      overflow: hidden;
+      border: 1px solid rgba(234, 88, 12, 0.28);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #f59e0b 65%, #ef4444 100%);
+      transform-origin: left center;
+    }
+
+    /* CHALLENGE GAME OVER SCREEN */
+    .result-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1rem;
+    }
+
+    .result-heading {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.65rem, 3.2vw, 2.15rem);
+      font-weight: 400;
+      color: #9a3412;
+    }
+
+    .result-reason {
+      background: #fff7ed;
+      border: 2px solid #fdba74;
+      color: #9a3412;
+      border-radius: 16px;
+      padding: 0.62rem 1.15rem;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .result-score-box {
+      background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 3px solid #10b981;
+      border-radius: 24px;
+      padding: 1.1rem 2.2rem;
+      min-width: min(300px, 100%);
+    }
+
+    .result-score-label { font-size: 0.94rem; font-weight: 900; color: #065f46; }
+    .result-score-num { font-family: 'Jua', sans-serif; font-size: 3rem; color: #047857; line-height: 1.12; }
+
+    .result-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    /* FACILITATOR SETTINGS PANEL (Section 12) */
+    .facilitator-card {
+      background: #1e293b;
+      border: 2.5px solid #334155;
+      border-radius: 20px;
+      padding: 0.72rem 1.05rem;
+      color: #f8fafc;
+    }
+
+    .facilitator-toggle-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.15rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      cursor: pointer;
+      font-family: inherit;
+      color: #f8fafc;
+    }
+
+    .facilitator-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .facilitator-indicator {
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .facilitator-body {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1.5px dashed #475569;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .fac-toggles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .fac-toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 15px;
+      padding: 0.65rem 0.82rem;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .fac-toggle-item:hover { border-color: #93c5fd; }
+    .fac-toggle-item.is-on {
+      background: #172554;
+      border-color: #38bdf8;
+    }
+
+    .fac-item-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.14rem;
+      text-align: left;
+    }
+    .fac-item-title { font-size: 0.9rem; font-weight: 900; color: #ffffff; }
+    .fac-item-desc { font-size: 0.74rem; font-weight: 700; color: #cbd5e1; line-height: 1.35; }
+
+    .fac-switch {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: #334155;
+      border: 2px solid #64748b;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .fac-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      transition: transform 0.16s ease;
+    }
+    .fac-switch:checked {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+    .fac-switch:checked::after {
+      transform: translateX(20px);
+      background: #ffffff;
+    }
+
+    .fac-group-block {
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 16px;
+      padding: 0.72rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .fac-radio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    .fac-radio-btn {
+      background: #1e293b;
+      border: 2px solid #475569;
+      border-radius: 12px;
+      padding: 0.55rem 0.65rem;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 900;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .fac-radio-btn:hover { border-color: #93c5fd; }
+    .fac-radio-btn.selected {
+      background: #172554;
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid #0f766e;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 960px) {
+      .explore-grid { grid-template-columns: 1fr; }
+      .option-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .app-shell { padding: 0.55rem 0.65rem 1.2rem; gap: 0.7rem; }
+      .mode-grid, .fac-toggles-grid, .fac-radio-grid { grid-template-columns: 1fr; }
+      .surface-card, .panel-card { padding: 0.85rem 0.85rem; border-radius: 20px; }
+      .adventure-viewport { height: 355px; }
+      .adventure-viewport.challenge-viewport { height: 375px; }
+      .fork-choices-overlay { top: 96px; padding: 0 4%; gap: 0.6rem; }
+      .path-sign-btn { min-width: 102px; padding: 0.52rem 0.75rem; }
+      .path-answer-num { font-size: 1.7rem; }
+      .simmy-actor { width: 92px; height: 86px; }
+      .simmy-speech-toast { bottom: 106px; font-size: 0.94rem; }
+      .boxes-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 0.48rem; }
+      .boxes-grid.many-boxes { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+      .manip-box { min-height: 82px; padding: 0.38rem 0.36rem; }
+      .hero-copy { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- PERMANENT TOP HEADER -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-avatar" aria-hidden="true">
+          <img src="./simmy-character.webp" onerror="this.onerror=null;this.src='./simmy-character.png';" data-simmy-img alt="" />
+        </div>
+        <div class="title-row">
+          <h1 class="app-title">심이의 모험: 구구단 갈림길</h1>
+          <span id="header-mode-pill" class="mode-pill hidden"></span>
+        </div>
+      </div>
+
+      <nav class="header-nav" aria-label="화면 이동">
+        <button type="button" id="btn-internal-home" class="nav-btn btn-home-nav hidden" onclick="goToHomeScreen()">
+          <span>🏠</span><span>처음 화면</span>
+        </button>
+        <a href="index.html" id="btn-back-home" class="back-button" onclick="stopChallengeTimer()">← 돌아가기</a>
+      </nav>
+    </header>
+
+    <!-- SCREEN 1: MAIN MENU -->
+    <section id="screen-home" class="surface-card home-layout" aria-label="게임 모드 선택">
+      <div class="hero-banner">
+        <img
+          src="./simmy-character.webp"
+          onerror="this.onerror=null;this.src='./simmy-character.png';"
+          data-simmy-img
+          alt="심이 캐릭터"
+          class="hero-simmy-img"
+        />
+        <div class="hero-copy">
+          <h2>심이와 함께 구구단 갈림길을 모험해 볼까?</h2>
+          <p>
+            마법 숲속 갈림길마다 구구단 표지판이 나타나! 상자를 하나씩 열어 보며 같은 묶음이 어떻게 커지는지 살펴보고, 심이가 갈 올바른 길을 골라 봐!
+          </p>
+        </div>
+      </div>
+
+      <div class="mode-grid">
+        <button type="button" id="btn-mode-explore" class="mode-card explore-card" onclick="openSetupScreen('explore')">
+          <div>
+            <div class="mode-icon-box" aria-hidden="true">🔍</div>
+            <h3>탐색 모드</h3>
+            <p>시간 제한 없이 상자를 하나씩 열어 보며 구구단의 의미를 탐색해요!</p>
+          </div>
+          <span class="mode-cta">탐색 시작하기 →</span>
+        </button>
+
+        <button type="button" id="btn-mode-challenge" class="mode-card challenge-card" onclick="openSetupScreen('challenge')">
+          <div>
+            <div class="mode-icon-box" aria-hidden="true">🔥</div>
+            <h3>도전 모드</h3>
+            <p>심이와 함께 달리면서 올바른 길을 선택해 봐요!</p>
+          </div>
+          <span class="mode-cta">도전 시작하기 →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: MULTIPLICATION LEVEL (& CHALLENGE SPEED) SELECTION -->
+    <section id="screen-setup" class="surface-card setup-layout hidden" aria-label="단계 및 속도 선택">
+      <h2 id="setup-heading" class="setup-heading">어떤 구구단 범위로 모험해 볼까?</h2>
+      <p id="setup-sub" class="setup-sub">원하는 단계를 자유롭게 골라 바로 시작할 수 있어요!</p>
+
+      <div class="setup-section-block">
+        <div class="setup-section-label">📚 1. 구구단 단계 선택</div>
+        <div class="option-grid-4" id="level-options-grid" role="radiogroup" aria-label="구구단 단계">
+          <button type="button" class="choice-tile" data-level="level1" onclick="selectLevel('level1')">
+            <span class="tile-badge">1단계</span>
+            <span class="tile-emoji" aria-hidden="true">🌱</span>
+            <span class="tile-title">2~5단</span>
+            <span class="tile-note">2~5 × 2~9</span>
+          </button>
+          <button type="button" class="choice-tile" data-level="level2" onclick="selectLevel('level2')">
+            <span class="tile-badge">2단계</span>
+            <span class="tile-emoji" aria-hidden="true">🌿</span>
+            <span class="tile-title">4~9단</span>
+            <span class="tile-note">4~9 × 2~9</span>
+          </button>
+          <button type="button" class="choice-tile" data-level="level3" onclick="selectLevel('level3')">
+            <span class="tile-badge">3단계</span>
+            <span class="tile-emoji" aria-hidden="true">🌳</span>
+            <span class="tile-title">7~13단</span>
+            <span class="tile-note">7~13 × 2~9</span>
+          </button>
+          <button type="button" class="choice-tile" data-level="level4" onclick="selectLevel('level4')">
+            <span class="tile-badge">4단계</span>
+            <span class="tile-emoji" aria-hidden="true">🌈</span>
+            <span class="tile-title">전체 구구단</span>
+            <span class="tile-note">2~13 × 2~9</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="challenge-speed-block" class="setup-section-block hidden">
+        <div class="setup-section-label">⏱️ 2. 달리기 속도 선택</div>
+        <div class="option-grid-4" id="speed-options-grid" role="radiogroup" aria-label="도전 속도">
+          <button type="button" class="choice-tile" data-speed="relaxed" onclick="selectSpeed('relaxed')">
+            <span class="tile-emoji" aria-hidden="true">🐢</span>
+            <span class="tile-title">여유롭게</span>
+            <span class="tile-badge">15초</span>
+          </button>
+          <button type="button" class="choice-tile" data-speed="normal" onclick="selectSpeed('normal')">
+            <span class="tile-emoji" aria-hidden="true">🚶</span>
+            <span class="tile-title">보통</span>
+            <span class="tile-badge">10초</span>
+          </button>
+          <button type="button" class="choice-tile" data-speed="fast" onclick="selectSpeed('fast')">
+            <span class="tile-emoji" aria-hidden="true">🏃</span>
+            <span class="tile-title">빠르게</span>
+            <span class="tile-badge">5초</span>
+          </button>
+          <button type="button" class="choice-tile" data-speed="very_fast" onclick="selectSpeed('very_fast')">
+            <span class="tile-emoji" aria-hidden="true">⚡</span>
+            <span class="tile-title">아주 빠르게</span>
+            <span class="tile-badge">3초</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap; justify-content:center; margin-top:0.2rem;">
+        <button type="button" id="btn-start-game" class="btn btn-green" onclick="startSelectedMode()">모험 출발! →</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: EXPLORATION MODE (LEFT: ADVENTURE, RIGHT: MANIPULATIVE) -->
+    <main id="screen-explore" class="explore-grid hidden" aria-label="탐색 모드 활동">
+      <!-- LEFT PANEL: 심이의 모험 -->
+      <section class="panel-card" aria-label="심이의 모험">
+        <div class="panel-header-row">
+          <span class="panel-title">🌲 심이의 모험</span>
+          <button type="button" id="btn-explore-change-level" class="btn btn-soft btn-sm" onclick="openSetupScreen('explore')">📚 단계 바꾸기</button>
+        </div>
+
+        <div id="explore-viewport" class="adventure-viewport">
+          <svg class="adventure-bg-svg" viewBox="0 0 560 410" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="skyG1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c9ecff" />
+                <stop offset="55%" stop-color="#eaf9df" />
+                <stop offset="100%" stop-color="#c6e8b5" />
+              </linearGradient>
+              <linearGradient id="pathG1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f3dfba" />
+                <stop offset="100%" stop-color="#e3c089" />
+              </linearGradient>
+              <radialGradient id="sunGlow1" cx="50%" cy="18%" r="48%">
+                <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.9" />
+                <stop offset="100%" stop-color="#fef9c3" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="560" height="410" fill="url(#skyG1)" />
+            <rect width="560" height="220" fill="url(#sunGlow1)" />
+            <!-- Watercolor soft mountains -->
+            <path d="M-20 190 Q95 100 215 168 Q330 92 455 156 Q520 124 590 185 L590 250 L-20 250 Z" fill="#a7d7c5" opacity="0.62" />
+            <path d="M-10 215 Q130 140 275 195 Q410 135 580 205 L580 410 L-10 410 Z" fill="#b7e2a8" />
+            <!-- Soft meadow hills -->
+            <ellipse cx="90" cy="310" rx="180" ry="95" fill="#9fd68d" opacity="0.7" />
+            <ellipse cx="475" cy="315" rx="185" ry="98" fill="#9fd68d" opacity="0.7" />
+            <!-- Y-Shaped Forking Adventure Pathway -->
+            <path d="M235 410 C242 330 248 282 232 246 L90 138 L158 122 L280 218 L402 122 L470 138 L328 246 C312 282 318 330 325 410 Z" fill="url(#pathG1)" stroke="#caa26b" stroke-width="4" stroke-linejoin="round" />
+            <!-- Dashed trail stepping stones -->
+            <path class="trail-dash" d="M280 402 L280 252" stroke="#fff7e6" stroke-width="5" stroke-dasharray="10 12" stroke-linecap="round" opacity="0.8" />
+            <path class="trail-dash" d="M266 236 L130 136" stroke="#fff7e6" stroke-width="4" stroke-dasharray="8 10" stroke-linecap="round" opacity="0.75" />
+            <path class="trail-dash" d="M294 236 L430 136" stroke="#fff7e6" stroke-width="4" stroke-dasharray="8 10" stroke-linecap="round" opacity="0.75" />
+            <!-- Decorative watercolor forest trees -->
+            <g opacity="0.92">
+              <rect x="44" y="218" width="12" height="36" rx="4" fill="#8b5a2b" />
+              <circle cx="50" cy="198" r="30" fill="#5fb47d" />
+              <circle cx="34" cy="212" r="22" fill="#4da36c" />
+              <circle cx="68" cy="210" r="22" fill="#6ec289" />
+
+              <rect x="498" y="214" width="12" height="38" rx="4" fill="#8b5a2b" />
+              <circle cx="504" cy="192" r="31" fill="#5fb47d" />
+              <circle cx="486" cy="208" r="22" fill="#4da36c" />
+              <circle cx="522" cy="208" r="21" fill="#6ec289" />
+
+              <rect x="274" y="138" width="10" height="24" rx="3" fill="#8b5a2b" />
+              <circle cx="279" cy="126" r="21" fill="#58ae76" />
+              <circle cx="266" cy="134" r="15" fill="#6ec289" />
+              <circle cx="292" cy="134" r="15" fill="#4da36c" />
+            </g>
+            <!-- Little meadow flowers -->
+            <circle cx="140" cy="340" r="4.5" fill="#fde047" />
+            <circle cx="155" cy="356" r="3.5" fill="#fda4af" />
+            <circle cx="425" cy="332" r="4.5" fill="#fde047" />
+            <circle cx="408" cy="355" r="3.5" fill="#93c5fd" />
+          </svg>
+
+          <!-- Target Multiplication Problem (Unchanged original a × b) -->
+          <div class="target-banner-floating" aria-label="목표 구구단 문제">
+            <span class="target-banner-label">목표</span>
+            <span id="explore-target-expr" class="target-banner-expr">4 × 5</span>
+          </div>
+
+          <!-- Two Fork Answer Buttons -->
+          <div class="fork-choices-overlay">
+            <button type="button" id="btn-explore-left" class="path-sign-btn" onclick="chooseExploreDirection('left')">
+              <span class="path-dir-tag">⬅️ 왼쪽 길</span>
+              <span id="explore-left-val" class="path-answer-num">16</span>
+            </button>
+            <button type="button" id="btn-explore-right" class="path-sign-btn" onclick="chooseExploreDirection('right')">
+              <span class="path-dir-tag">오른쪽 길 ➡️</span>
+              <span id="explore-right-val" class="path-answer-num">20</span>
+            </button>
+          </div>
+
+          <div id="explore-simmy-toast" class="simmy-speech-toast hidden" role="status" aria-live="polite"></div>
+
+          <div id="explore-simmy-actor" class="simmy-actor anim-idle">
+            <img src="./simmy-character.webp" onerror="this.onerror=null;this.src='./simmy-character.png';" data-simmy-img alt="모험하는 심이" />
+          </div>
+        </div>
+
+        <div class="keyboard-hint-row">
+          <span>💡 상자를 다 열지 않아도 언제든 길을 선택할 수 있어요!</span>
+          <span>⌨️ 키보드 ← / → 방향키 지원</span>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: 구구단 탐색 도구 -->
+      <section class="panel-card" aria-label="구구단 탐색 도구">
+        <div class="panel-header-row">
+          <span class="panel-title">📦 구구단 탐색 도구</span>
+          <span id="manip-target-pill" class="target-problem-pill">4 × 5</span>
+        </div>
+
+        <div class="manip-instruction-row">
+          <span id="manip-status-hint" class="manip-instruction-text">닫힌 상자를 하나씩 눌러 차례대로 열어 봐!</span>
+          <button type="button" id="btn-reclose-boxes" class="btn btn-soft btn-sm" onclick="recloseAllBoxes()">🔄 처음부터 다시 열기</button>
+        </div>
+
+        <div class="boxes-stage">
+          <div id="manip-boxes-grid" class="boxes-grid" aria-label="곱셈 탐색 상자 목록"></div>
+        </div>
+
+        <div id="dynamic-math-card" class="dynamic-math-card" aria-live="polite">
+          <!-- Populated dynamically by renderManipulativeExpression() -->
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 4: CHALLENGE MODE (PURE RUNNING GAME — NO MANIPULATIVE) -->
+    <main id="screen-challenge" class="surface-card hidden" style="display:flex; flex-direction:column; gap:0.85rem;" aria-label="도전 모드 활동">
+      <div class="challenge-hud-bar">
+        <div class="challenge-hud-top">
+          <div class="hud-pills">
+            <span class="hud-pill score">🏆 <span id="challenge-score-text">성공한 갈림길: 0개</span></span>
+            <span id="challenge-meta-pill" class="hud-pill meta">2단계 (4~9단) · 보통 (10초)</span>
+          </div>
+          <div id="challenge-timer-text" class="timer-text">⏳ 10.0초</div>
+        </div>
+        <div class="timer-track" aria-hidden="true">
+          <div id="challenge-timer-fill" class="timer-fill"></div>
+        </div>
+      </div>
+
+      <div id="challenge-viewport" class="adventure-viewport challenge-viewport is-running">
+        <svg class="adventure-bg-svg" viewBox="0 0 680 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="skyG2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fde68a" />
+              <stop offset="48%" stop-color="#e0f2fe" />
+              <stop offset="100%" stop-color="#bbf7d0" />
+            </linearGradient>
+            <linearGradient id="pathG2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f3dfba" />
+              <stop offset="100%" stop-color="#dfa965" />
+            </linearGradient>
+          </defs>
+          <rect width="680" height="440" fill="url(#skyG2)" />
+          <path d="M-20 198 Q125 96 270 165 Q410 85 555 155 Q625 125 700 185 L700 260 L-20 260 Z" fill="#99d5c0" opacity="0.62" />
+          <path d="M-10 225 Q160 150 340 202 Q510 145 700 212 L700 440 L-10 440 Z" fill="#b3e1a4" />
+          <ellipse cx="110" cy="340" rx="210" ry="105" fill="#95d283" opacity="0.7" />
+          <ellipse cx="570" cy="345" rx="210" ry="105" fill="#95d283" opacity="0.7" />
+          <path d="M290 440 C298 345 304 295 286 254 L120 138 L195 122 L340 224 L485 122 L560 138 L394 254 C376 295 382 345 390 440 Z" fill="url(#pathG2)" stroke="#c79b60" stroke-width="4" stroke-linejoin="round" />
+          <path class="trail-dash" d="M340 432 L340 258" stroke="#fff7e6" stroke-width="5" stroke-dasharray="10 12" stroke-linecap="round" opacity="0.82" />
+          <path class="trail-dash" d="M324 242 L162 136" stroke="#fff7e6" stroke-width="4" stroke-dasharray="8 10" stroke-linecap="round" opacity="0.78" />
+          <path class="trail-dash" d="M356 242 L518 136" stroke="#fff7e6" stroke-width="4" stroke-dasharray="8 10" stroke-linecap="round" opacity="0.78" />
+          <g opacity="0.92">
+            <rect x="52" y="228" width="14" height="40" rx="4" fill="#8b5a2b" />
+            <circle cx="59" cy="206" r="34" fill="#52aa72" />
+            <circle cx="40" cy="222" r="24" fill="#419660" />
+            <circle cx="80" cy="222" r="24" fill="#68be86" />
+
+            <rect x="612" y="226" width="14" height="40" rx="4" fill="#8b5a2b" />
+            <circle cx="619" cy="204" r="34" fill="#52aa72" />
+            <circle cx="598" cy="220" r="24" fill="#419660" />
+            <circle cx="638" cy="220" r="24" fill="#68be86" />
+
+            <rect x="334" y="142" width="12" height="26" rx="4" fill="#8b5a2b" />
+            <circle cx="340" cy="128" r="23" fill="#58ae76" />
+          </g>
+        </svg>
+
+        <div class="target-banner-floating" aria-label="도전 구구단 문제">
+          <span class="target-banner-label">문제</span>
+          <span id="challenge-target-expr" class="target-banner-expr">6 × 7</span>
+        </div>
+
+        <div class="fork-choices-overlay">
+          <button type="button" id="btn-challenge-left" class="path-sign-btn" onclick="chooseChallengeDirection('left')">
+            <span class="path-dir-tag">⬅️ 왼쪽 길</span>
+            <span id="challenge-left-val" class="path-answer-num">42</span>
+          </button>
+          <button type="button" id="btn-challenge-right" class="path-sign-btn" onclick="chooseChallengeDirection('right')">
+            <span class="path-dir-tag">오른쪽 길 ➡️</span>
+            <span id="challenge-right-val" class="path-answer-num">48</span>
+          </button>
+        </div>
+
+        <div id="challenge-simmy-toast" class="simmy-speech-toast hidden" role="status" aria-live="polite"></div>
+
+        <div id="challenge-simmy-actor" class="simmy-actor anim-run">
+          <img src="./simmy-character.webp" onerror="this.onerror=null;this.src='./simmy-character.png';" data-simmy-img alt="달리는 심이" />
+        </div>
+      </div>
+
+      <div class="keyboard-hint-row" style="max-width:820px; width:100%; margin:0 auto;">
+        <span>🔥 갈림길에 도착하기 전에 올바른 답의 길을 선택해 봐!</span>
+        <span>⌨️ 키보드 ← / → 방향키 지원</span>
+      </div>
+    </main>
+
+    <!-- SCREEN 5: CHALLENGE RESULT (GAME OVER) -->
+    <section id="screen-result" class="surface-card result-layout hidden" aria-label="도전 결과">
+      <img
+        src="./simmy-character.webp"
+        onerror="this.onerror=null;this.src='./simmy-character.png';"
+        data-simmy-img
+        alt="심이"
+        style="width:106px; height:98px; object-fit:contain;"
+      />
+      <h2 class="result-heading">도전 모험 끝!</h2>
+      <div id="result-reason-box" class="result-reason">아쉽지만 다른 길을 골랐어!</div>
+
+      <div class="result-score-box">
+        <div class="result-score-label">성공적으로 통과한 갈림길</div>
+        <div id="result-score-num" class="result-score-num">0개</div>
+      </div>
+
+      <div id="result-meta-text" style="font-size:0.94rem; font-weight:900; color:#475569;"></div>
+
+      <div class="result-actions">
+        <button type="button" id="btn-result-retry" class="btn btn-orange" style="font-size:1.02rem; min-height:48px; padding:0.62rem 1.35rem;" onclick="startChallengeGameplay()">🔥 다시 도전하기</button>
+        <button type="button" id="btn-result-setup" class="btn btn-soft" onclick="openSetupScreen('challenge')">⚙️ 단계·속도 바꾸기</button>
+        <button type="button" id="btn-result-home" class="btn btn-home-nav" onclick="goToHomeScreen()">🏠 처음 화면</button>
+        <a href="index.html" class="back-button">← 돌아가기</a>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE FACILITATOR SETTINGS PANEL (Section 12 — Exploration Mode supports) -->
+    <section id="facilitator-panel" class="facilitator-card" aria-label="진행자 설정">
+      <button type="button" id="btn-toggle-facilitator" class="facilitator-toggle-btn" onclick="toggleFacilitatorPanel()">
+        <span class="facilitator-title"><span>⚙️</span><span>진행자 설정</span></span>
+        <span id="facilitator-indicator" class="facilitator-indicator">펼치기 ▼</span>
+      </button>
+
+      <div id="facilitator-body" class="facilitator-body hidden">
+        <div class="fac-toggles-grid">
+          <label class="fac-toggle-item is-on" id="fac-row-objects" for="chk-show-objects">
+            <span class="fac-item-copy">
+              <span class="fac-item-title">⭐ 상자 속 물체 보이기</span>
+              <span class="fac-item-desc">열린 상자 안의 물체를 하나씩 보여줘요. (기본: 켜짐)</span>
+            </span>
+            <input type="checkbox" id="chk-show-objects" class="fac-switch" checked onchange="syncFacilitatorToggles()" />
+          </label>
+
+          <label class="fac-toggle-item" id="fac-row-box-num" for="chk-show-box-num">
+            <span class="fac-item-copy">
+              <span class="fac-item-title">🔢 상자당 개수 숫자로 보이기</span>
+              <span class="fac-item-desc">열린 상자마다 개수(예: 4개)를 숫자로 표시해요. (기본: 꺼짐)</span>
+            </span>
+            <input type="checkbox" id="chk-show-box-num" class="fac-switch" onchange="syncFacilitatorToggles()" />
+          </label>
+
+          <label class="fac-toggle-item" id="fac-row-repeated" for="chk-show-repeated">
+            <span class="fac-item-copy">
+              <span class="fac-item-title">➕ 반복 덧셈식 보이기</span>
+              <span class="fac-item-desc">곱셈식 아래에 반복 덧셈식(예: 4 + 4 + 4)을 함께 보여줘요. (기본: 꺼짐)</span>
+            </span>
+            <input type="checkbox" id="chk-show-repeated" class="fac-switch" onchange="syncFacilitatorToggles()" />
+          </label>
+
+          <label class="fac-toggle-item" id="fac-row-result" for="chk-show-result">
+            <span class="fac-item-copy">
+              <span class="fac-item-title">🧮 계산 결과 보이기</span>
+              <span class="fac-item-desc">지금까지 연 상자들의 합계(예: = 12)를 함께 보여줘요. (기본: 꺼짐)</span>
+            </span>
+            <input type="checkbox" id="chk-show-result" class="fac-switch" onchange="syncFacilitatorToggles()" />
+          </label>
+        </div>
+
+        <div class="fac-group-block">
+          <span class="fac-item-title">🧩 묶음 구성 방식 <span style="font-weight:700; font-size:0.76rem; color:#94a3b8;">(다음 새 문제부터 적용)</span></span>
+          <div class="fac-radio-grid" role="radiogroup" aria-label="묶음 구성 방식">
+            <button type="button" class="fac-radio-btn selected" data-grouping="random" onclick="setGroupingMode('random')">🎲 무작위 구성 (기본)</button>
+            <button type="button" class="fac-radio-btn" data-grouping="first_per_box" onclick="setGroupingMode('first_per_box')">첫 번째 수를 상자당 개수로</button>
+            <button type="button" class="fac-radio-btn" data-grouping="second_per_box" onclick="setGroupingMode('second_per_box')">두 번째 수를 상자당 개수로</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const LEVELS = {
+      level1: { key: 'level1', label: '1단계', title: '2~5단', minA: 2, maxA: 5, minB: 2, maxB: 9 },
+      level2: { key: 'level2', label: '2단계', title: '4~9단', minA: 4, maxA: 9, minB: 2, maxB: 9 },
+      level3: { key: 'level3', label: '3단계', title: '7~13단', minA: 7, maxA: 13, minB: 2, maxB: 9 },
+      level4: { key: 'level4', label: '4단계', title: '전체 구구단 (2~13단)', minA: 2, maxA: 13, minB: 2, maxB: 9 }
+    };
+
+    const SPEEDS = {
+      relaxed: { key: 'relaxed', label: '여유롭게', emoji: '🐢', seconds: 15, ms: 15000 },
+      normal: { key: 'normal', label: '보통', emoji: '🚶', seconds: 10, ms: 10000 },
+      fast: { key: 'fast', label: '빠르게', emoji: '🏃', seconds: 5, ms: 5000 },
+      very_fast: { key: 'very_fast', label: '아주 빠르게', emoji: '⚡', seconds: 3, ms: 3000 }
+    };
+
+    const STAR_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 16.95 6.3 19.96l1.09-6.35-4.62-4.5 6.38-.93L12 2.4z" fill="#fbbf24" stroke="#b45309" stroke-width="1.7" stroke-linejoin="round"/></svg>`;
+
+    // Runtime-only state (no localStorage / sessionStorage / cookies)
+    const appState = {
+      screen: 'home', // 'home' | 'setup' | 'explore' | 'challenge' | 'result'
+      mode: 'explore', // 'explore' | 'challenge'
+      selectedLevel: 'level1',
+      selectedSpeed: 'normal',
+
+      // Current problem
+      lastProblemKey: null,
+      targetA: 4,
+      targetB: 5,
+      correctAnswer: 20,
+      leftChoice: 16,
+      rightChoice: 20,
+      correctSide: 'right',
+
+      // Exploration manipulative state (fixed for the lifetime of the current problem)
+      objectsPerBox: 4,
+      totalBoxes: 5,
+      groupingStructure: 'A', // 'A' (a per box, b boxes) | 'B' (b per box, a boxes)
+      openedBoxes: 0,
+      lastOpenedIndex: -1,
+
+      // Interaction lock during animations
+      inputLocked: false,
+      animTimeoutIds: [],
+
+      // Challenge mode runtime
+      challengeScore: 0,
+      challengeRunning: false,
+      challengeDeadline: null,
+      challengeStartMs: null,
+      challengeRafId: null,
+      challengeTimeoutId: null,
+      challengeEndReason: null,
+
+      // Facilitator settings (Section 12 defaults; reset on reload)
+      facilitatorOpen: false,
+      settings: {
+        showBoxObjects: true,
+        showBoxNumber: false,
+        showRepeatedAddition: false,
+        showCalculationResult: false,
+        groupingMode: 'random' // 'random' | 'first_per_box' | 'second_per_box'
+      }
+    };
+
+    // =========================================================================
+    // MATHEMATICAL PROBLEM & DISTRACTOR GENERATORS (Sections 3, 5, 10)
+    // =========================================================================
+    function generateProblem(levelKey = appState.selectedLevel, prevKey = appState.lastProblemKey, explicitPair = null) {
+      const lv = LEVELS[levelKey] || LEVELS.level1;
+      let a, b;
+
+      if (explicitPair && Number.isInteger(explicitPair.a) && Number.isInteger(explicitPair.b)) {
+        a = explicitPair.a;
+        b = explicitPair.b;
+      } else {
+        const candidates = [];
+        for (let fa = lv.minA; fa <= lv.maxA; fa++) {
+          for (let fb = lv.minB; fb <= lv.maxB; fb++) {
+            const key = `${fa}x${fb}`;
+            if (key !== prevKey) candidates.push({ a: fa, b: fb });
+          }
+        }
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        a = pick.a;
+        b = pick.b;
+      }
+
+      const correct = a * b;
+      const distractor = generateMeaningfulDistractor(a, b, correct);
+      const correctOnLeft = Math.random() < 0.5;
+
+      // Determine grouping structure ONCE per problem according to Section 5 & 12E
+      const gm = appState.settings.groupingMode;
+      let structure = 'A';
+      if (gm === 'first_per_box') {
+        structure = 'A';
+      } else if (gm === 'second_per_box') {
+        structure = 'B';
+      } else {
+        structure = Math.random() < 0.5 ? 'A' : 'B';
+      }
+
+      const objectsPerBox = structure === 'A' ? a : b;
+      const totalBoxes = structure === 'A' ? b : a;
+
+      return {
+        a,
+        b,
+        key: `${a}x${b}`,
+        correct,
+        distractor,
+        leftChoice: correctOnLeft ? correct : distractor,
+        rightChoice: correctOnLeft ? distractor : correct,
+        correctSide: correctOnLeft ? 'left' : 'right',
+        structure,
+        objectsPerBox,
+        totalBoxes
+      };
+    }
+
+    function generateMeaningfulDistractor(a, b, correct) {
+      const rawPool = [
+        a * (b - 1),
+        a * (b + 1),
+        (a - 1) * b,
+        (a + 1) * b,
+        a + b
+      ];
+      const valid = Array.from(
+        new Set(rawPool.filter((v) => Number.isInteger(v) && v > 0 && v !== correct))
+      );
+      if (valid.length === 0) {
+        return correct + a;
+      }
+      return valid[Math.floor(Math.random() * valid.length)];
+    }
+
+    // =========================================================================
+    // TIMER & ANIMATION CLEANUP
+    // =========================================================================
+    function clearAnimTimeouts() {
+      appState.animTimeoutIds.forEach((id) => clearTimeout(id));
+      appState.animTimeoutIds = [];
+    }
+
+    function scheduleAnimTimeout(fn, ms) {
+      const id = setTimeout(() => {
+        appState.animTimeoutIds = appState.animTimeoutIds.filter((x) => x !== id);
+        fn();
+      }, ms);
+      appState.animTimeoutIds.push(id);
+      return id;
+    }
+
+    function stopChallengeTimer() {
+      if (appState.challengeRafId !== null) {
+        cancelAnimationFrame(appState.challengeRafId);
+        appState.challengeRafId = null;
+      }
+      if (appState.challengeTimeoutId !== null) {
+        clearTimeout(appState.challengeTimeoutId);
+        appState.challengeTimeoutId = null;
+      }
+      appState.challengeRunning = false;
+      appState.challengeDeadline = null;
+      appState.challengeStartMs = null;
+    }
+
+    // =========================================================================
+    // NAVIGATION & MODE STARTUP
+    // =========================================================================
+    function goToHomeScreen() {
+      clearAnimTimeouts();
+      stopChallengeTimer();
+      appState.inputLocked = false;
+      appState.screen = 'home';
+      renderScreenVisibility();
+    }
+
+    function openSetupScreen(mode) {
+      clearAnimTimeouts();
+      stopChallengeTimer();
+      appState.inputLocked = false;
+      appState.mode = mode === 'challenge' ? 'challenge' : 'explore';
+      appState.screen = 'setup';
+      renderSetupUI();
+      renderScreenVisibility();
+    }
+
+    function selectLevel(levelKey) {
+      if (!LEVELS[levelKey]) return;
+      appState.selectedLevel = levelKey;
+      renderSetupUI();
+    }
+
+    function selectSpeed(speedKey) {
+      if (!SPEEDS[speedKey]) return;
+      appState.selectedSpeed = speedKey;
+      renderSetupUI();
+    }
+
+    function startSelectedMode() {
+      if (appState.mode === 'challenge') {
+        startChallengeGameplay();
+      } else {
+        startExplorationGameplay();
+      }
+    }
+
+    function startExplorationGameplay(explicitPair = null) {
+      clearAnimTimeouts();
+      stopChallengeTimer();
+      appState.mode = 'explore';
+      appState.screen = 'explore';
+      appState.lastProblemKey = null;
+      renderScreenVisibility();
+      loadNextExplorationProblem(explicitPair);
+    }
+
+    function startChallengeGameplay(explicitPair = null) {
+      clearAnimTimeouts();
+      stopChallengeTimer();
+      appState.mode = 'challenge';
+      appState.screen = 'challenge';
+      appState.challengeScore = 0;
+      appState.challengeEndReason = null;
+      appState.lastProblemKey = null;
+      renderScreenVisibility();
+      loadNextChallengeProblem(explicitPair);
+    }
+
+    // =========================================================================
+    // EXPLORATION MODE FLOW (Sections 4–10)
+    // =========================================================================
+    function loadNextExplorationProblem(explicitPair = null) {
+      clearAnimTimeouts();
+      const prob = generateProblem(appState.selectedLevel, appState.lastProblemKey, explicitPair);
+      appState.lastProblemKey = prob.key;
+      appState.targetA = prob.a;
+      appState.targetB = prob.b;
+      appState.correctAnswer = prob.correct;
+      appState.leftChoice = prob.leftChoice;
+      appState.rightChoice = prob.rightChoice;
+      appState.correctSide = prob.correctSide;
+
+      appState.objectsPerBox = prob.objectsPerBox;
+      appState.totalBoxes = prob.totalBoxes;
+      appState.groupingStructure = prob.structure;
+      appState.openedBoxes = 0;
+      appState.lastOpenedIndex = -1;
+      appState.inputLocked = false;
+
+      // Update Adventure panel
+      const targetText = `${prob.a} × ${prob.b}`;
+      document.getElementById('explore-target-expr').textContent = targetText;
+      document.getElementById('manip-target-pill').textContent = targetText;
+      document.getElementById('explore-left-val').textContent = String(prob.leftChoice);
+      document.getElementById('explore-right-val').textContent = String(prob.rightChoice);
+
+      const leftBtn = document.getElementById('btn-explore-left');
+      const rightBtn = document.getElementById('btn-explore-right');
+      leftBtn.className = 'path-sign-btn';
+      rightBtn.className = 'path-sign-btn';
+      leftBtn.disabled = false;
+      rightBtn.disabled = false;
+
+      hideToast('explore-simmy-toast');
+      animateExploreSimmyApproach();
+      renderManipulativeBoxes();
+      renderManipulativeExpression();
+    }
+
+    function animateExploreSimmyApproach() {
+      const vp = document.getElementById('explore-viewport');
+      const actor = document.getElementById('explore-simmy-actor');
+      vp.classList.add('is-running');
+      actor.className = 'simmy-actor anim-run';
+      actor.style.transition = 'none';
+      actor.style.opacity = '1';
+      actor.style.left = '50%';
+      actor.style.bottom = '-14px';
+      actor.style.transform = 'translate(-50%, 0) scale(1.06)';
+      void actor.offsetWidth;
+
+      actor.style.transition = 'bottom 0.52s ease-out, transform 0.52s ease-out';
+      actor.style.bottom = '46px';
+      actor.style.transform = 'translate(-50%, 0) scale(1)';
+
+      scheduleAnimTimeout(() => {
+        vp.classList.remove('is-running');
+        actor.className = 'simmy-actor anim-idle';
+      }, 540);
+    }
+
+    function openNextBox(boxIndex) {
+      if (appState.screen !== 'explore' || appState.inputLocked) return;
+      if (boxIndex !== appState.openedBoxes) return;
+      if (appState.openedBoxes >= appState.totalBoxes) return;
+
+      appState.openedBoxes += 1;
+      appState.lastOpenedIndex = boxIndex;
+      renderManipulativeBoxes();
+      renderManipulativeExpression();
+    }
+
+    function recloseAllBoxes() {
+      if (appState.screen !== 'explore' || appState.inputLocked) return;
+      appState.openedBoxes = 0;
+      appState.lastOpenedIndex = -1;
+      renderManipulativeBoxes();
+      renderManipulativeExpression();
+    }
+
+    function chooseExploreDirection(side) {
+      if (appState.screen !== 'explore' || appState.inputLocked) return;
+
+      const isCorrect = side === appState.correctSide;
+      const leftBtn = document.getElementById('btn-explore-left');
+      const rightBtn = document.getElementById('btn-explore-right');
+      const actor = document.getElementById('explore-simmy-actor');
+      const vp = document.getElementById('explore-viewport');
+
+      // Step 1: Neutral prompt "가볼까?!" — never reveal right/wrong before Simmy travels along the chosen path
+      appState.inputLocked = true;
+      leftBtn.disabled = true;
+      rightBtn.disabled = true;
+      showToast('explore-simmy-toast', '가볼까?!', false);
+
+      vp.classList.add('is-running');
+      actor.className = 'simmy-actor anim-run';
+      actor.style.transition = 'left 0.52s ease-in-out, bottom 0.52s ease-in-out, transform 0.52s ease-in-out';
+      actor.style.left = side === 'left' ? '24%' : '76%';
+      actor.style.bottom = '172px';
+      actor.style.transform = 'translate(-50%, 0) scale(0.76)';
+
+      // Step 2: Arriving at the chosen path
+      scheduleAnimTimeout(() => {
+        if (isCorrect) {
+          // Continue smoothly along the pathway onto the next fork
+          hideToast('explore-simmy-toast');
+          actor.className = 'simmy-actor anim-cheer';
+          actor.style.transition = 'left 0.34s ease-in, bottom 0.34s ease-in, transform 0.34s ease-in, opacity 0.34s ease-in';
+          actor.style.left = side === 'left' ? '15%' : '85%';
+          actor.style.bottom = '232px';
+          actor.style.transform = 'translate(-50%, 0) scale(0.52)';
+          actor.style.opacity = '0.2';
+
+          scheduleAnimTimeout(() => {
+            if (appState.screen === 'explore') {
+              loadNextExplorationProblem();
+            }
+          }, 360);
+        } else {
+          // Playful tumble right at the chosen path, then return to fork keeping manipulative intact!
+          vp.classList.remove('is-running');
+          actor.className = side === 'left' ? 'simmy-actor anim-tumble-left' : 'simmy-actor anim-tumble-right';
+          showToast('explore-simmy-toast', '어이쿠! 상자를 다시 살펴볼까?', false);
+
+          scheduleAnimTimeout(() => {
+            if (appState.screen !== 'explore') return;
+            actor.className = 'simmy-actor anim-run';
+            actor.style.transition = 'left 0.42s ease-out, bottom 0.42s ease-out, transform 0.42s ease-out';
+            actor.style.left = '50%';
+            actor.style.bottom = '46px';
+            actor.style.transform = 'translate(-50%, 0) scale(1)';
+
+            scheduleAnimTimeout(() => {
+              if (appState.screen !== 'explore') return;
+              actor.className = 'simmy-actor anim-idle';
+              leftBtn.disabled = false;
+              rightBtn.disabled = false;
+              appState.inputLocked = false;
+            }, 440);
+          }, 760);
+        }
+      }, 540);
+    }
+
+    // =========================================================================
+    // CHALLENGE MODE FLOW (Section 11)
+    // =========================================================================
+    function loadNextChallengeProblem(explicitPair = null) {
+      clearAnimTimeouts();
+      stopChallengeTimer();
+
+      const prob = generateProblem(appState.selectedLevel, appState.lastProblemKey, explicitPair);
+      appState.lastProblemKey = prob.key;
+      appState.targetA = prob.a;
+      appState.targetB = prob.b;
+      appState.correctAnswer = prob.correct;
+      appState.leftChoice = prob.leftChoice;
+      appState.rightChoice = prob.rightChoice;
+      appState.correctSide = prob.correctSide;
+      appState.inputLocked = false;
+
+      const lv = LEVELS[appState.selectedLevel];
+      const sp = SPEEDS[appState.selectedSpeed];
+
+      document.getElementById('challenge-score-text').textContent = `성공한 갈림길: ${appState.challengeScore}개`;
+      document.getElementById('challenge-meta-pill').textContent = `${lv.label} (${lv.title}) · ${sp.emoji} ${sp.label} (${sp.seconds}초)`;
+      document.getElementById('challenge-target-expr').textContent = `${prob.a} × ${prob.b}`;
+      document.getElementById('challenge-left-val').textContent = String(prob.leftChoice);
+      document.getElementById('challenge-right-val').textContent = String(prob.rightChoice);
+
+      const leftBtn = document.getElementById('btn-challenge-left');
+      const rightBtn = document.getElementById('btn-challenge-right');
+      leftBtn.className = 'path-sign-btn';
+      rightBtn.className = 'path-sign-btn';
+      leftBtn.disabled = false;
+      rightBtn.disabled = false;
+      hideToast('challenge-simmy-toast');
+
+      const vp = document.getElementById('challenge-viewport');
+      const actor = document.getElementById('challenge-simmy-actor');
+      vp.classList.add('is-running');
+      actor.className = 'simmy-actor anim-run';
+      actor.style.transition = 'none';
+      actor.style.left = '50%';
+      actor.style.bottom = '14px';
+      actor.style.transform = 'translate(-50%, 0) scale(1.06)';
+
+      startChallengeForkTimer(sp.ms);
+    }
+
+    function startChallengeForkTimer(durationMs) {
+      const now = performance.now();
+      appState.challengeRunning = true;
+      appState.challengeStartMs = now;
+      appState.challengeDeadline = now + durationMs;
+
+      const timerText = document.getElementById('challenge-timer-text');
+      const timerFill = document.getElementById('challenge-timer-fill');
+      const actor = document.getElementById('challenge-simmy-actor');
+
+      const expectedProblemKey = `${appState.challengeScore}-${appState.lastProblemKey}`;
+
+      appState.challengeTimeoutId = setTimeout(() => {
+        if (
+          appState.challengeRunning &&
+          appState.screen === 'challenge' &&
+          `${appState.challengeScore}-${appState.lastProblemKey}` === expectedProblemKey &&
+          performance.now() >= appState.challengeDeadline
+        ) {
+          endChallengeGame('timeout');
+        }
+      }, durationMs + 30);
+
+      const tick = (frameNow) => {
+        if (!appState.challengeRunning || appState.screen !== 'challenge') return;
+        const elapsed = frameNow - appState.challengeStartMs;
+        const remaining = Math.max(0, appState.challengeDeadline - frameNow);
+        const progress = Math.max(0, Math.min(1, elapsed / durationMs));
+        const ratio = Math.max(0, Math.min(1, remaining / durationMs));
+
+        timerText.textContent = `⏳ ${(remaining / 1000).toFixed(1)}초`;
+        timerText.classList.toggle('urgent', remaining <= 2500);
+        timerFill.style.transform = `scaleX(${ratio})`;
+
+        // Simmy continuously runs toward the fork in sync with decision time
+        const bottomPx = 14 + progress * 116;
+        const scaleVal = 1.06 - progress * 0.18;
+        actor.style.bottom = `${bottomPx.toFixed(1)}px`;
+        actor.style.transform = `translate(-50%, 0) scale(${scaleVal.toFixed(3)})`;
+
+        if (remaining <= 0) {
+          endChallengeGame('timeout');
+          return;
+        }
+        appState.challengeRafId = requestAnimationFrame(tick);
+      };
+
+      appState.challengeRafId = requestAnimationFrame(tick);
+    }
+
+    function chooseChallengeDirection(side) {
+      if (appState.screen !== 'challenge' || !appState.challengeRunning || appState.inputLocked) return;
+
+      if (appState.challengeDeadline !== null && performance.now() >= appState.challengeDeadline) {
+        endChallengeGame('timeout');
+        return;
+      }
+
+      stopChallengeTimer();
+      appState.inputLocked = true;
+
+      const isCorrect = side === appState.correctSide;
+      const chosenBtn = document.getElementById(side === 'left' ? 'btn-challenge-left' : 'btn-challenge-right');
+      const otherBtn = document.getElementById(side === 'left' ? 'btn-challenge-right' : 'btn-challenge-left');
+      chosenBtn.disabled = true;
+      otherBtn.disabled = true;
+
+      if (isCorrect) {
+        chosenBtn.classList.add('choice-correct');
+        appState.challengeScore += 1;
+        document.getElementById('challenge-score-text').textContent = `성공한 갈림길: ${appState.challengeScore}개`;
+        showToast('challenge-simmy-toast', '좋았어! 통과! ✨', true);
+
+        const actor = document.getElementById('challenge-simmy-actor');
+        actor.className = 'simmy-actor anim-cheer';
+        actor.style.transition = 'left 0.34s ease-in, bottom 0.34s ease-in, transform 0.34s ease-in';
+        actor.style.left = side === 'left' ? '22%' : '78%';
+        actor.style.bottom = '215px';
+        actor.style.transform = 'translate(-50%, 0) scale(0.65)';
+
+        scheduleAnimTimeout(() => {
+          if (appState.screen === 'challenge') {
+            loadNextChallengeProblem();
+          }
+        }, 380);
+      } else {
+        chosenBtn.classList.add('choice-wrong');
+        endChallengeGame('wrong_choice');
+      }
+    }
+
+    function endChallengeGame(reason) {
+      clearAnimTimeouts();
+      stopChallengeTimer();
+      appState.inputLocked = false;
+      appState.challengeEndReason = reason;
+      appState.screen = 'result';
+
+      const lv = LEVELS[appState.selectedLevel];
+      const sp = SPEEDS[appState.selectedSpeed];
+
+      const reasonText =
+        reason === 'timeout'
+          ? `갈림길에 도착할 때까지 방향을 고르지 못했어! (${appState.targetA} × ${appState.targetB} = ${appState.correctAnswer})`
+          : `아쉽지만 다른 길을 골랐어! (${appState.targetA} × ${appState.targetB} = ${appState.correctAnswer})`;
+
+      document.getElementById('result-reason-box').textContent = reasonText;
+      document.getElementById('result-score-num').textContent = `${appState.challengeScore}개`;
+      document.getElementById('result-meta-text').textContent =
+        `${lv.label} (${lv.title}) · 속도: ${sp.emoji} ${sp.label} (${sp.seconds}초)`;
+
+      renderScreenVisibility();
+    }
+
+    // =========================================================================
+    // MANIPULATIVE & FACILITATOR RENDERING (Sections 6, 7, 8, 12)
+    // =========================================================================
+    function renderManipulativeBoxes() {
+      const grid = document.getElementById('manip-boxes-grid');
+      const total = appState.totalBoxes;
+      const perBox = appState.objectsPerBox;
+      const opened = appState.openedBoxes;
+      const showObjects = appState.settings.showBoxObjects;
+      const showBoxNum = appState.settings.showBoxNumber;
+
+      grid.classList.toggle('many-boxes', total >= 10);
+      grid.innerHTML = '';
+
+      const hintEl = document.getElementById('manip-status-hint');
+      if (opened === 0) {
+        hintEl.textContent = `상자 ${total}개가 준비되어 있어요. 1번 상자부터 차례대로 열어 봐!`;
+      } else if (opened < total) {
+        hintEl.textContent = `상자 ${opened}개를 열었어요. 다음 ${opened + 1}번 상자를 열어 볼까?`;
+      } else {
+        hintEl.textContent = `모든 상자(${total}개)를 다 열었어요!`;
+      }
+
+      document.getElementById('btn-reclose-boxes').disabled = opened === 0;
+
+      for (let i = 0; i < total; i++) {
+        const isOpened = i < opened;
+        const isNext = i === opened;
+        const boxNum = i + 1;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-box-index', String(i));
+
+        if (isOpened) {
+          btn.className = `manip-box is-opened${i === appState.lastOpenedIndex ? ' just-opened' : ''}`;
+          btn.disabled = true;
+          btn.setAttribute('aria-label', `${boxNum}번 상자 (열림)`);
+
+          const headerHtml = `
+            <div class="box-opened-header">
+              <span class="box-num-chip">${boxNum}번</span>
+              ${showBoxNum ? `<span class="box-qty-chip">${perBox}개</span>` : ''}
+            </div>
+          `;
+
+          let bodyHtml = '';
+          if (showObjects) {
+            const compactCls = perBox >= 10 ? ' compact' : '';
+            const tokens = Array.from({ length: perBox }, () => `<span class="star-token${compactCls}">${STAR_SVG}</span>`).join('');
+            bodyHtml = `<div class="box-objects-grid">${tokens}</div>`;
+          } else {
+            bodyHtml = `<div class="box-hidden-contents">${showBoxNum ? '📦 열림' : '📦 열린 상자'}</div>`;
+          }
+
+          btn.innerHTML = headerHtml + bodyHtml;
+        } else {
+          btn.className = `manip-box is-closed${isNext ? ' is-next' : ''}`;
+          btn.disabled = !isNext;
+          btn.setAttribute('aria-label', isNext ? `${boxNum}번 상자 열기` : `${boxNum}번 상자 (닫힘)`);
+          btn.innerHTML = `
+            <div class="box-lid-ribbon" aria-hidden="true"></div>
+            <div class="box-closed-center">
+              <span>📦 ${boxNum}번</span>
+              ${isNext ? '<span class="box-open-cta">눌러서 열기!</span>' : '<span style="font-size:0.72rem; opacity:0.75;">닫힘</span>'}
+            </div>
+          `;
+          if (isNext) {
+            btn.addEventListener('click', () => openNextBox(i));
+          }
+        }
+
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderManipulativeExpression() {
+      const host = document.getElementById('dynamic-math-card');
+      const k = appState.openedBoxes;
+      const perBox = appState.objectsPerBox;
+
+      if (k === 0) {
+        host.innerHTML = `<div class="dynamic-placeholder-msg" id="manip-empty-msg">📦 첫 번째 상자를 열어 보자!</div>`;
+        return;
+      }
+
+      const openedTotal = perBox * k;
+      const showRep = appState.settings.showRepeatedAddition;
+      const showRes = appState.settings.showCalculationResult;
+
+      let multHtml = `
+        <div class="dynamic-mult-line" id="dynamic-mult-line">
+          <span class="c-orange-pill">${perBox}</span>
+          <span>×</span>
+          <span class="c-blue-pill">${k}</span>
+          ${showRes ? `<span>=</span><span class="c-green-pill" id="dynamic-mult-result">${openedTotal}</span>` : ''}
+        </div>
+        <div class="dynamic-group-desc" id="dynamic-group-desc"><span><span class="desc-orange">${perBox}개</span>씩</span> <span><span class="desc-blue">${k}묶음</span></span></div>
+      `;
+
+      let repHtml = '';
+      if (showRep) {
+        const terms = [];
+        for (let i = 0; i < k; i++) {
+          if (i > 0) terms.push('<span>+</span>');
+          terms.push(`<span class="rep-term">${perBox}</span>`);
+        }
+        if (showRes) {
+          terms.push('<span>=</span>');
+          terms.push(`<span style="color:var(--green-ink);">${openedTotal}</span>`);
+        }
+        repHtml = `<div class="repeated-add-line" id="dynamic-repeated-line">${terms.join(' ')}</div>`;
+      }
+
+      host.innerHTML = multHtml + repHtml;
+    }
+
+    // Facilitator Controls
+    function toggleFacilitatorPanel() {
+      appState.facilitatorOpen = !appState.facilitatorOpen;
+      document.getElementById('facilitator-body').classList.toggle('hidden', !appState.facilitatorOpen);
+      document.getElementById('facilitator-indicator').textContent = appState.facilitatorOpen ? '접기 ▲' : '펼치기 ▼';
+    }
+
+    function syncFacilitatorToggles() {
+      appState.settings.showBoxObjects = document.getElementById('chk-show-objects').checked;
+      appState.settings.showBoxNumber = document.getElementById('chk-show-box-num').checked;
+      appState.settings.showRepeatedAddition = document.getElementById('chk-show-repeated').checked;
+      appState.settings.showCalculationResult = document.getElementById('chk-show-result').checked;
+
+      document.getElementById('fac-row-objects').classList.toggle('is-on', appState.settings.showBoxObjects);
+      document.getElementById('fac-row-box-num').classList.toggle('is-on', appState.settings.showBoxNumber);
+      document.getElementById('fac-row-repeated').classList.toggle('is-on', appState.settings.showRepeatedAddition);
+      document.getElementById('fac-row-result').classList.toggle('is-on', appState.settings.showCalculationResult);
+
+      if (appState.screen === 'explore') {
+        appState.lastOpenedIndex = -1; // avoid re-animating boxes when toggling visuals
+        renderManipulativeBoxes();
+        renderManipulativeExpression();
+      }
+    }
+
+    function setGroupingMode(modeKey) {
+      if (!['random', 'first_per_box', 'second_per_box'].includes(modeKey)) return;
+      appState.settings.groupingMode = modeKey;
+      document.querySelectorAll('.fac-radio-btn').forEach((btn) => {
+        const sel = btn.getAttribute('data-grouping') === modeKey;
+        btn.classList.toggle('selected', sel);
+        btn.setAttribute('aria-checked', String(sel));
+      });
+      // Section 12E: applies starting with the NEXT new multiplication problem — do NOT alter in-progress problem!
+    }
+
+    // =========================================================================
+    // SCREEN VISIBILITY & HELPERS
+    // =========================================================================
+    function renderSetupUI() {
+      const isChallenge = appState.mode === 'challenge';
+      document.getElementById('setup-heading').textContent = isChallenge
+        ? '도전 모드: 구구단 단계와 속도를 선택해 봐!'
+        : '탐색 모드: 어떤 구구단 범위로 모험해 볼까?';
+      document.getElementById('challenge-speed-block').classList.toggle('hidden', !isChallenge);
+
+      const startBtn = document.getElementById('btn-start-game');
+      startBtn.className = isChallenge ? 'btn btn-orange' : 'btn btn-green';
+      startBtn.textContent = isChallenge ? '🔥 도전 출발! →' : '🔍 탐색 출발! →';
+
+      document.querySelectorAll('#level-options-grid .choice-tile').forEach((btn) => {
+        const sel = btn.getAttribute('data-level') === appState.selectedLevel;
+        btn.classList.remove('selected-green', 'selected-orange');
+        if (sel) btn.classList.add(isChallenge ? 'selected-orange' : 'selected-green');
+        btn.setAttribute('aria-checked', String(sel));
+      });
+
+      document.querySelectorAll('#speed-options-grid .choice-tile').forEach((btn) => {
+        const sel = btn.getAttribute('data-speed') === appState.selectedSpeed;
+        btn.classList.toggle('selected-orange', sel);
+        btn.setAttribute('aria-checked', String(sel));
+      });
+    }
+
+    function renderScreenVisibility() {
+      const scr = appState.screen;
+      document.getElementById('screen-home').classList.toggle('hidden', scr !== 'home');
+      document.getElementById('screen-setup').classList.toggle('hidden', scr !== 'setup');
+      document.getElementById('screen-explore').classList.toggle('hidden', scr !== 'explore');
+      document.getElementById('screen-challenge').classList.toggle('hidden', scr !== 'challenge');
+      document.getElementById('screen-result').classList.toggle('hidden', scr !== 'result');
+
+      document.getElementById('btn-internal-home').classList.toggle('hidden', scr === 'home');
+
+      const pill = document.getElementById('header-mode-pill');
+      const lv = LEVELS[appState.selectedLevel];
+      if (scr === 'explore') {
+        pill.className = 'mode-pill explore';
+        pill.textContent = `🔍 탐색 모드 · ${lv.label} (${lv.title})`;
+      } else if (scr === 'challenge' || scr === 'result') {
+        pill.className = 'mode-pill challenge';
+        pill.textContent = `🔥 도전 모드 · ${lv.label} (${lv.title})`;
+      } else if (scr === 'setup') {
+        pill.className = `mode-pill ${appState.mode}`;
+        pill.textContent = appState.mode === 'challenge' ? '🔥 도전 모드 설정' : '🔍 탐색 모드 설정';
+      } else {
+        pill.className = 'mode-pill hidden';
+      }
+
+      // Facilitator panel is for Exploration Mode supports (hide in Challenge gameplay & Result screen)
+      const hideFacilitator = scr === 'challenge' || scr === 'result';
+      document.getElementById('facilitator-panel').classList.toggle('hidden', hideFacilitator);
+    }
+
+    function showToast(elId, msg, isSuccess = false) {
+      const el = document.getElementById(elId);
+      el.textContent = msg;
+      el.className = `simmy-speech-toast${isSuccess ? ' tone-success' : ''}`;
+    }
+
+    function hideToast(elId) {
+      const el = document.getElementById(elId);
+      el.className = 'simmy-speech-toast hidden';
+    }
+
+    // Keyboard Support: Left & Right Arrow Keys (Section 14)
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const side = e.key === 'ArrowLeft' ? 'left' : 'right';
+      if (appState.screen === 'explore') {
+        e.preventDefault();
+        chooseExploreDirection(side);
+      } else if (appState.screen === 'challenge') {
+        e.preventDefault();
+        chooseChallengeDirection(side);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSetupUI();
+      syncFacilitatorToggles();
+      setGroupingMode('random');
+      renderScreenVisibility();
+    });
+
+    // Clean verification API (no persistent storage)
+    window.SimmyAdventure = {
+      appState,
+      LEVELS,
+      SPEEDS,
+      generateProblem,
+      generateMeaningfulDistractor,
+      openSetupScreen,
+      selectLevel,
+      selectSpeed,
+      startExplorationGameplay,
+      startChallengeGameplay,
+      loadNextExplorationProblem,
+      loadNextChallengeProblem,
+      openNextBox,
+      recloseAllBoxes,
+      chooseExploreDirection,
+      chooseChallengeDirection,
+      syncFacilitatorToggles,
+      setGroupingMode,
+      stopChallengeTimer,
+      goToHomeScreen
+    };
+  </script>
+</body>
+</html>
