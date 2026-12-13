@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>관리자 CMS · 수학교육 탐구 | Radix Math Lab</title>
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- HIDDEN FILE INPUTS -->
+  <input type="file" id="inline-image-input" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+  <input type="file" id="cover-image-input" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+  <input type="file" id="backup-import-input" accept="application/json,.json" class="hidden" />
+
+  <!-- =================================================================== -->
+  <!-- 1. ADMIN LOGIN SCREEN -->
+  <!-- =================================================================== -->
+  <section id="login-view" class="login-shell">
+    <div class="login-card">
+      <img class="login-logo" src="/rml-logo.png" alt="Radix Math Lab 로고" />
+      <h1>수학교육 탐구 관리자</h1>
+      <p class="login-sub">Radix Math Lab 블로그 콘텐츠 관리 시스템</p>
+
+      <div id="setup-warning" class="login-error hidden" style="margin-bottom:14px;text-align:left;"></div>
+
+      <form id="login-form" class="login-form">
+        <div>
+          <label class="field-label" for="admin-password">관리자 비밀번호</label>
+          <div class="pw-wrap">
+            <input type="password" id="admin-password" class="input" placeholder="비밀번호를 입력하세요" autocomplete="current-password" required />
+            <button type="button" id="btn-toggle-pw" class="pw-toggle">보기</button>
+          </div>
+        </div>
+        <div id="login-error" class="login-error hidden" role="alert"></div>
+        <button type="submit" id="btn-login-submit" class="btn btn-primary" style="width:100%;padding:12px;">🔐 관리자 로그인</button>
+      </form>
+
+      <a class="login-back" href="/blog">← 수학교육 탐구 블로그로 돌아가기</a>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- 2. AUTHENTICATED ADMIN APP -->
+  <!-- =================================================================== -->
+  <div id="admin-app" class="hidden">
+    <header class="admin-topbar">
+      <div class="admin-topbar-inner">
+        <div class="admin-brand">
+          <img src="/rml-logo.png" alt="Radix Math Lab" />
+          <span>RADIX MATH LAB</span>
+          <span class="admin-badge">CMS 관리자</span>
+        </div>
+        <nav class="admin-tabs" aria-label="관리자 메뉴">
+          <button type="button" class="tab-btn active" data-tab="posts">📝 글 관리</button>
+          <button type="button" class="tab-btn" data-tab="categories">🏷️ 카테고리 관리</button>
+          <button type="button" class="tab-btn" data-tab="backup">💾 백업·내보내기</button>
+        </nav>
+        <div class="admin-top-actions">
+          <a class="btn btn-outline btn-sm" href="/blog" target="_blank" rel="noopener">↗️ 공개 블로그</a>
+          <button type="button" id="btn-logout" class="btn btn-outline btn-sm">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <!-- TAB 1: POSTS LIST VIEW -->
+      <section id="view-posts" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>작성한 글 목록</h2>
+            <p style="margin:3px 0 0;font-size:0.86rem;color:var(--muted);">새 글을 작성하거나 임시 저장된 글을 이어서 쓰고 발행할 수 있어요.</p>
+          </div>
+          <button type="button" id="btn-new-post" class="btn btn-primary">✍️ 새 글 작성하기</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">전체 글</div>
+            <div class="stat-num" id="stat-total">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">발행됨 (공개)</div>
+            <div class="stat-num" id="stat-published" style="color:var(--teal);">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">임시 저장 (비공개)</div>
+            <div class="stat-num" id="stat-draft" style="color:var(--amber);">0</div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills">
+            <button type="button" class="filter-pill active" data-status="all">전체</button>
+            <button type="button" class="filter-pill" data-status="published">발행됨</button>
+            <button type="button" class="filter-pill" data-status="draft">임시 저장</button>
+          </div>
+          <input type="search" id="post-search" class="input search-input" placeholder="제목 또는 요약 검색..." />
+        </div>
+
+        <div id="post-list" class="post-list"></div>
+      </section>
+
+      <!-- TAB 1B: POST EDITOR VIEW -->
+      <section id="view-editor" class="hidden">
+        <div class="editor-topbar">
+          <div class="editor-top-left">
+            <button type="button" id="btn-back-list" class="btn btn-outline btn-sm">← 글 목록</button>
+            <span id="editor-status-badge" class="status-badge draft">임시 저장</span>
+            <span id="save-indicator" class="save-indicator">준비됨</span>
+          </div>
+          <div class="editor-top-right">
+            <button type="button" id="btn-save-draft" class="btn btn-outline btn-sm">💾 임시 저장</button>
+            <button type="button" id="btn-preview-post" class="btn btn-outline btn-sm">👀 미리보기</button>
+            <button type="button" id="btn-publish-post" class="btn btn-teal btn-sm">🚀 발행하기</button>
+            <button type="button" id="btn-unpublish-post" class="btn btn-outline btn-sm hidden">📝 발행 취소</button>
+            <button type="button" id="btn-delete-post" class="btn btn-danger btn-sm hidden">🗑️ 삭제</button>
+          </div>
+        </div>
+
+        <div class="editor-layout">
+          <!-- LEFT: RICH TEXT WRITING CANVAS -->
+          <div class="editor-canvas-card">
+            <div class="editor-title-wrap">
+              <input type="text" id="ed-title" class="editor-title-input" placeholder="글 제목을 입력하세요..." />
+            </div>
+
+            <div class="rte-toolbar" id="rte-toolbar" role="toolbar" aria-label="글 서식 도구">
+              <button type="button" class="rte-btn" data-cmd="formatBlock" data-val="P" title="본문 문단">본문</button>
+              <button type="button" class="rte-btn" data-cmd="formatBlock" data-val="H2" title="큰 제목 (H2)">H2</button>
+              <button type="button" class="rte-btn" data-cmd="formatBlock" data-val="H3" title="소제목 (H3)">H3</button>
+              <span class="rte-sep"></span>
+              <button type="button" class="rte-btn" data-cmd="bold" title="굵게 (Ctrl+B)"><strong>B</strong></button>
+              <button type="button" class="rte-btn" data-cmd="italic" title="기울임 (Ctrl+I)"><em>I</em></button>
+              <button type="button" class="rte-btn" data-cmd="underline" title="밑줄 (Ctrl+U)"><u>U</u></button>
+              <span class="rte-sep"></span>
+              <button type="button" class="rte-btn" data-cmd="insertUnorderedList" title="글머리 기호 목록">• 목록</button>
+              <button type="button" class="rte-btn" data-cmd="insertOrderedList" title="번호 목록">1. 목록</button>
+              <button type="button" class="rte-btn" data-cmd="formatBlock" data-val="BLOCKQUOTE" title="인용문">❝ 인용</button>
+              <button type="button" class="rte-btn" data-action="hr" title="구분선">― 구분선</button>
+              <span class="rte-sep"></span>
+              <button type="button" class="rte-btn" data-action="link" title="외부 하이퍼링크 삽입">🔗 링크</button>
+              <button type="button" class="rte-btn" data-action="image" title="이미지 업로드 및 본문 삽입">🖼️ 이미지</button>
+              <span class="rte-sep"></span>
+              <button type="button" class="rte-btn" data-action="undo" title="실행 취소 (Ctrl+Z)">↩️</button>
+              <button type="button" class="rte-btn" data-action="redo" title="다시 실행 (Ctrl+Y)">↪️</button>
+            </div>
+
+            <div id="ed-body" class="rte-body" contenteditable="true" spellcheck="true"
+                 data-placeholder="여기에 글을 작성하거나 ChatGPT에서 작성한 글을 그대로 복사해 붙여넣어 보세요. 제목, 소제목, 굵은 글씨, 목록, 문단이 깔끔하게 유지됩니다."></div>
+
+            <div class="paste-tip-bar">
+              💡 팁: ChatGPT에서 복사한 글이나 Markdown을 그대로 붙여넣으면 제목·문단·굵은 글씨가 자동으로 정리됩니다. 삽입한 이미지 아래의 캡션을 클릭하면 바로 수정할 수 있어요.
+            </div>
+          </div>
+
+          <!-- RIGHT: METADATA, SUMMARY, COVER IMAGE & SEO -->
+          <aside class="editor-sidebar">
+            <div class="side-card">
+              <h3>발행 설정</h3>
+              <div>
+                <label class="field-label" for="ed-slug">URL Slug (고유 영구 주소)</label>
+                <input type="text" id="ed-slug" class="input" placeholder="why-learn-math-in-the-ai-era" />
+                <div class="slug-preview" id="slug-preview">https://radixmathlab.io/blog/</div>
+              </div>
+              <div>
+                <label class="field-label" for="ed-category">카테고리</label>
+                <select id="ed-category" class="select"></select>
+              </div>
+              <div>
+                <label class="field-label" for="ed-author">작성자</label>
+                <input type="text" id="ed-author" class="input" value="이보람 박사" />
+              </div>
+              <div>
+                <label class="field-label" for="ed-published-at">발행일</label>
+                <input type="date" id="ed-published-at" class="input" />
+              </div>
+            </div>
+
+            <div class="side-card">
+              <h3>
+                <span>짧은 글 요약</span>
+                <button type="button" id="btn-copy-summary" class="btn btn-outline btn-sm">📋 요약 복사</button>
+              </h3>
+              <div>
+                <textarea id="ed-summary" class="textarea" rows="4" placeholder="글 목록과 인스타그램·SNS 공유에 활용할 짧은 요약을 작성해 주세요."></textarea>
+                <div class="summary-actions">
+                  <span class="char-count" id="summary-char-count">0자</span>
+                  <span style="font-size:0.75rem;color:var(--teal);">인스타그램 게시물에 바로 복사 가능</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="side-card">
+              <h3>대표 이미지 (선택 사항)</h3>
+              <div id="cover-preview-wrap" class="cover-preview-wrap hidden">
+                <img id="cover-preview-img" src="" alt="대표 이미지 미리보기" />
+              </div>
+              <div id="cover-dropzone" class="cover-dropzone" role="button" tabindex="0">
+                <div style="font-size:1.35rem;margin-bottom:4px;">🖼️</div>
+                <div style="font-size:0.84rem;font-weight:750;color:var(--ink);">클릭해서 이미지 업로드</div>
+                <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">JPG · PNG · WebP · GIF (자동 최적화 저장)</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input type="url" id="ed-cover-url" class="input" placeholder="또는 이미지 URL 입력..." style="font-size:0.82rem;" />
+                <button type="button" id="btn-remove-cover" class="btn btn-outline btn-sm hidden">제거</button>
+              </div>
+            </div>
+
+            <div class="side-card">
+              <h3>SEO &amp; SNS 공유 미리보기</h3>
+              <div>
+                <label class="field-label" for="ed-seo-title">SEO 제목 (선택 사항)</label>
+                <input type="text" id="ed-seo-title" class="input" placeholder="비워두면 글 제목이 자동 사용됩니다" />
+              </div>
+              <div>
+                <label class="field-label" for="ed-seo-desc">SEO 설명 (선택 사항)</label>
+                <textarea id="ed-seo-desc" class="textarea" rows="2" placeholder="비워두면 짧은 글 요약이 자동 사용됩니다"></textarea>
+              </div>
+              <div class="og-preview-card" aria-label="SNS 공유 카드 미리보기">
+                <div class="og-preview-img" id="og-preview-img">
+                  <img src="/rml-logo.png" alt="" style="width:52px;height:52px;object-fit:contain;" />
+                </div>
+                <div class="og-preview-body">
+                  <div class="og-preview-domain">radixmathlab.io</div>
+                  <div class="og-preview-title" id="og-preview-title">글 제목 미리보기</div>
+                  <div class="og-preview-desc" id="og-preview-desc">글 요약 또는 SEO 설명이 여기에 표시됩니다.</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 2: CATEGORIES MANAGER -->
+      <section id="view-categories" class="panel hidden">
+        <div class="panel-head">
+          <div>
+            <h2>카테고리 관리</h2>
+            <p style="margin:3px 0 0;font-size:0.86rem;color:var(--muted);">새 카테고리를 추가하거나 기존 카테고리의 이름과 설명을 수정할 수 있어요.</p>
+          </div>
+        </div>
+
+        <form id="cat-create-form" class="cat-form-grid">
+          <div>
+            <label class="field-label" for="cat-new-name">카테고리 이름</label>
+            <input type="text" id="cat-new-name" class="input" placeholder="예: 초등 수학 활동" required />
+          </div>
+          <div>
+            <label class="field-label" for="cat-new-slug">URL Slug (선택)</label>
+            <input type="text" id="cat-new-slug" class="input" placeholder="비우면 자동 생성" />
+          </div>
+          <div>
+            <label class="field-label" for="cat-new-desc">설명 (선택)</label>
+            <input type="text" id="cat-new-desc" class="input" placeholder="카테고리에 대한 간단한 설명" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="height:42px;">+ 추가</button>
+        </form>
+
+        <div id="cat-list" class="post-list"></div>
+      </section>
+
+      <!-- TAB 3: BACKUP & EXPORT -->
+      <section id="view-backup" class="panel hidden">
+        <div class="panel-head">
+          <div>
+            <h2>데이터 백업 및 복원</h2>
+            <p style="margin:3px 0 0;font-size:0.86rem;color:var(--muted);">모든 블로그 글과 카테고리를 JSON 파일로 안전하게 백업하거나 복원할 수 있습니다.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button type="button" id="btn-download-backup" class="btn btn-primary">📥 전체 블로그 백업 다운로드 (JSON)</button>
+          <button type="button" id="btn-import-backup" class="btn btn-outline">📤 백업 파일 불러오기 (JSON)</button>
+        </div>
+        <p style="margin-top:16px;font-size:0.85rem;color:var(--muted);max-width:680px;">
+          모든 글과 업로드된 이미지는 Cloudflare D1 데이터베이스에 영구 저장되어 브라우저를 닫거나 웹사이트를 재배포해도 그대로 유지됩니다. 중요한 글을 발행한 뒤에는 가끔 JSON 백업 파일도 로컬에 보관해 두시면 더욱 안전합니다.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL FOR CONFIRMATIONS / LINK / CATEGORY EDIT -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="modal-title">확인</h3>
+      <div id="modal-content"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
