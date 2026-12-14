@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="description" content="심이의 탐험 (1탄): 심이의 집짓기 — 숲에서 재료를 구해요! 초등 2~3학년을 위한 수학 탐색 그림책과 활동." />
+  <meta name="description" content="심이의 탐험 (1탄): 심이의 집짓기 — 숲에서 재료를 구해요! 초등학생을 위한 체력·왕복·가방 전략 수학 탐색 그림책 게임." />
   <title>심이의 탐험 (1탄) | 심이의 집짓기 — 숲에서 재료를 구해요!</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,8 +25,12 @@
       --meadow-green-dark: #416b40;
       --meadow-soft: #edf6ea;
       --honey-gold: #d99b38;
+      --honey-dark: #9c6717;
       --honey-soft: #fdf4df;
       --clay-accent: #c96e4b;
+      --energy-rose: #d45b5b;
+      --energy-rose-dark: #9e3535;
+      --energy-rose-soft: #fdeeee;
       --shadow-paper: 0 12px 30px rgba(84, 63, 39, 0.10);
       --shadow-soft: 0 5px 14px rgba(84, 63, 39, 0.08);
       --radius-xl: 26px;
@@ -133,6 +137,13 @@
       font-weight: 600;
     }
 
+    .header-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
     .header-stage-pill {
       padding: 0.36rem 0.85rem;
       border-radius: 999px;
@@ -142,6 +153,38 @@
       font-size: 0.84rem;
       font-weight: 700;
       white-space: nowrap;
+    }
+
+    .header-stage-pill.challenge-pill {
+      background: var(--honey-soft);
+      border-color: #e2be79;
+      color: var(--honey-dark);
+    }
+
+    .header-nav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      padding: 0.38rem 0.85rem;
+      border-radius: 12px;
+      background: #f5f1e8;
+      border: 1.5px solid var(--border-warm);
+      color: var(--ink-heading);
+      font-family: 'Jua', sans-serif;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .header-nav-link:hover {
+      background: #ebe2d0;
+    }
+
+    .header-nav-link:active {
+      transform: translateY(1px);
     }
 
     /* COMMON CARD */
@@ -201,6 +244,17 @@
 
     .btn-blue:hover:not(:disabled) {
       background: #436a96;
+    }
+
+    .btn-gold {
+      background: #d99b38;
+      color: #ffffff;
+      border-color: #a97019;
+      box-shadow: 0 4px 0 #a97019;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: #c78b2a;
     }
 
     .btn-warm {
@@ -322,6 +376,13 @@
       font-weight: 400;
     }
 
+    .story-ending-invite {
+      margin-top: 0.35rem;
+      color: var(--meadow-green-dark);
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.24rem, 2.6vw, 1.52rem);
+    }
+
     .story-nav-bar {
       width: 100%;
       max-width: 820px;
@@ -361,6 +422,223 @@
     }
 
     /* ==========================================
+       MODE SELECTION & CHALLENGE INTRO SCREENS
+       ========================================== */
+    .mode-select-shell {
+      padding: clamp(1.2rem, 3vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4rem;
+      animation: pageFadeIn 0.36s ease;
+    }
+
+    .mode-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.5rem;
+      max-width: 640px;
+    }
+
+    .mode-hero-avatar {
+      width: 96px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mode-hero-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(84, 63, 39, 0.16));
+    }
+
+    .mode-hero-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.45rem, 3vw, 1.9rem);
+      font-weight: 400;
+      color: var(--ink-heading);
+    }
+
+    .mode-hero-sub {
+      margin: 0;
+      font-size: 1.02rem;
+      color: var(--ink-muted);
+      word-break: keep-all;
+    }
+
+    .mode-cards-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    .mode-choice-card {
+      background: #fffdf9;
+      border: 3px solid var(--border-warm);
+      border-radius: 24px;
+      padding: 1.4rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.9rem;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .mode-choice-card.explore-card {
+      background: linear-gradient(160deg, #fffdf8 0%, #f1f8ee 100%);
+      border-color: #b7d3b3;
+    }
+
+    .mode-choice-card.challenge-card {
+      background: linear-gradient(160deg, #fffdf8 0%, #fdf4df 100%);
+      border-color: #e4c17a;
+    }
+
+    .mode-choice-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 26px rgba(84, 63, 39, 0.13);
+    }
+
+    .mode-card-art {
+      width: 124px;
+      height: 84px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem;
+    }
+
+    .mode-card-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mode-card-badge {
+      padding: 0.18rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .explore-card .mode-card-badge {
+      background: var(--meadow-soft);
+      color: var(--meadow-green-dark);
+      border: 1px solid #b8d6b4;
+    }
+
+    .challenge-card .mode-card-badge {
+      background: #fae8be;
+      color: var(--honey-dark);
+      border: 1px solid #dfb76a;
+    }
+
+    .mode-card-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 400;
+      color: var(--ink-heading);
+    }
+
+    .mode-card-desc {
+      margin: 0;
+      font-size: 1.02rem;
+      color: var(--ink-main);
+      word-break: keep-all;
+      flex: 1;
+      line-height: 1.65;
+    }
+
+    .mode-card-highlights {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .mode-highlight-chip {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.18rem 0.62rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid var(--border-soft);
+      color: var(--ink-muted);
+    }
+
+    .challenge-intro-card {
+      width: 100%;
+      max-width: 720px;
+      background: linear-gradient(160deg, #fffdf8 0%, #fdf5e3 100%);
+      border: 3px solid #e3be78;
+      border-radius: 24px;
+      padding: clamp(1.3rem, 3vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.1rem;
+    }
+
+    .challenge-rules-box {
+      width: 100%;
+      background: #fffdf9;
+      border: 2px solid #ead8b2;
+      border-radius: 18px;
+      padding: 1.1rem 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .challenge-rules-box p {
+      margin: 0;
+      font-size: clamp(1rem, 2vw, 1.14rem);
+      color: var(--ink-heading);
+      word-break: keep-all;
+    }
+
+    .challenge-bag-legend {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .challenge-bag-pill {
+      background: #ffffff;
+      border: 1.5px solid var(--border-warm);
+      border-radius: 14px;
+      padding: 0.55rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.18rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink-heading);
+    }
+
+    .challenge-bag-pill svg {
+      width: 34px;
+      height: 34px;
+    }
+
+    /* ==========================================
        PART B: INTERACTIVE ACTIVITY LAYOUT
        ========================================== */
     .activity-wrapper {
@@ -369,22 +647,85 @@
       gap: 0.95rem;
     }
 
-    /* Info Strip Card */
+    /* Challenge Progress Strip */
+    .challenge-progress-card {
+      padding: 0.8rem 1.1rem;
+      background: linear-gradient(135deg, #fffdf7 0%, #fdf3dc 100%);
+      border-color: #e2be79;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .challenge-streak-summary {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .challenge-streak-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.15rem;
+      color: var(--honey-dark);
+      white-space: nowrap;
+    }
+
+    .challenge-steps-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .challenge-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.68rem;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid #e5d5b5;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .challenge-step-pill.current {
+      border-color: var(--scarf-blue);
+      background: var(--scarf-blue-soft);
+      color: var(--scarf-blue-dark);
+      box-shadow: 0 0 0 3px rgba(79, 121, 168, 0.16);
+    }
+
+    .challenge-step-pill.done {
+      border-color: var(--meadow-green);
+      background: var(--meadow-soft);
+      color: var(--meadow-green-dark);
+    }
+
+    .challenge-step-mark {
+      font-family: 'Jua', sans-serif;
+      font-size: 0.92rem;
+    }
+
+    /* Info Strip Card — 3 Primary Status Categories */
     .info-card-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.65rem;
-      padding: 0.85rem 1rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      padding: 0.9rem 1rem;
     }
 
     .info-stat-tile {
       background: var(--paper-warm);
-      border: 1.5px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 0.6rem 0.8rem;
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 0.72rem 0.95rem;
       display: flex;
       flex-direction: column;
-      gap: 0.15rem;
+      gap: 0.32rem;
     }
 
     .info-stat-tile.highlight-material {
@@ -392,22 +733,99 @@
       border-color: #e4c98d;
     }
 
+    .info-stat-tile.highlight-energy {
+      background: var(--energy-rose-soft);
+      border-color: #ebb6b6;
+    }
+
     .info-stat-tile.highlight-trips {
       background: var(--scarf-blue-soft);
       border-color: #bfd5ea;
     }
 
+    .info-stat-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
     .info-stat-label {
-      font-size: 0.78rem;
+      font-size: 0.84rem;
       color: var(--ink-muted);
       font-weight: 700;
     }
 
     .info-stat-value {
       font-family: 'Jua', sans-serif;
-      font-size: clamp(1.02rem, 2vw, 1.24rem);
+      font-size: clamp(1.18rem, 2.2vw, 1.42rem);
       color: var(--ink-heading);
-      line-height: 1.3;
+      line-height: 1.2;
+    }
+
+    .info-stat-sub {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .energy-bar-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid #e4b6b6;
+      overflow: hidden;
+    }
+
+    .energy-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e06d6d 0%, #c84b4b 100%);
+      transition: width 0.32s ease;
+    }
+
+    .energy-bar-fill.low {
+      background: linear-gradient(90deg, #e09142 0%, #c95242 100%);
+    }
+
+    .material-bar-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid #e4c98d;
+      overflow: hidden;
+    }
+
+    .material-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #74a96c 0%, #52834e 100%);
+      transition: width 0.32s ease;
+    }
+
+    .trip-dots-row {
+      display: flex;
+      align-items: center;
+      gap: 0.28rem;
+      flex-wrap: wrap;
+      min-height: 14px;
+    }
+
+    .trip-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 2px solid var(--scarf-blue);
+      background: var(--scarf-blue);
+      display: inline-block;
+    }
+
+    .trip-dot.used {
+      background: #ffffff;
+      border-color: #b5cadf;
     }
 
     /* Simmy Dialogue Banner */
@@ -519,7 +937,6 @@
       font-weight: 700;
     }
 
-    /* Delivered pile on House site (left) & Remaining preview in Forest (right) */
     .scene-house-pile {
       position: absolute;
       left: 3%;
@@ -575,7 +992,7 @@
       to { transform: scale(1); opacity: 1; }
     }
 
-    /* FOREGROUND ANIMATED SIMMY LAYER (using simmy-character.png) */
+    /* FOREGROUND ANIMATED SIMMY LAYER */
     .simmy-actor {
       position: absolute;
       bottom: 24px;
@@ -661,7 +1078,6 @@
       margin-top: -6px;
     }
 
-    /* Scene footer strip: delivered / remaining / current trip history */
     .scene-status-strip {
       display: flex;
       align-items: center;
@@ -701,12 +1117,12 @@
       border-radius: 999px;
       padding: 0.1rem 0.55rem;
       font-family: 'Jua', sans-serif;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: var(--scarf-blue-dark);
     }
 
     /* ==========================================
-       INTERACTION PANEL (varies by stage)
+       INTERACTION PANEL
        ========================================== */
     .interaction-panel {
       padding: 1.1rem 1.2rem;
@@ -747,8 +1163,8 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 0.6rem;
-      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+      gap: 0.62rem;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
       position: relative;
     }
 
@@ -762,6 +1178,16 @@
       background: #f0f7ff;
       border-color: var(--scarf-blue);
       box-shadow: 0 0 0 4px rgba(79, 121, 168, 0.22), 0 8px 18px rgba(79, 121, 168, 0.15);
+    }
+
+    .bag-card.unaffordable,
+    .bag-card:disabled {
+      opacity: 0.62;
+      background: #f6f2eb;
+      border-color: #d6cbb9;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
     }
 
     .bag-card-top {
@@ -797,18 +1223,39 @@
 
     .bag-name {
       font-family: 'Jua', sans-serif;
-      font-size: 1.12rem;
+      font-size: 1.15rem;
       color: var(--ink-heading);
       line-height: 1.2;
     }
 
+    .bag-meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.28rem;
+    }
+
     .bag-cap-badge {
-      display: inline-block;
-      margin-top: 0.18rem;
+      display: inline-flex;
+      align-items: center;
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--scarf-blue-dark);
       background: var(--scarf-blue-soft);
+      border: 1px solid #c3d8ed;
+      border-radius: 999px;
+      padding: 0.08rem 0.55rem;
+    }
+
+    .bag-energy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.22rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--energy-rose-dark);
+      background: var(--energy-rose-soft);
+      border: 1px solid #eababa;
       border-radius: 999px;
       padding: 0.08rem 0.55rem;
     }
@@ -827,6 +1274,7 @@
       opacity: 0;
       transform: scale(0.7);
       transition: all 0.16s ease;
+      flex-shrink: 0;
     }
 
     .bag-card.selected .bag-selected-check {
@@ -834,20 +1282,19 @@
       transform: scale(1);
     }
 
-    .bag-desc {
-      margin: 0;
-      font-size: 0.9rem;
-      color: var(--ink-muted);
-      line-height: 1.5;
-      word-break: keep-all;
-      flex: 1;
+    .bag-slots-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding-top: 0.15rem;
     }
 
     .bag-slot-preview {
       display: flex;
       align-items: center;
-      gap: 0.35rem;
-      padding-top: 0.25rem;
+      gap: 0.32rem;
     }
 
     .bag-slot-dot {
@@ -855,12 +1302,33 @@
       height: 22px;
       border-radius: 7px;
       border: 2px dashed #b9a483;
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.85);
     }
 
     .bag-card.selected .bag-slot-dot {
       border-color: var(--scarf-blue);
       background: #ffffff;
+    }
+
+    .bag-hearts-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.12rem;
+      font-size: 0.82rem;
+      color: var(--energy-rose);
+      letter-spacing: -0.02em;
+    }
+
+    .bag-unavailable-note {
+      margin-top: 0.1rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 10px;
+      background: #f9e4e4;
+      border: 1px solid #e3b2b2;
+      color: var(--energy-rose-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
     }
 
     .action-footer-row {
@@ -880,7 +1348,7 @@
     }
 
     /* ==========================================
-       FOREST LOADING WORKSPACE (DRAG & DROP)
+       FOREST LOADING WORKSPACE (CLICK + DRAG)
        ========================================== */
     .forest-workspace-grid {
       display: grid;
@@ -1013,7 +1481,7 @@
     }
 
     .bag-status-hint {
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       color: var(--ink-muted);
       min-height: 1.4em;
       text-align: center;
@@ -1024,7 +1492,7 @@
       color: #9e6514;
     }
 
-    /* INDIVIDUAL DRAGGABLE MATERIAL TOKEN */
+    /* INDIVIDUAL MATERIAL TOKEN */
     .material-token {
       width: 58px;
       height: 58px;
@@ -1035,7 +1503,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: grab;
+      cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
@@ -1109,20 +1577,21 @@
       color: var(--ink-muted);
     }
 
-    /* TRIP LIMIT REACHED & ROUND COMPLETE CARDS */
+    /* OUTCOME CARDS (SUCCESS / FAILURE) */
     .outcome-card {
       background: linear-gradient(145deg, #fffdf7 0%, #f4f9ef 100%);
       border: 2.5px solid #b8d5b3;
       border-radius: 22px;
-      padding: 1.3rem 1.4rem;
+      padding: 1.35rem 1.4rem;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       gap: 1rem;
+      animation: pageFadeIn 0.3s ease;
     }
 
-    .outcome-card.limit-reached {
+    .outcome-card.failure-card {
       background: linear-gradient(145deg, #fffdf7 0%, #fdf5e4 100%);
       border-color: #dfbe84;
     }
@@ -1164,13 +1633,14 @@
 
     .outcome-messages p {
       margin: 0;
+      word-break: keep-all;
     }
 
     .summary-metrics-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.75rem;
+      gap: 0.6rem;
       flex-wrap: wrap;
       width: 100%;
     }
@@ -1179,49 +1649,159 @@
       background: #ffffff;
       border: 1.5px solid var(--border-warm);
       border-radius: 14px;
-      padding: 0.5rem 0.9rem;
-      font-size: 0.92rem;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.9rem;
       color: var(--ink-heading);
       font-weight: 700;
     }
 
-    .outcome-history-box {
-      background: #ffffff;
-      border: 2px solid #c9dec6;
-      border-radius: 16px;
-      padding: 0.75rem 1.1rem;
+    .outcome-trip-list {
       width: 100%;
-      max-width: 580px;
+      max-width: 560px;
+      background: #ffffff;
+      border: 2px solid #d4e3d0;
+      border-radius: 18px;
+      padding: 0.85rem 1.05rem;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
-      align-items: center;
+      gap: 0.5rem;
+      text-align: left;
     }
 
-    .outcome-history-label {
-      font-size: 0.84rem;
+    .failure-card .outcome-trip-list {
+      border-color: #e4c98d;
+    }
+
+    .outcome-trip-list-title {
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--ink-muted);
+      text-align: center;
+      margin-bottom: 0.15rem;
     }
 
-    .outcome-history-seq {
+    .outcome-trip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.42rem 0.65rem;
+      border-radius: 12px;
+      background: var(--paper-warm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-heading);
+      flex-wrap: wrap;
+    }
+
+    .outcome-trip-bag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    .outcome-trip-bag svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .outcome-trip-totals {
+      border-top: 1.5px dashed var(--border-warm);
+      padding-top: 0.55rem;
+      margin-top: 0.15rem;
+      display: flex;
+      justify-content: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
       font-family: 'Jua', sans-serif;
-      font-size: 1.25rem;
+      font-size: 0.98rem;
       color: var(--scarf-blue-dark);
-      word-break: break-word;
     }
 
     .outcome-actions {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.8rem;
+      gap: 0.75rem;
       flex-wrap: wrap;
       margin-top: 0.25rem;
     }
 
     /* ==========================================
-       PART I: COLLAPSIBLE SESSION HISTORY
+       FINAL TREASURE MAP STORYBOOK ENDING
+       ========================================== */
+    .ending-shell {
+      background: linear-gradient(180deg, #fffdf8 0%, #fcf6e7 100%);
+      border-color: #dec084;
+    }
+
+    .ending-header-block {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .ending-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.5rem, 3.2vw, 2.05rem);
+      font-weight: 400;
+      color: var(--ink-heading);
+    }
+
+    .ending-streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.95rem;
+      border-radius: 999px;
+      background: #fae9be;
+      border: 2px solid #dfba69;
+      color: var(--honey-dark);
+      font-family: 'Jua', sans-serif;
+      font-size: 1rem;
+    }
+
+    .ending-actions-wrap {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .ending-buttons-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .ep2-prep-notice {
+      padding: 0.45rem 1rem;
+      border-radius: 12px;
+      background: #fdf4df;
+      border: 1.5px solid #e2c27f;
+      color: #7c5115;
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-align: center;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .ep2-prep-notice.pulse-highlight {
+      transform: scale(1.03);
+      box-shadow: 0 0 0 4px rgba(217, 155, 56, 0.25);
+    }
+
+    /* ==========================================
+       COLLAPSIBLE SESSION HISTORY
        ========================================== */
     .history-panel {
       padding: 0.85rem 1.15rem;
@@ -1313,6 +1893,11 @@
       border-color: #bfd9ba;
     }
 
+    .history-round-row.failed {
+      background: #fdf6ea;
+      border-color: #e4c98d;
+    }
+
     .history-round-top {
       display: flex;
       align-items: center;
@@ -1331,19 +1916,88 @@
       gap: 0.75rem;
     }
 
+    /* CONFIRM MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 47, 36, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 5000;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--paper-card);
+      border: 3px solid var(--border-warm);
+      border-radius: 24px;
+      padding: 1.5rem 1.4rem;
+      box-shadow: 0 20px 44px rgba(46, 35, 22, 0.25);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      animation: pageFadeIn 0.2s ease;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 400;
+      color: var(--ink-heading);
+    }
+
+    .modal-body {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--ink-main);
+      word-break: keep-all;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-top: 0.35rem;
+    }
+
     .hidden {
       display: none !important;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .simmy-actor.is-walking .simmy-actor-inner,
+      .simmy-actor.is-celebrating .simmy-actor-inner,
+      .outcome-simmy-wrap.celebrating img {
+        animation: none !important;
+      }
+      .story-page-stage,
+      .mode-select-shell,
+      .outcome-card {
+        animation: none !important;
+      }
+    }
+
     /* RESPONSIVE */
     @media (max-width: 820px) {
+      .mode-cards-grid {
+        grid-template-columns: 1fr;
+      }
       .info-card-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: 1fr;
       }
       .bags-grid {
         grid-template-columns: 1fr;
       }
       .forest-workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .challenge-bag-legend {
         grid-template-columns: 1fr;
       }
     }
@@ -1382,7 +2036,8 @@
       .btn {
         width: 100%;
       }
-      .story-nav-bar .btn {
+      .story-nav-bar .btn,
+      .modal-actions .btn {
         width: auto;
       }
     }
@@ -1390,7 +2045,7 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- HEADER -->
+    <!-- PERMANENT TOP HEADER -->
     <header class="storybook-header">
       <div class="header-brand">
         <div class="header-simmy-badge" aria-hidden="true">
@@ -1401,7 +2056,11 @@
           <p class="header-subtitle">심이의 집짓기 — 숲에서 재료를 구해요!</p>
         </div>
       </div>
-      <div id="header-stage-pill" class="header-stage-pill">그림책 1 / 3</div>
+      <div class="header-right-controls">
+        <div id="header-stage-pill" class="header-stage-pill">그림책 1 / 3</div>
+        <button type="button" id="btn-header-mode-select" class="header-nav-link hidden">모드 선택으로 돌아가기</button>
+        <a id="btn-header-back-home" href="index.html" class="header-nav-link">← 돌아가기</a>
+      </div>
     </header>
 
     <!-- PART A: 3-PAGE STORYBOOK VIEW -->
@@ -1429,25 +2088,149 @@
       </nav>
     </main>
 
-    <!-- PART B–I: INTERACTIVE ACTIVITY VIEW -->
+    <!-- NEW MODE SELECTION VIEW -->
+    <main id="mode-select-view" class="paper-card mode-select-shell hidden" aria-label="모드 선택">
+      <div class="mode-hero">
+        <div class="mode-hero-avatar">
+          <img src="./simmy-character.png" data-simmy-char alt="심이" />
+        </div>
+        <h2 class="mode-hero-title">어떤 방법으로 심이를 도와줄까?</h2>
+        <p class="mode-hero-sub">가방마다 담을 수 있는 재료 개수와 필요한 체력이 달라요. 원하는 모드를 골라 시작해 봐요!</p>
+      </div>
+
+      <div class="mode-cards-grid">
+        <!-- EXPLORATION MODE CARD -->
+        <article class="mode-choice-card explore-card">
+          <div class="mode-card-art" aria-hidden="true">
+            <svg viewBox="0 0 130 84">
+              <rect x="6" y="34" width="32" height="32" rx="9" fill="#d9a466" stroke="#7d5634" stroke-width="2.4"/>
+              <path d="M14 34 C14 25 30 25 30 34" fill="none" stroke="#7d5634" stroke-width="2.6" stroke-linecap="round"/>
+              <rect x="46" y="26" width="36" height="40" rx="10" fill="#6f97c2" stroke="#385a82" stroke-width="2.4"/>
+              <path d="M55 26 C55 16 73 16 73 26" fill="none" stroke="#385a82" stroke-width="2.6" stroke-linecap="round"/>
+              <rect x="88" y="20" width="38" height="46" rx="11" fill="#6ea16c" stroke="#3c613b" stroke-width="2.5"/>
+              <path d="M97 20 C97 10 117 10 117 20" fill="none" stroke="#3c613b" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="22" cy="50" r="3" fill="#f9e29c"/>
+              <circle cx="64" cy="48" r="3.2" fill="#f9e29c"/>
+              <circle cx="107" cy="43" r="3.5" fill="#fae296"/>
+            </svg>
+          </div>
+          <span class="mode-card-badge">자유로운 전략 탐험</span>
+          <h3 class="mode-card-title">탐험 모드</h3>
+          <p class="mode-card-desc">심이와 함께 다양한 가방을 사용하면서 재료를 가져오는 방법을 탐험해 봐!</p>
+          <div class="mode-card-highlights">
+            <span class="mode-highlight-chip">되돌리기 가능</span>
+            <span class="mode-highlight-chip">다시 해보기 가능</span>
+            <span class="mode-highlight-chip">여러 방법 비교</span>
+          </div>
+          <button type="button" id="btn-start-exploration" class="btn btn-primary" style="width: 100%;">
+            탐험 시작하기
+          </button>
+        </article>
+
+        <!-- CHALLENGE MODE CARD -->
+        <article class="mode-choice-card challenge-card">
+          <div class="mode-card-art" aria-hidden="true">
+            <svg viewBox="0 0 130 84">
+              <path d="M12 64 Q40 44 66 56 T118 32" fill="none" stroke="#d3b482" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 5"/>
+              <g fill="#f2be42" stroke="#9e6d17" stroke-width="1.8">
+                <circle cx="20" cy="60" r="8"/>
+                <circle cx="43" cy="50" r="8"/>
+                <circle cx="66" cy="54" r="8"/>
+                <circle cx="90" cy="44" r="8"/>
+                <polygon points="114,16 117,24 126,24 119,29 121,37 114,32 107,37 109,29 102,24 111,24" fill="#f4b938"/>
+              </g>
+              <text x="20" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#5e3e0b">1</text>
+              <text x="43" y="54" text-anchor="middle" font-size="10" font-weight="700" fill="#5e3e0b">2</text>
+              <text x="66" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="#5e3e0b">3</text>
+              <text x="90" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#5e3e0b">4</text>
+            </svg>
+          </div>
+          <span class="mode-card-badge">5연속 미션 도전</span>
+          <h3 class="mode-card-title">도전 모드</h3>
+          <p class="mode-card-desc">준비가 되었니? 재료 구하기 미션을 5번 연속 성공하고 새로운 모험을 시작해 봐!</p>
+          <div class="mode-card-highlights">
+            <span class="mode-highlight-chip">5가지 재료 연속 성공</span>
+            <span class="mode-highlight-chip">시간 제한 없음</span>
+            <span class="mode-highlight-chip">신중한 계획</span>
+          </div>
+          <button type="button" id="btn-start-challenge-intro" class="btn btn-gold" style="width: 100%;">
+            도전 시작하기
+          </button>
+        </article>
+      </div>
+
+      <button type="button" id="btn-replay-story" class="btn btn-soft btn-sm">그림책 다시 보기</button>
+    </main>
+
+    <!-- CHALLENGE INTRODUCTION VIEW -->
+    <main id="challenge-intro-view" class="paper-card mode-select-shell hidden" aria-label="도전 모드 안내">
+      <div class="challenge-intro-card">
+        <div class="mode-hero-avatar">
+          <img src="./simmy-character.png" data-simmy-char alt="심이" />
+        </div>
+        <span class="ending-streak-pill">도전 모드 · 연속 성공 0 / 5</span>
+        <h2 class="mode-hero-title">심이의 집짓기 5연속 미션 도전!</h2>
+
+        <div class="challenge-rules-box">
+          <p>이번에는 심이의 집을 지을 재료를 모두 모으는 도전이야!</p>
+          <p>가방마다 담을 수 있는 재료의 개수와 필요한 체력이 달라.</p>
+          <p>남은 체력과 왕복 횟수를 잘 생각하면서 재료를 가져와 줘.</p>
+          <p><strong>다섯 번 연속 성공하면 새로운 모험이 시작돼!</strong></p>
+        </div>
+
+        <div id="challenge-intro-bag-legend" class="challenge-bag-legend"></div>
+
+        <div class="outcome-actions">
+          <button type="button" id="btn-confirm-challenge-start" class="btn btn-gold">도전 시작하기</button>
+          <button type="button" id="btn-intro-to-exploration" class="btn btn-soft">탐험 모드로 돌아가기</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- INTERACTIVE ACTIVITY VIEW (EXPLORATION & CHALLENGE) -->
     <div id="activity-view" class="activity-wrapper hidden">
-      <!-- INFO CARD -->
-      <section class="paper-card info-card-grid" aria-label="현재 활동 정보">
+      <!-- CHALLENGE PROGRESS BAR (ONLY IN CHALLENGE MODE) -->
+      <section id="challenge-progress-card" class="paper-card challenge-progress-card hidden" aria-label="도전 모드 진행 상황">
+        <div class="challenge-streak-summary">
+          <span id="challenge-streak-text" class="challenge-streak-title">연속 성공 0 / 5</span>
+        </div>
+        <div id="challenge-steps-row" class="challenge-steps-row"></div>
+      </section>
+
+      <!-- MISSION STATUS AREA (3 CATEGORIES) -->
+      <section class="paper-card info-card-grid" aria-label="현재 미션 상태">
+        <!-- 1. Materials -->
         <div class="info-stat-tile highlight-material">
-          <span class="info-stat-label">필요한 재료</span>
-          <span id="info-required-material" class="info-stat-value">나무 12개</span>
+          <div class="info-stat-top">
+            <span id="status-material-label" class="info-stat-label">나무 모으기</span>
+            <span id="status-material-value" class="info-stat-value">0 / 10개</span>
+          </div>
+          <div class="material-bar-track" aria-hidden="true">
+            <div id="status-material-bar" class="material-bar-fill" style="width: 0%;"></div>
+          </div>
+          <span id="status-material-sub" class="info-stat-sub">아직 10개 더 필요해!</span>
         </div>
+
+        <!-- 2. Energy -->
+        <div class="info-stat-tile highlight-energy">
+          <div class="info-stat-top">
+            <span class="info-stat-label">심이의 체력</span>
+            <span id="status-energy-value" class="info-stat-value">❤️ 12 / 12</span>
+          </div>
+          <div class="energy-bar-track" role="progressbar" aria-label="심이의 남은 체력" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12" id="status-energy-progressbar">
+            <div id="status-energy-bar" class="energy-bar-fill" style="width: 100%;"></div>
+          </div>
+          <span id="status-energy-sub" class="info-stat-sub">남은 체력 12</span>
+        </div>
+
+        <!-- 3. Round Trips -->
         <div class="info-stat-tile highlight-trips">
-          <span class="info-stat-label">최대 왕복 횟수</span>
-          <span id="info-max-trips" class="info-stat-value">5번</span>
-        </div>
-        <div class="info-stat-tile">
-          <span class="info-stat-label">다녀온 횟수</span>
-          <span id="info-completed-trips" class="info-stat-value">0번</span>
-        </div>
-        <div class="info-stat-tile">
-          <span class="info-stat-label">남은 왕복</span>
-          <span id="info-remaining-trips" class="info-stat-value">5번</span>
+          <div class="info-stat-top">
+            <span class="info-stat-label">남은 왕복 횟수</span>
+            <span id="status-trips-value" class="info-stat-value">3 / 3회</span>
+          </div>
+          <div id="status-trip-dots" class="trip-dots-row" aria-hidden="true"></div>
+          <span id="status-trips-sub" class="info-stat-sub">다녀온 횟수 0회</span>
         </div>
       </section>
 
@@ -1462,7 +2245,6 @@
       <!-- SCENIC HOUSE <-> PATH <-> FOREST STAGE -->
       <section class="paper-card scene-stage-card" aria-label="집터와 숲 사이의 길">
         <div id="scene-panorama" class="scene-panorama">
-          <!-- Watercolor-inspired scenic backdrop SVG -->
           <svg class="scene-backdrop-svg" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1485,9 +2267,7 @@
               </linearGradient>
             </defs>
 
-            <!-- Sky -->
             <rect x="0" y="0" width="1000" height="145" fill="url(#skyGrad)" />
-            <!-- Soft sun & clouds -->
             <circle cx="885" cy="52" r="28" fill="#fef0b5" opacity="0.9" />
             <g fill="#ffffff" opacity="0.82">
               <ellipse cx="220" cy="48" rx="48" ry="18" />
@@ -1496,20 +2276,13 @@
               <ellipse cx="560" cy="52" rx="36" ry="16" />
             </g>
 
-            <!-- Distant hills -->
             <path d="M0 142 Q180 96 370 130 T740 124 T1000 138 L1000 175 L0 175 Z" fill="url(#hillFar)" opacity="0.72" />
-
-            <!-- Meadow ground -->
             <path d="M0 136 Q260 120 520 138 T1000 132 L1000 300 L0 300 Z" fill="url(#meadowGrad)" />
-
-            <!-- Winding dirt path connecting House site (left) to Forest (right) -->
             <path d="M135 232 Q345 198 510 226 T855 218 L865 258 Q680 278 498 258 T135 270 Z" fill="url(#pathGrad)" stroke="#d3b482" stroke-width="2.5" />
 
-            <!-- LEFT: Simmy's House Construction Site (stone foundation + stakes + rope) -->
+            <!-- LEFT: Simmy's House Construction Site -->
             <g transform="translate(24, 152)">
-              <!-- Cleared earth -->
               <polygon points="18,46 150,36 184,74 42,88" fill="#e1bf8a" stroke="#c39d66" stroke-width="2" />
-              <!-- Foundation stones -->
               <g fill="#c9c4b8" stroke="#8d877a" stroke-width="1.5">
                 <rect x="20" y="42" width="24" height="11" rx="4" />
                 <rect x="48" y="39" width="25" height="11" rx="4" />
@@ -1522,14 +2295,12 @@
                 <rect x="132" y="71" width="26" height="11" rx="4" />
                 <rect x="160" y="67" width="24" height="11" rx="4" />
               </g>
-              <!-- Wooden corner stakes -->
               <g fill="#9e6d40" stroke="#6c4726" stroke-width="1.6">
                 <rect x="16" y="18" width="9" height="34" rx="3" />
                 <rect x="148" y="10" width="9" height="32" rx="3" />
                 <rect x="38" y="54" width="9" height="35" rx="3" />
                 <rect x="176" y="42" width="9" height="35" rx="3" />
               </g>
-              <!-- Rope lines -->
               <path d="M21 26 L152 18 L180 50 L43 62 Z" fill="none" stroke="#efe2c4" stroke-width="2.6" stroke-dasharray="5 2" />
             </g>
 
@@ -1543,7 +2314,6 @@
 
             <!-- RIGHT: Lush Watercolor Forest -->
             <g transform="translate(765, 22)">
-              <!-- Back trees -->
               <rect x="45" y="112" width="15" height="65" rx="4" fill="#855e3b" />
               <circle cx="52" cy="90" r="42" fill="#6f9e5a" />
               <circle cx="32" cy="108" r="28" fill="#84b368" />
@@ -1559,7 +2329,6 @@
               <circle cx="170" cy="112" r="30" fill="#95c56f" />
             </g>
 
-            <!-- Wildflowers along the meadow -->
             <g opacity="0.9">
               <circle cx="275" cy="272" r="4.5" fill="#fffdf6" />
               <circle cx="275" cy="272" r="2" fill="#f2be42" />
@@ -1572,21 +2341,18 @@
             </g>
           </svg>
 
-          <!-- Location labels -->
           <div class="scene-location-tag house-tag">
             <span>심이의 집터</span>
             <span id="scene-delivered-badge" class="scene-count-badge">0개 도착</span>
           </div>
           <div class="scene-location-tag forest-tag">
             <span>재료의 숲</span>
-            <span id="scene-forest-badge" class="scene-count-badge">12개 남음</span>
+            <span id="scene-forest-badge" class="scene-count-badge">10개 남음</span>
           </div>
 
-          <!-- Visual piles at House & Forest -->
           <div id="scene-house-pile" class="scene-house-pile" aria-hidden="true"></div>
           <div id="scene-forest-pile" class="scene-forest-pile" aria-hidden="true"></div>
 
-          <!-- ANIMATED SIMMY CHARACTER LAYER (uses simmy-character.png) -->
           <div id="simmy-actor" class="simmy-actor">
             <div class="simmy-actor-inner">
               <img
@@ -1602,14 +2368,13 @@
           </div>
         </div>
 
-        <!-- Delivered / Remaining / Trip History Strip -->
         <div class="scene-status-strip">
           <div class="scene-counts-group">
             <span>집에 옮긴 재료: <strong id="strip-delivered-count">0개</strong></span>
-            <span>숲에 남은 재료: <strong id="strip-forest-count">12개</strong></span>
+            <span>숲에 남은 재료: <strong id="strip-forest-count">10개</strong></span>
           </div>
           <div class="trip-sequence-strip">
-            <span>이번 라운드 운반 기록:</span>
+            <span>이번 미션 운반 기록:</span>
             <span id="strip-trip-history">아직 출발 전이에요</span>
           </div>
         </div>
@@ -1621,7 +2386,7 @@
         <div id="stage-home-panel">
           <div class="panel-heading-row" style="margin-bottom: 0.75rem;">
             <h2 class="panel-title">가방을 골라 숲으로 출발해 볼까요?</h2>
-            <span style="font-size: 0.86rem; color: var(--ink-muted); font-weight: 700;">매번 원하는 가방을 자유롭게 고를 수 있어요</span>
+            <span style="font-size: 0.86rem; color: var(--ink-muted); font-weight: 700;">남은 체력 안에서 원하는 가방을 자유롭게 고를 수 있어요</span>
           </div>
 
           <div id="bags-grid" class="bags-grid" role="radiogroup" aria-label="가방 선택"></div>
@@ -1637,7 +2402,7 @@
           </div>
         </div>
 
-        <!-- WALKING STATUS (TO FOREST / HOME) -->
+        <!-- WALKING STATUS -->
         <div id="stage-walking-panel" class="hidden">
           <div class="walking-status-box">
             <div id="walking-status-title" class="walking-status-title">심이가 숲으로 걸어가고 있어요...</div>
@@ -1645,15 +2410,14 @@
           </div>
         </div>
 
-        <!-- FOREST LOADING (DRAG & DROP) -->
+        <!-- FOREST LOADING (CLICK/TAP + DRAG & DROP) -->
         <div id="stage-forest-panel" class="hidden">
           <div class="panel-heading-row" style="margin-bottom: 0.75rem;">
-            <h2 class="panel-title">숲에서 재료를 하나씩 가방으로 끌어다 담아보세요!</h2>
+            <h2 class="panel-title">숲에서 재료를 클릭하거나 끌어다 가방에 담아보세요!</h2>
             <span id="forest-bag-label" style="font-size: 0.9rem; font-weight: 700; color: var(--scarf-blue-dark);"></span>
           </div>
 
           <div class="forest-workspace-grid">
-            <!-- FOREST ZONE -->
             <div id="dropzone-forest" class="drop-zone-box drop-zone-forest" data-drop-zone="FOREST" aria-label="숲에 있는 재료">
               <div class="zone-header">
                 <span class="zone-title">숲에 남은 재료</span>
@@ -1662,7 +2426,6 @@
               <div id="forest-items-tray" class="forest-tray"></div>
             </div>
 
-            <!-- BAG ZONE -->
             <div id="dropzone-bag" class="drop-zone-box drop-zone-bag" data-drop-zone="BAG" aria-label="선택한 가방">
               <div class="zone-header">
                 <span id="bag-zone-title" class="zone-title">선택한 가방</span>
@@ -1673,77 +2436,107 @@
             </div>
           </div>
 
-          <div class="action-footer-row" style="margin-top: 1rem; justify-content: flex-end;">
+          <div class="action-footer-row" style="margin-top: 1rem; justify-content: space-between;">
+            <span id="forest-energy-note" style="font-size: 0.88rem; font-weight: 700; color: var(--energy-rose-dark);"></span>
             <button type="button" id="btn-return-home" class="btn btn-blue" disabled>
               집으로 돌아가기
             </button>
           </div>
         </div>
 
-        <!-- TRIP LIMIT REACHED -->
-        <div id="stage-limit-panel" class="hidden">
-          <div class="outcome-card limit-reached">
+        <!-- MISSION FAILURE (EXPLORATION OR CHALLENGE) -->
+        <div id="stage-failure-panel" class="hidden">
+          <div class="outcome-card failure-card">
             <div class="outcome-simmy-wrap">
               <img src="./simmy-character.png" data-simmy-char alt="심이" />
             </div>
-            <h2 class="outcome-headline">아직 가져와야 할 재료가 남아 있네.</h2>
-            <div class="outcome-messages">
-              <p>다른 방법으로 다시 해볼까?</p>
-            </div>
-            <div id="limit-metrics-row" class="summary-metrics-row"></div>
-            <div class="outcome-history-box" style="border-color: #e4c98d;">
-              <span class="outcome-history-label">지금까지 옮긴 기록</span>
-              <div id="limit-history-seq" class="outcome-history-seq"></div>
-            </div>
-            <div class="outcome-actions">
-              <button type="button" id="btn-limit-restart" class="btn btn-warm">처음부터 다시 해보기</button>
-              <button type="button" id="btn-limit-undo" class="btn btn-blue">마지막 운반 되돌리기</button>
-            </div>
+            <h2 id="failure-headline" class="outcome-headline">아직 가져와야 할 재료가 남아 있네.</h2>
+            <div id="failure-messages" class="outcome-messages"></div>
+            <div id="failure-metrics-row" class="summary-metrics-row"></div>
+            <div id="failure-trip-list" class="outcome-trip-list"></div>
+            <div id="failure-actions" class="outcome-actions"></div>
           </div>
         </div>
 
-        <!-- ROUND COMPLETE -->
-        <div id="stage-complete-panel" class="hidden">
+        <!-- MISSION SUCCESS (EXPLORATION OR INTERMEDIATE CHALLENGE 1-4) -->
+        <div id="stage-success-panel" class="hidden">
           <div class="outcome-card">
             <div class="outcome-simmy-wrap celebrating">
               <img src="./simmy-character.png" data-simmy-char alt="기뻐하는 심이" />
             </div>
-            <h2 id="complete-headline" class="outcome-headline">우와! 나무를 모두 가져왔어!</h2>
-            <div class="outcome-messages">
-              <p>덕분에 집을 지을 준비가 조금 더 되었네!</p>
-              <p>정말 고마워!</p>
-            </div>
-            <div id="complete-metrics-row" class="summary-metrics-row"></div>
-            <div class="outcome-history-box">
-              <span class="outcome-history-label">내가 재료를 옮긴 기록</span>
-              <div id="complete-history-seq" class="outcome-history-seq"></div>
-            </div>
-            <div class="outcome-actions">
-              <button type="button" id="btn-next-material" class="btn btn-primary">다른 재료도 같이 구해줄래?</button>
-              <button type="button" id="btn-finish-today" class="btn btn-soft">오늘은 여기까지</button>
-            </div>
+            <h2 id="success-headline" class="outcome-headline">우와! 나무를 모두 가져왔어!</h2>
+            <div id="success-messages" class="outcome-messages"></div>
+            <div id="success-metrics-row" class="summary-metrics-row"></div>
+            <div id="success-trip-list" class="outcome-trip-list"></div>
+            <div id="success-actions" class="outcome-actions"></div>
           </div>
         </div>
       </section>
 
-      <!-- PART I: COLLAPSIBLE SESSION HISTORY -->
+      <!-- COLLAPSIBLE SESSION HISTORY -->
       <section class="paper-card history-panel" aria-label="활동 기록">
         <button type="button" id="btn-toggle-history" class="history-toggle-btn" aria-expanded="false">
           <span class="history-toggle-left">
             <span>활동 기록</span>
-            <span id="history-rounds-badge" class="history-count-tag">0라운드 완료</span>
+            <span id="history-rounds-badge" class="history-count-tag">0개 미션 기록</span>
           </span>
           <span id="history-toggle-indicator" class="history-toggle-indicator">펼치기 ▼</span>
         </button>
 
         <div id="history-body" class="history-body hidden">
           <div class="history-toolbar">
-            <span class="history-note">현재 세션의 모든 재료·가방 선택·운반 기록이 브라우저 안에만 저장됩니다.</span>
+            <span class="history-note">현재 세션의 모든 탐험·도전 미션 조건, 가방 선택, 체력 및 운반 기록이 브라우저 안에만 저장됩니다.</span>
             <button type="button" id="btn-export-json" class="btn btn-warm btn-sm">JSON으로 저장하기</button>
           </div>
           <div id="history-rounds-list" class="history-rounds-list"></div>
         </div>
       </section>
+    </div>
+
+    <!-- FINAL STORYBOOK ENDING: TREASURE MAP DISCOVERY (CHALLENGE 5/5 ONLY) -->
+    <main id="treasure-ending-view" class="paper-card story-shell ending-shell hidden" aria-label="심이의 탐험 1탄 완료 그림책">
+      <div class="story-page-stage">
+        <div class="ending-header-block">
+          <h2 class="ending-title">심이의 탐험 (1탄) 완료!</h2>
+          <span class="ending-streak-pill">연속 성공 5 / 5</span>
+        </div>
+
+        <div class="story-illustration-frame">
+          <img
+            id="treasure-ending-image"
+            src="./Simmy_Treasure_Map_Discovery.webp"
+            alt="보물 지도를 발견한 심이"
+          />
+        </div>
+
+        <div class="story-text-box">
+          <p class="story-line">심이는 집을 지을 재료를 모두 모았어요.</p>
+          <p class="story-line">그런데 마지막 재료를 가져오던 중, 숲속 커다란 나무 아래에서 오래된 지도를 발견했어요.</p>
+          <p class="story-line story-quote">"어? 보물이 숨겨진 곳을 알려주는 지도인가 봐!"</p>
+          <p class="story-line story-quote">"우리 함께 보물을 찾으러 떠나볼까?"</p>
+          <p class="story-line story-ending-invite">심이의 모험 2탄을 해볼까요?</p>
+        </div>
+      </div>
+
+      <div class="ending-actions-wrap">
+        <div class="ending-buttons-row">
+          <button type="button" id="btn-episode-2" class="btn btn-primary">2탄 모험 시작하기</button>
+          <a id="btn-ending-home" href="index.html" class="btn btn-soft">오늘은 여기까지</a>
+        </div>
+        <div id="ep2-prep-notice" class="ep2-prep-notice">2탄 모험은 준비 중이에요!</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- LEAVE CHALLENGE CONFIRMATION MODAL -->
+  <div id="leave-challenge-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="leave-modal-title">
+    <div class="modal-card">
+      <h3 id="leave-modal-title" class="modal-title">도전 모드를 그만할까요?</h3>
+      <p class="modal-body">지금 모드 선택으로 돌아가면 진행 중인 도전 모드의 연속 성공 기록이 끝나고, 다음 도전은 0 / 5부터 새로 시작해요.</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel-leave-challenge" class="btn btn-soft">계속 도전하기</button>
+        <button type="button" id="btn-confirm-leave-challenge" class="btn btn-warm">모드 선택으로 가기</button>
+      </div>
     </div>
   </div>
 
@@ -1751,17 +2544,58 @@
     'use strict';
 
     /* ============================================================
-       1. CONSTANTS & ASSETS
+       1. CONSTANTS, CONFIGURATION & ASSETS
        ============================================================ */
     const STAGES = Object.freeze({
       STORY: 'STORY',
+      MODE_SELECT: 'MODE_SELECT',
+      CHALLENGE_INTRO: 'CHALLENGE_INTRO',
       HOME: 'HOME',
       WALKING_TO_FOREST: 'WALKING_TO_FOREST',
       FOREST_LOADING: 'FOREST_LOADING',
       WALKING_HOME: 'WALKING_HOME',
-      ROUND_COMPLETE: 'ROUND_COMPLETE',
-      TRIP_LIMIT_REACHED: 'TRIP_LIMIT_REACHED'
+      MISSION_SUCCESS: 'MISSION_SUCCESS',
+      MISSION_FAILURE: 'MISSION_FAILURE',
+      TREASURE_ENDING: 'TREASURE_ENDING'
     });
+
+    const MODES = Object.freeze({
+      EXPLORATION: 'exploration',
+      CHALLENGE: 'challenge'
+    });
+
+    const MISSION_CATEGORIES = Object.freeze({
+      ENERGY_FOCUSED: 'energy_focused',
+      TRIPS_FOCUSED: 'trips_focused',
+      COMBINED_CONSTRAINT: 'combined_constraint',
+      PARTIAL_LOADING: 'partial_loading',
+      MULTIPLE_SOLUTIONS: 'multiple_solutions'
+    });
+
+    const CATEGORY_LABELS = Object.freeze({
+      energy_focused: '체력 절약 전략',
+      trips_focused: '왕복 횟수 전략',
+      combined_constraint: '체력·왕복 복합 전략',
+      partial_loading: '부분 적재 전략',
+      multiple_solutions: '여러 가지 방법 탐색'
+    });
+
+    const GENERATION_CONFIG = Object.freeze({
+      minMaterials: 5,
+      maxMaterials: 30,
+      minTrips: 2,
+      maxTrips: 10,
+      minEnergy: 4,
+      maxEnergy: 40,
+      maxAttempts: 240,
+      challengeTargetStreak: 5
+    });
+
+    // Centralized Episode 2 destination (null until Episode 2 HTML file is created)
+    const EPISODE_2_URL = null;
+    const HOME_URL = 'index.html';
+    const WALK_DURATION_MS = 1350;
+    const DRAG_THRESHOLD_PX = 8;
 
     const STORY_PAGES = [
       {
@@ -1873,12 +2707,15 @@
       }
     ];
 
+    const CHALLENGE_MATERIAL_ORDER = ['wood', 'stone', 'brick', 'branch', 'roof_tile'];
+
     const BAGS = [
       {
         id: 'small',
         name: '작은 가방',
         capacity: 2,
-        description: '이 가방은 가벼워! 한 번에 2개까지 담을 수 있어!',
+        energyCost: 2,
+        description: '가벼워서 체력을 적게 쓰지만, 한 번에 최대 2개까지 담을 수 있어요.',
         svg: `
           <svg viewBox="0 0 48 48" aria-hidden="true">
             <path d="M18 16 C18 10 30 10 30 16" fill="none" stroke="#7d5634" stroke-width="3" stroke-linecap="round"/>
@@ -1892,7 +2729,8 @@
         id: 'medium',
         name: '중간 가방',
         capacity: 3,
-        description: '이 가방은 좀 무겁지만, 한 번에 3개까지 담을 수 있어!',
+        energyCost: 4,
+        description: '한 번에 최대 3개까지 담고, 왕복할 때 체력을 4 소모해요.',
         svg: `
           <svg viewBox="0 0 48 48" aria-hidden="true">
             <path d="M16 15 C16 8 32 8 32 15" fill="none" stroke="#3f6289" stroke-width="3.2" stroke-linecap="round"/>
@@ -1906,7 +2744,8 @@
         id: 'large',
         name: '큰 가방',
         capacity: 5,
-        description: '이 가방은 많이 무겁지만, 대신 한 번에 최대 5개까지 담을 수 있어!',
+        energyCost: 6,
+        description: '무거워서 체력을 6 쓰지만, 한 번에 최대 5개까지 담을 수 있어요.',
         svg: `
           <svg viewBox="0 0 48 48" aria-hidden="true">
             <path d="M14 14 C14 7 34 7 34 14" fill="none" stroke="#426940" stroke-width="3.4" stroke-linecap="round"/>
@@ -1920,8 +2759,16 @@
       }
     ];
 
-    const HOME_URL = 'https://radixmathlab.io/';
-    const WALK_DURATION_MS = 1350;
+    const MIN_BAG_ENERGY_COST = Math.min(...BAGS.map((b) => b.energyCost));
+
+    // Verified fallback missions (all checked with findFeasiblePlans)
+    const VERIFIED_FALLBACKS = Object.freeze({
+      energy_focused: { T: 10, H: 10, N: 5 },
+      trips_focused: { T: 10, H: 12, N: 2 },
+      combined_constraint: { T: 9, H: 10, N: 3 },
+      partial_loading: { T: 9, H: 12, N: 2 },
+      multiple_solutions: { T: 10, H: 12, N: 3 }
+    });
 
     /* ============================================================
        2. AUTHORITATIVE APPLICATION STATE
@@ -1929,27 +2776,53 @@
     const state = {
       sessionStartedAt: new Date().toISOString(),
       stage: STAGES.STORY,
+      mode: null, // 'exploration' | 'challenge' | null
       storyPageIndex: 0,
-      materialIndex: 0,
-      roundNumber: 0,
-      lastGeneratedPair: null,
-      currentRound: null,
+      explorationMaterialIndex: 0,
+      missionSeqCounter: 0,
+      categoryCycleIndex: 0,
+      lastGeneratedTriple: null,
+
+      // Current active mission state
+      currentMission: null,
       selectedBagId: null,
       materials: [], // [{ id, index, location: 'FOREST' | 'BAG' | 'DELIVERED' }]
       simmyPositionPct: 16,
       simmyFacingLeft: false,
-      historyPanelOpen: false,
-      completedRounds: [],
       bagNoticeMessage: '',
+
+      // Challenge mode tracking
+      challenge: {
+        attemptSeq: 0,
+        activeAttemptId: null,
+        consecutiveSuccesses: 0,
+        currentMissionIndex: 0, // 0..4
+        categoryPlan: [],
+        currentAttempt: null,
+        lastFailedMissionSpec: null,
+        lastAchievedStreak: 0,
+        endingTriggeredForAttemptId: null
+      },
+
+      // Session records (never overwrite earlier attempts)
+      historyPanelOpen: false,
+      missionAttempts: [],
+      challengeAttempts: [],
       processedSimmyDataUrl: null
     };
 
     let activeWalkFrameId = null;
-    let activeDrag = null;
+    let activeWalkToken = 0;
+    let activePointerGesture = null;
+    let lastPointerHandledAt = 0;
 
     /* ============================================================
-       3. HELPER & MATHEMATICAL INTEGRITY FUNCTIONS
+       3. MATHEMATICAL FEASIBILITY & MISSION GENERATION
        ============================================================ */
+    function getMaterialById(id) {
+      return MATERIALS.find((m) => m.id === id) || MATERIALS[0];
+    }
+
     function getMaterialByIndex(idx) {
       return MATERIALS[((idx % MATERIALS.length) + MATERIALS.length) % MATERIALS.length];
     }
@@ -1962,29 +2835,189 @@
       return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
+    function shuffleArray(list) {
+      const arr = list.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
     /**
-     * Generates valid (T, N) satisfying:
-     *   5 <= T <= 30
-     *   3 <= N <= 10
-     *   T < 5 * N  (strict inequality)
-     * Avoids repeating the exact same (T, N) pair consecutively.
+     * Exhaustive feasibility check for (T, H, N).
+     * Small: cap 2, energy 2
+     * Medium: cap 3, energy 4
+     * Large: cap 5, energy 6
+     * Requires:
+     *   trips = a + b + c, 1 <= trips <= N, trips <= T
+     *   capacity = 2a + 3b + 5c >= T
+     *   energy = 2a + 4b + 6c <= H
      */
-    function generateRoundParameters(previousPair) {
-      const N = randomInt(3, 10);
-      const maxT = Math.min(30, 5 * N - 1);
-      let T = randomInt(5, maxT);
+    function findFeasiblePlans(T, H, N) {
+      const plans = [];
+      if (!Number.isInteger(T) || !Number.isInteger(H) || !Number.isInteger(N)) return plans;
+      if (T < 1 || H < MIN_BAG_ENERGY_COST || N < 1) return plans;
 
-      if (previousPair && previousPair.N === N && previousPair.T === T) {
-        const rangeSize = maxT - 5 + 1;
-        const offset = randomInt(1, rangeSize - 1);
-        T = 5 + ((T - 5 + offset) % rangeSize);
+      for (let a = 0; a <= N; a++) {
+        for (let b = 0; b <= N - a; b++) {
+          for (let c = 0; c <= N - a - b; c++) {
+            const trips = a + b + c;
+            const capacity = 2 * a + 3 * b + 5 * c;
+            const energy = 2 * a + 4 * b + 6 * c;
+
+            if (trips >= 1 && trips <= T && capacity >= T && energy <= H) {
+              plans.push({
+                smallTrips: a,
+                mediumTrips: b,
+                largeTrips: c,
+                trips,
+                capacity,
+                energy
+              });
+            }
+          }
+        }
       }
 
-      if (T < 5 || T > 30 || N < 3 || N > 10 || !(T < 5 * N)) {
-        throw new Error(`Invalid generated parameters: T=${T}, N=${N}`);
+      return plans;
+    }
+
+    function matchesCategory(category, T, H, N, plans) {
+      if (!plans || plans.length === 0) return false;
+      const minEnergy = Math.min(...plans.map((p) => p.energy));
+
+      switch (category) {
+        case MISSION_CATEGORIES.ENERGY_FOCUSED: {
+          // Plentiful round trips, tight energy; pure large-bag strategy fails; small bags needed
+          const pureLargeWorks = plans.some((p) => p.smallTrips === 0 && p.mediumTrips === 0);
+          const usesSmall = plans.some((p) => p.smallTrips >= 2);
+          return N >= 4 && !pureLargeWorks && usesSmall && H <= Math.ceil(T * 1.15) && H - minEnergy <= 2;
+        }
+        case MISSION_CATEGORIES.TRIPS_FOCUSED: {
+          // Tight round trips so small/medium alone cannot carry T (3*N < T -> must use large bags)
+          return N <= 6 && 3 * N < T && plans.every((p) => p.largeTrips >= 1) && H - minEnergy <= 2;
+        }
+        case MISSION_CATEGORIES.COMBINED_CONSTRAINT: {
+          // No single-bag-type plan solves the mission; student must mix at least two bag types
+          const singleBagWorks = plans.some((p) => {
+            const distinctTypes =
+              (p.smallTrips > 0 ? 1 : 0) +
+              (p.mediumTrips > 0 ? 1 : 0) +
+              (p.largeTrips > 0 ? 1 : 0);
+            return distinctTypes === 1;
+          });
+          return !singleBagWorks && H - minEnergy <= 2;
+        }
+        case MISSION_CATEGORIES.PARTIAL_LOADING: {
+          // Every feasible solution strictly exceeds T in total bag capacity -> partial loading required
+          return plans.every((p) => p.capacity > T) && H - minEnergy <= 2;
+        }
+        case MISSION_CATEGORIES.MULTIPLE_SOLUTIONS: {
+          // At least two distinct reasonable strategies exist (e.g. different bag mixes)
+          const distinctConfigs = new Set(
+            plans
+              .filter((p) => p.capacity - T <= 3)
+              .map((p) => `${p.smallTrips}-${p.mediumTrips}-${p.largeTrips}`)
+          );
+          const hasLargeOption = plans.some((p) => p.largeTrips >= 1);
+          return distinctConfigs.size >= 2 && hasLargeOption && N <= 7 && H - minEnergy <= 2;
+        }
+        default:
+          return plans.length > 0;
+      }
+    }
+
+    function isSameTriple(a, b) {
+      return Boolean(a && b && a.T === b.T && a.H === b.H && a.N === b.N);
+    }
+
+    function buildCategoryCandidatePool(category, minT, maxT) {
+      const pool = [];
+      const lowT = Math.max(GENERATION_CONFIG.minMaterials, minT);
+      const highT = Math.min(GENERATION_CONFIG.maxMaterials, maxT);
+
+      for (let T = lowT; T <= highT; T++) {
+        for (let N = GENERATION_CONFIG.minTrips; N <= GENERATION_CONFIG.maxTrips; N++) {
+          for (let H = GENERATION_CONFIG.minEnergy; H <= GENERATION_CONFIG.maxEnergy; H += 2) {
+            const plans = findFeasiblePlans(T, H, N);
+            if (plans.length > 0 && matchesCategory(category, T, H, N, plans)) {
+              pool.push({ T, H, N });
+            }
+          }
+        }
+      }
+      return pool;
+    }
+
+    /**
+     * Generates a mathematically verified feasible mission (T, H, N) matching the intended category.
+     * Avoids repeating the previous triple and uses bounded attempts + verified fallback.
+     */
+    function generateMissionParameters(options = {}) {
+      const allCategories = Object.values(MISSION_CATEGORIES);
+      const requestedCategory =
+        options.category || allCategories[state.categoryCycleIndex % allCategories.length];
+      if (!options.category) {
+        state.categoryCycleIndex += 1;
       }
 
-      return { T, N };
+      const previousTriple = options.previousTriple || state.lastGeneratedTriple;
+      const minT = options.minT || GENERATION_CONFIG.minMaterials;
+      const maxT = options.maxT || GENERATION_CONFIG.maxMaterials;
+
+      // Primary bounded randomized search within category
+      for (let attempt = 0; attempt < GENERATION_CONFIG.maxAttempts; attempt++) {
+        const T = randomInt(minT, maxT);
+        const N = randomInt(GENERATION_CONFIG.minTrips, GENERATION_CONFIG.maxTrips);
+        const H = randomInt(GENERATION_CONFIG.minEnergy / 2, GENERATION_CONFIG.maxEnergy / 2) * 2;
+        if (isSameTriple({ T, H, N }, previousTriple)) continue;
+
+        const plans = findFeasiblePlans(T, H, N);
+        if (plans.length > 0 && matchesCategory(requestedCategory, T, H, N, plans)) {
+          return { T, H, N, category: requestedCategory, feasiblePlanCount: plans.length };
+        }
+      }
+
+      // Deterministic pool sampling for rarer categories (like strict partial_loading)
+      let pool = buildCategoryCandidatePool(requestedCategory, minT, maxT).filter(
+        (c) => !isSameTriple(c, previousTriple)
+      );
+      if (pool.length === 0) {
+        pool = buildCategoryCandidatePool(
+          requestedCategory,
+          GENERATION_CONFIG.minMaterials,
+          GENERATION_CONFIG.maxMaterials
+        ).filter((c) => !isSameTriple(c, previousTriple));
+      }
+
+      if (pool.length > 0) {
+        const chosen = pool[randomInt(0, pool.length - 1)];
+        const plans = findFeasiblePlans(chosen.T, chosen.H, chosen.N);
+        if (plans.length > 0) {
+          return {
+            T: chosen.T,
+            H: chosen.H,
+            N: chosen.N,
+            category: requestedCategory,
+            feasiblePlanCount: plans.length
+          };
+        }
+      }
+
+      // Guaranteed verified fallback
+      const fallback = VERIFIED_FALLBACKS[requestedCategory] || VERIFIED_FALLBACKS.multiple_solutions;
+      const fallbackPlans = findFeasiblePlans(fallback.T, fallback.H, fallback.N);
+      if (fallbackPlans.length === 0) {
+        throw new Error('Fallback mission unexpectedly infeasible');
+      }
+      return {
+        T: fallback.T,
+        H: fallback.H,
+        N: fallback.N,
+        category: requestedCategory,
+        feasiblePlanCount: fallbackPlans.length
+      };
     }
 
     function createInitialMaterials(quantity) {
@@ -1999,14 +3032,47 @@
       return items;
     }
 
+    function getTotalEnergyUsed(mission = state.currentMission) {
+      if (!mission) return 0;
+      return mission.trips.reduce((sum, t) => sum + t.energyCost, 0);
+    }
+
+    function getRemainingEnergy(mission = state.currentMission) {
+      if (!mission) return 0;
+      return mission.initialEnergy - getTotalEnergyUsed(mission);
+    }
+
+    function getRemainingTrips(mission = state.currentMission) {
+      if (!mission) return 0;
+      return mission.maxTrips - mission.completedTrips;
+    }
+
+    function getAffordableBags(mission = state.currentMission) {
+      const remaining = getRemainingEnergy(mission);
+      return BAGS.filter((b) => b.energyCost <= remaining);
+    }
+
     /**
-     * Strictly enforces T = forestMaterials + bagMaterials + deliveredMaterials
+     * Strictly enforces all three conservation invariants:
+     *   1. Material conservation: forest + bag + delivered === T (unique IDs)
+     *   2. Energy conservation: remainingEnergy === H - sum(trip.energyCost), 0 <= remaining <= H
+     *   3. Round-trip conservation: remainingTrips === N - completedTrips, 0 <= remaining <= N
      */
     function validateConservation() {
-      if (!state.currentRound) {
-        return { valid: true, T: 0, forest: 0, bag: 0, delivered: 0 };
+      if (!state.currentMission) {
+        return {
+          valid: true,
+          T: 0,
+          forest: 0,
+          bag: 0,
+          delivered: 0,
+          remainingEnergy: 0,
+          remainingTrips: 0
+        };
       }
-      const T = state.currentRound.requiredQuantity;
+
+      const mission = state.currentMission;
+      const T = mission.requiredQuantity;
       const seen = new Set();
       let forest = 0;
       let bag = 0;
@@ -2014,26 +3080,48 @@
 
       for (const item of state.materials) {
         if (!item || !item.id || seen.has(item.id)) {
-          throw new Error(`Conservation violation: duplicate or missing material ID (${item && item.id})`);
+          throw new Error(`Material conservation violation: duplicate or missing ID (${item && item.id})`);
         }
         seen.add(item.id);
         if (item.location === 'FOREST') forest += 1;
         else if (item.location === 'BAG') bag += 1;
         else if (item.location === 'DELIVERED') delivered += 1;
-        else throw new Error(`Conservation violation: invalid location (${item.location})`);
+        else throw new Error(`Material conservation violation: invalid location (${item.location})`);
       }
 
       if (forest + bag + delivered !== T || state.materials.length !== T) {
-        throw new Error(`Conservation violation: ${forest} + ${bag} + ${delivered} !== ${T}`);
+        throw new Error(`Material conservation violation: ${forest}+${bag}+${delivered} !== ${T}`);
       }
 
-      return { valid: true, T, forest, bag, delivered };
+      const usedEnergy = getTotalEnergyUsed(mission);
+      const remainingEnergy = mission.initialEnergy - usedEnergy;
+      if (remainingEnergy < 0 || remainingEnergy > mission.initialEnergy) {
+        throw new Error(`Energy conservation violation: remaining=${remainingEnergy}, initial=${mission.initialEnergy}`);
+      }
+
+      if (mission.completedTrips !== mission.trips.length) {
+        throw new Error(`Round-trip conservation violation: completedTrips=${mission.completedTrips} !== trips.length=${mission.trips.length}`);
+      }
+
+      const remainingTrips = mission.maxTrips - mission.completedTrips;
+      if (remainingTrips < 0 || remainingTrips > mission.maxTrips) {
+        throw new Error(`Round-trip conservation violation: remainingTrips=${remainingTrips}, maxTrips=${mission.maxTrips}`);
+      }
+
+      return {
+        valid: true,
+        T,
+        forest,
+        bag,
+        delivered,
+        usedEnergy,
+        remainingEnergy,
+        remainingTrips
+      };
     }
 
     /* ============================================================
        4. SMART TRANSPARENCY FOR simmy-character.png
-       Preserves real transparent PNGs untouched; cleanly keys out
-       pure-black exterior background if asset is an opaque JPEG.
        ============================================================ */
     function prepareSimmyCharacterAsset() {
       const img = new Image();
@@ -2109,7 +3197,6 @@
             if (y < h - 1) enqueueIfBg(x, y + 1);
           }
 
-          // Smooth anti-aliased edge feathering around removed background
           for (let y = 1; y < h - 1; y++) {
             for (let x = 1; x < w - 1; x++) {
               const p = y * w + x;
@@ -2145,14 +3232,15 @@
     }
 
     /* ============================================================
-       5. STORYBOOK NAVIGATION (PART A)
+       5. STORYBOOK & MODE NAVIGATION
        ============================================================ */
     function goToStoryPage(pageIndex) {
       if (state.stage !== STAGES.STORY) return;
       if (pageIndex < 0) return;
 
       if (pageIndex >= STORY_PAGES.length) {
-        startNewRound(0);
+        state.stage = STAGES.MODE_SELECT;
+        renderAll();
         return;
       }
 
@@ -2160,73 +3248,377 @@
       renderAll();
     }
 
-    /* ============================================================
-       6. ROUND LIFECYCLE & STATE MACHINE
-       ============================================================ */
-    function startNewRound(materialIndex) {
+    function openStorybookFromBeginning() {
+      cancelWalkAnimation();
+      state.storyPageIndex = 0;
+      state.stage = STAGES.STORY;
+      renderAll();
+    }
+
+    function isChallengeAttemptInProgress() {
+      return (
+        state.mode === MODES.CHALLENGE &&
+        state.challenge.currentAttempt &&
+        !state.challenge.currentAttempt.endedAt &&
+        (state.stage === STAGES.HOME ||
+          state.stage === STAGES.WALKING_TO_FOREST ||
+          state.stage === STAGES.FOREST_LOADING ||
+          state.stage === STAGES.WALKING_HOME ||
+          state.stage === STAGES.MISSION_SUCCESS)
+      );
+    }
+
+    function requestReturnToModeSelect() {
+      if (isChallengeAttemptInProgress()) {
+        document.getElementById('leave-challenge-modal').classList.remove('hidden');
+        return;
+      }
+      goToModeSelect();
+    }
+
+    function closeLeaveChallengeModal() {
+      document.getElementById('leave-challenge-modal').classList.add('hidden');
+    }
+
+    function abandonActiveChallengeAndGoToModeSelect() {
+      closeLeaveChallengeModal();
       cancelWalkAnimation();
 
-      const material = getMaterialByIndex(materialIndex);
-      const { T, N } = generateRoundParameters(state.lastGeneratedPair);
+      if (state.currentMission && !state.currentMission.endedAt) {
+        state.currentMission.status = 'abandoned';
+        state.currentMission.endedAt = new Date().toISOString();
+        upsertMissionAttemptRecord(state.currentMission);
+      }
 
-      state.materialIndex = materialIndex;
-      state.roundNumber += 1;
-      state.lastGeneratedPair = { T, N };
+      if (state.challenge.currentAttempt && !state.challenge.currentAttempt.endedAt) {
+        state.challenge.currentAttempt.endReason = 'abandoned';
+        state.challenge.currentAttempt.completed = false;
+        state.challenge.currentAttempt.consecutiveSuccesses = state.challenge.consecutiveSuccesses;
+        state.challenge.currentAttempt.endedAt = new Date().toISOString();
+        upsertChallengeAttemptRecord(state.challenge.currentAttempt);
+      }
+
+      state.challenge.activeAttemptId = null;
+      state.challenge.consecutiveSuccesses = 0;
+      state.challenge.currentAttempt = null;
+      state.currentMission = null;
+      state.mode = null;
+      state.stage = STAGES.MODE_SELECT;
+      renderAll();
+    }
+
+    function goToModeSelect() {
+      cancelWalkAnimation();
+      if (
+        state.mode === MODES.EXPLORATION &&
+        state.currentMission &&
+        state.currentMission.status === 'in_progress' &&
+        state.currentMission.completedTrips > 0
+      ) {
+        state.currentMission.status = 'abandoned';
+        state.currentMission.endedAt = new Date().toISOString();
+        upsertMissionAttemptRecord(state.currentMission);
+      }
+      state.mode = null;
+      state.currentMission = null;
+      state.selectedBagId = null;
+      state.stage = STAGES.MODE_SELECT;
+      renderAll();
+    }
+
+    function openChallengeIntro() {
+      cancelWalkAnimation();
+      state.mode = MODES.CHALLENGE;
+      state.challenge.consecutiveSuccesses = 0;
+      state.challenge.activeAttemptId = null;
+      state.challenge.currentAttempt = null;
+      state.currentMission = null;
+      state.stage = STAGES.CHALLENGE_INTRO;
+      renderAll();
+    }
+
+    /* ============================================================
+       6. MISSION & CHALLENGE LIFECYCLE
+       ============================================================ */
+    function snapshotMission(mission) {
+      const delivered = mission.trips.reduce((sum, t) => sum + t.carriedCount, 0);
+      const totalEnergyUsed = getTotalEnergyUsed(mission);
+      return {
+        attemptRecordId: mission.attemptRecordId,
+        mode: mission.mode,
+        missionId: mission.missionId,
+        attemptNumber: mission.attemptNumber,
+        challengeAttemptId: mission.challengeAttemptId || null,
+        challengeMissionIndex: mission.challengeMissionIndex || null,
+        materialId: mission.materialId,
+        materialName: mission.materialName,
+        requiredQuantity: mission.requiredQuantity,
+        initialEnergy: mission.initialEnergy,
+        maxTrips: mission.maxTrips,
+        category: mission.category,
+        status: mission.status,
+        failureReason: mission.failureReason || null,
+        completed: mission.status === 'completed',
+        deliveredQuantity: delivered,
+        completedTrips: mission.completedTrips,
+        totalEnergyUsed,
+        remainingEnergy: mission.initialEnergy - totalEnergyUsed,
+        tripSequence: mission.trips.map((t) => t.carriedCount),
+        trips: mission.trips.map((t) => ({ ...t, materialIds: [...t.materialIds] })),
+        undoCount: mission.undoCount,
+        undoActions: mission.undoActions.map((u) => ({ ...u })),
+        failureEvents: mission.failureEvents.map((f) => ({ ...f })),
+        startedAt: mission.startedAt,
+        endedAt: mission.endedAt
+      };
+    }
+
+    function upsertMissionAttemptRecord(mission) {
+      const snap = snapshotMission(mission);
+      const idx = state.missionAttempts.findIndex(
+        (r) => r.attemptRecordId === snap.attemptRecordId
+      );
+      if (idx >= 0) {
+        state.missionAttempts[idx] = snap;
+      } else {
+        state.missionAttempts.push(snap);
+      }
+    }
+
+    function upsertChallengeAttemptRecord(attempt) {
+      const snap = {
+        challengeAttemptId: attempt.challengeAttemptId,
+        consecutiveSuccesses: attempt.consecutiveSuccesses,
+        missions: attempt.missions.map((m) => ({ ...m })),
+        failedMission: attempt.failedMission ? { ...attempt.failedMission } : null,
+        endReason: attempt.endReason,
+        completed: attempt.completed,
+        treasureMapEndingUnlocked: attempt.treasureMapEndingUnlocked,
+        startedAt: attempt.startedAt,
+        endedAt: attempt.endedAt
+      };
+      const idx = state.challengeAttempts.findIndex(
+        (c) => c.challengeAttemptId === snap.challengeAttemptId
+      );
+      if (idx >= 0) {
+        state.challengeAttempts[idx] = snap;
+      } else {
+        state.challengeAttempts.push(snap);
+      }
+    }
+
+    function startMissionWithSpec(spec) {
+      cancelWalkAnimation();
+      const material = getMaterialById(spec.materialId);
+      const plans = findFeasiblePlans(spec.T, spec.H, spec.N);
+      if (plans.length === 0) {
+        throw new Error(`Attempted to start infeasible mission: T=${spec.T}, H=${spec.H}, N=${spec.N}`);
+      }
+
+      const attemptRecordId = `${spec.missionId}-a${spec.attemptNumber}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+      state.currentMission = {
+        attemptRecordId,
+        mode: spec.mode,
+        missionId: spec.missionId,
+        attemptNumber: spec.attemptNumber,
+        challengeAttemptId: spec.challengeAttemptId || null,
+        challengeMissionIndex: spec.challengeMissionIndex || null,
+        materialId: material.id,
+        materialName: material.name,
+        requiredQuantity: spec.T,
+        initialEnergy: spec.H,
+        maxTrips: spec.N,
+        category: spec.category,
+        status: 'in_progress',
+        failureReason: null,
+        outcomeRecorded: false,
+        completedTrips: 0,
+        trips: [],
+        undoCount: 0,
+        undoActions: [],
+        failureEvents: [],
+        startedAt: new Date().toISOString(),
+        endedAt: null
+      };
+
+      state.lastGeneratedTriple = { T: spec.T, H: spec.H, N: spec.N };
+      state.materials = createInitialMaterials(spec.T);
       state.selectedBagId = null;
       state.bagNoticeMessage = '';
       state.simmyPositionPct = 16;
       state.simmyFacingLeft = false;
-
-      state.currentRound = {
-        roundNumber: state.roundNumber,
-        materialId: material.id,
-        materialName: material.name,
-        requiredQuantity: T,
-        maxTrips: N,
-        completedTrips: 0,
-        trips: [],
-        completed: false,
-        undoCount: 0,
-        undoActions: [],
-        restartCount: 0,
-        restartActions: [],
-        startedAt: new Date().toISOString(),
-        completedAt: null
-      };
-
-      state.materials = createInitialMaterials(T);
       state.stage = STAGES.HOME;
 
+      upsertMissionAttemptRecord(state.currentMission);
       validateConservation();
       renderAll();
     }
 
+    function startExplorationMode(customSpec = null) {
+      cancelWalkAnimation();
+      state.mode = MODES.EXPLORATION;
+
+      if (customSpec) {
+        state.missionSeqCounter += 1;
+        const missionId = customSpec.missionId || `exp-${state.missionSeqCounter}`;
+        const attemptNumber = customSpec.attemptNumber || 1;
+        startMissionWithSpec({
+          mode: MODES.EXPLORATION,
+          missionId,
+          attemptNumber,
+          materialId: customSpec.materialId,
+          T: customSpec.T,
+          H: customSpec.H,
+          N: customSpec.N,
+          category: customSpec.category || MISSION_CATEGORIES.COMBINED_CONSTRAINT
+        });
+        return;
+      }
+
+      const material = getMaterialByIndex(state.explorationMaterialIndex);
+      state.explorationMaterialIndex = (state.explorationMaterialIndex + 1) % MATERIALS.length;
+      state.missionSeqCounter += 1;
+      const params = generateMissionParameters({
+        previousTriple: state.lastGeneratedTriple
+      });
+
+      startMissionWithSpec({
+        mode: MODES.EXPLORATION,
+        missionId: `exp-${state.missionSeqCounter}`,
+        attemptNumber: 1,
+        materialId: material.id,
+        T: params.T,
+        H: params.H,
+        N: params.N,
+        category: params.category
+      });
+    }
+
+    function startNewChallengeSession() {
+      cancelWalkAnimation();
+      state.mode = MODES.CHALLENGE;
+      state.challenge.attemptSeq += 1;
+      const attemptId = `challenge-${state.challenge.attemptSeq}`;
+
+      // Deliberately cover all 5 mathematical categories across the 5 challenge missions
+      const categoryPlan = shuffleArray(Object.values(MISSION_CATEGORIES));
+
+      state.challenge.activeAttemptId = attemptId;
+      state.challenge.consecutiveSuccesses = 0;
+      state.challenge.currentMissionIndex = 0;
+      state.challenge.categoryPlan = categoryPlan;
+      state.challenge.lastFailedMissionSpec = null;
+      state.challenge.lastAchievedStreak = 0;
+      state.challenge.currentAttempt = {
+        challengeAttemptId: attemptId,
+        consecutiveSuccesses: 0,
+        missions: [],
+        failedMission: null,
+        endReason: 'in_progress',
+        completed: false,
+        treasureMapEndingUnlocked: false,
+        startedAt: new Date().toISOString(),
+        endedAt: null
+      };
+
+      upsertChallengeAttemptRecord(state.challenge.currentAttempt);
+      launchChallengeMissionAtIndex(0);
+    }
+
+    function launchChallengeMissionAtIndex(index) {
+      const materialId = CHALLENGE_MATERIAL_ORDER[index % CHALLENGE_MATERIAL_ORDER.length];
+      const category = state.challenge.categoryPlan[index] || MISSION_CATEGORIES.COMBINED_CONSTRAINT;
+
+      // Gentle age-appropriate quantity ranges across the 5 missions
+      const minT = index < 2 ? 6 : 8;
+      const maxT = index < 2 ? 15 : 22;
+
+      const params = generateMissionParameters({
+        category,
+        minT,
+        maxT,
+        previousTriple: state.lastGeneratedTriple
+      });
+
+      state.challenge.currentMissionIndex = index;
+
+      startMissionWithSpec({
+        mode: MODES.CHALLENGE,
+        missionId: `${state.challenge.activeAttemptId}-m${index + 1}`,
+        attemptNumber: 1,
+        challengeAttemptId: state.challenge.activeAttemptId,
+        challengeMissionIndex: index + 1,
+        materialId,
+        T: params.T,
+        H: params.H,
+        N: params.N,
+        category: params.category
+      });
+    }
+
+    function continueToNextChallengeMission() {
+      if (state.mode !== MODES.CHALLENGE || state.stage !== STAGES.MISSION_SUCCESS) return;
+      if (state.challenge.consecutiveSuccesses >= GENERATION_CONFIG.challengeTargetStreak) return;
+      launchChallengeMissionAtIndex(state.challenge.consecutiveSuccesses);
+    }
+
+    function retryFailedChallengeInExploration() {
+      const spec = state.challenge.lastFailedMissionSpec;
+      if (!spec) {
+        startExplorationMode();
+        return;
+      }
+      startExplorationMode({
+        materialId: spec.materialId,
+        T: spec.T,
+        H: spec.H,
+        N: spec.N,
+        category: spec.category
+      });
+    }
+
     function selectBag(bagId) {
       if (state.stage !== STAGES.HOME) return;
-      if (!getBagById(bagId)) return;
+      const bag = getBagById(bagId);
+      if (!bag) return;
+      if (bag.energyCost > getRemainingEnergy()) return;
       state.selectedBagId = bagId;
       renderAll();
     }
 
     function cancelWalkAnimation() {
+      activeWalkToken += 1;
       if (activeWalkFrameId !== null) {
         cancelAnimationFrame(activeWalkFrameId);
         activeWalkFrameId = null;
       }
     }
 
+    function getEffectiveWalkDuration() {
+      if (
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        return 120;
+      }
+      return WALK_DURATION_MS;
+    }
+
     function animateSimmyWalk(fromPct, toPct, facingLeft, onComplete) {
       cancelWalkAnimation();
+      const myToken = activeWalkToken;
       state.simmyFacingLeft = facingLeft;
       state.simmyPositionPct = fromPct;
       updateSimmyActorPosition();
 
+      const duration = getEffectiveWalkDuration();
       const startTime = performance.now();
 
       function step(now) {
+        if (myToken !== activeWalkToken) return;
         const elapsed = now - startTime;
-        const progress = Math.min(1, elapsed / WALK_DURATION_MS);
-        // Smooth gentle ease-in-out
+        const progress = Math.min(1, elapsed / duration);
         const eased = progress < 0.5
           ? 2 * progress * progress
           : 1 - Math.pow(-2 * progress + 2, 2) / 2;
@@ -2240,7 +3632,9 @@
           activeWalkFrameId = null;
           state.simmyPositionPct = toPct;
           updateSimmyActorPosition();
-          onComplete();
+          if (myToken === activeWalkToken) {
+            onComplete();
+          }
         }
       }
 
@@ -2248,12 +3642,15 @@
     }
 
     function startTripToForest() {
-      if (state.stage !== STAGES.HOME) return;
-      if (!state.selectedBagId || !state.currentRound) return;
+      if (state.stage !== STAGES.HOME) return false;
+      const mission = state.currentMission;
+      const bag = getBagById(state.selectedBagId);
+      if (!mission || !bag) return false;
 
       const counts = validateConservation();
-      if (state.currentRound.completedTrips >= state.currentRound.maxTrips) return;
-      if (counts.forest <= 0) return;
+      if (bag.energyCost > counts.remainingEnergy) return false;
+      if (counts.remainingTrips < 1) return false;
+      if (counts.forest < 1) return false;
 
       state.bagNoticeMessage = '';
       state.stage = STAGES.WALKING_TO_FOREST;
@@ -2264,6 +3661,7 @@
         state.stage = STAGES.FOREST_LOADING;
         renderAll();
       });
+      return true;
     }
 
     function moveMaterial(materialId, targetLocation) {
@@ -2283,13 +3681,12 @@
       if (targetLocation === 'BAG') {
         const currentBagCount = state.materials.filter((m) => m.location === 'BAG').length;
         if (currentBagCount >= bag.capacity) {
-          state.bagNoticeMessage = `이 가방은 최대 ${bag.capacity}개까지만 담을 수 있어요!`;
+          state.bagNoticeMessage = '가방이 가득 찼어요!';
           renderForestPanel();
           return false;
         }
       }
 
-      // Move single object without creating or deleting any objects
       const updated = { ...item, location: targetLocation };
       const nextMaterials = state.materials.filter((m) => m.id !== materialId);
       nextMaterials.push(updated);
@@ -2297,7 +3694,7 @@
 
       const newBagCount = state.materials.filter((m) => m.location === 'BAG').length;
       if (newBagCount >= bag.capacity) {
-        state.bagNoticeMessage = `가방이 가득 찼어요! (${newBagCount}/${bag.capacity}개)`;
+        state.bagNoticeMessage = '가방이 가득 찼어요!';
       } else if (newBagCount === 0) {
         state.bagNoticeMessage = '재료를 1개 이상 담아야 집으로 돌아갈 수 있어요.';
       } else {
@@ -2310,9 +3707,9 @@
     }
 
     function startReturnHome() {
-      if (state.stage !== STAGES.FOREST_LOADING) return;
+      if (state.stage !== STAGES.FOREST_LOADING) return false;
       const bagItems = state.materials.filter((m) => m.location === 'BAG');
-      if (bagItems.length === 0) return;
+      if (bagItems.length === 0) return false;
 
       state.stage = STAGES.WALKING_HOME;
       renderAll();
@@ -2321,29 +3718,51 @@
         if (state.stage !== STAGES.WALKING_HOME) return;
         completeDeliveryAtHome();
       });
+      return true;
     }
 
     function completeDeliveryAtHome() {
-      const round = state.currentRound;
+      const mission = state.currentMission;
       const bag = getBagById(state.selectedBagId);
       const bagItems = state.materials.filter((m) => m.location === 'BAG');
 
-      if (!round || !bag || bagItems.length === 0) return;
+      if (!mission || !bag || bagItems.length === 0) return;
+
+      const energyBefore = getRemainingEnergy(mission);
+      const remainingTripsBefore = getRemainingTrips(mission);
+      const deliveredBefore = state.materials.filter((m) => m.location === 'DELIVERED').length;
+
+      // Enforce energy & trip legality at state level
+      if (bag.energyCost > energyBefore || remainingTripsBefore < 1) {
+        return;
+      }
 
       const carriedIds = bagItems.map((m) => m.id);
       const carriedCount = carriedIds.length;
 
+      // Deliver exact material IDs
       state.materials = state.materials.map((m) =>
         m.location === 'BAG' ? { ...m, location: 'DELIVERED' } : m
       );
 
-      round.completedTrips += 1;
-      round.trips.push({
-        tripNumber: round.completedTrips,
+      mission.completedTrips += 1;
+      const energyAfter = energyBefore - bag.energyCost;
+      const deliveredAfter = deliveredBefore + carriedCount;
+      const remainingTripsAfter = remainingTripsBefore - 1;
+
+      mission.trips.push({
+        tripNumber: mission.completedTrips,
         bagId: bag.id,
         bagName: bag.name,
         bagCapacity: bag.capacity,
         carriedCount,
+        energyCost: bag.energyCost,
+        energyBefore,
+        energyAfter,
+        deliveredBefore,
+        deliveredAfter,
+        remainingTripsBefore,
+        remainingTripsAfter,
         materialIds: carriedIds,
         timestamp: new Date().toISOString()
       });
@@ -2354,74 +3773,139 @@
 
       const counts = validateConservation();
 
-      if (counts.delivered === round.requiredQuantity) {
-        round.completed = true;
-        round.completedAt = new Date().toISOString();
-        saveRoundToCompletedHistory(round);
-        state.stage = STAGES.ROUND_COMPLETE;
-      } else if (round.completedTrips >= round.maxTrips) {
-        state.stage = STAGES.TRIP_LIMIT_REACHED;
-      } else {
-        state.stage = STAGES.HOME;
+      // IMPORTANT: Always check SUCCESS BEFORE resource exhaustion!
+      if (counts.delivered === mission.requiredQuantity) {
+        handleMissionSuccess(mission);
+        return;
       }
 
+      const noTripsLeft = counts.remainingTrips <= 0;
+      const noAffordableBag = getAffordableBags(mission).length === 0;
+
+      if (noTripsLeft || noAffordableBag) {
+        const failureReason =
+          noTripsLeft && noAffordableBag
+            ? 'both_exhausted'
+            : noTripsLeft
+              ? 'trips_exhausted'
+              : 'energy_exhausted';
+        handleMissionFailure(mission, failureReason);
+        return;
+      }
+
+      upsertMissionAttemptRecord(mission);
+      state.stage = STAGES.HOME;
       renderAll();
     }
 
-    function saveRoundToCompletedHistory(round) {
-      const snapshot = {
-        roundNumber: round.roundNumber,
-        materialId: round.materialId,
-        materialName: round.materialName,
-        requiredQuantity: round.requiredQuantity,
-        maxTrips: round.maxTrips,
-        completedTrips: round.completedTrips,
-        tripSequence: round.trips.map((t) => t.carriedCount),
-        trips: round.trips.map((t) => ({
-          tripNumber: t.tripNumber,
-          bagId: t.bagId,
-          bagName: t.bagName,
-          bagCapacity: t.bagCapacity,
-          carriedCount: t.carriedCount,
-          timestamp: t.timestamp
-        })),
-        completed: round.completed,
-        undoCount: round.undoCount,
-        undoActions: [...round.undoActions],
-        restartCount: round.restartCount,
-        restartActions: [...round.restartActions],
-        startedAt: round.startedAt,
-        completedAt: round.completedAt
-      };
+    function handleMissionSuccess(mission) {
+      if (mission.outcomeRecorded) return;
+      mission.outcomeRecorded = true;
+      mission.status = 'completed';
+      mission.failureReason = null;
+      mission.endedAt = new Date().toISOString();
+      upsertMissionAttemptRecord(mission);
 
-      const existingIdx = state.completedRounds.findIndex(
-        (r) => r.roundNumber === snapshot.roundNumber
-      );
-      if (existingIdx >= 0) {
-        state.completedRounds[existingIdx] = snapshot;
-      } else {
-        state.completedRounds.push(snapshot);
+      if (state.mode === MODES.CHALLENGE) {
+        state.challenge.consecutiveSuccesses += 1;
+        const attempt = state.challenge.currentAttempt;
+        if (attempt) {
+          attempt.consecutiveSuccesses = state.challenge.consecutiveSuccesses;
+          attempt.missions.push(snapshotMission(mission));
+
+          if (
+            state.challenge.consecutiveSuccesses === GENERATION_CONFIG.challengeTargetStreak &&
+            state.challenge.endingTriggeredForAttemptId !== attempt.challengeAttemptId
+          ) {
+            state.challenge.endingTriggeredForAttemptId = attempt.challengeAttemptId;
+            attempt.completed = true;
+            attempt.treasureMapEndingUnlocked = true;
+            attempt.endReason = 'completed_five_consecutive';
+            attempt.endedAt = new Date().toISOString();
+            upsertChallengeAttemptRecord(attempt);
+
+            state.stage = STAGES.TREASURE_ENDING;
+            renderAll();
+            return;
+          }
+
+          upsertChallengeAttemptRecord(attempt);
+        }
       }
+
+      state.stage = STAGES.MISSION_SUCCESS;
+      renderAll();
     }
 
-    function undoLastTrip() {
-      if (state.stage !== STAGES.HOME && state.stage !== STAGES.TRIP_LIMIT_REACHED) return false;
-      const round = state.currentRound;
-      if (!round || round.trips.length === 0) return false;
+    function handleMissionFailure(mission, failureReason) {
+      mission.status = 'failed';
+      mission.failureReason = failureReason;
+      mission.endedAt = new Date().toISOString();
+      mission.failureEvents.push({
+        reason: failureReason,
+        completedTrips: mission.completedTrips,
+        remainingEnergy: getRemainingEnergy(mission),
+        timestamp: mission.endedAt
+      });
+      upsertMissionAttemptRecord(mission);
 
-      const lastTrip = round.trips.pop();
+      if (state.mode === MODES.CHALLENGE) {
+        const achieved = state.challenge.consecutiveSuccesses;
+        state.challenge.lastAchievedStreak = achieved;
+        state.challenge.lastFailedMissionSpec = {
+          materialId: mission.materialId,
+          T: mission.requiredQuantity,
+          H: mission.initialEnergy,
+          N: mission.maxTrips,
+          category: mission.category
+        };
+
+        const attempt = state.challenge.currentAttempt;
+        if (attempt && !attempt.endedAt) {
+          attempt.consecutiveSuccesses = achieved;
+          attempt.failedMission = snapshotMission(mission);
+          attempt.endReason = failureReason;
+          attempt.completed = false;
+          attempt.treasureMapEndingUnlocked = false;
+          attempt.endedAt = new Date().toISOString();
+          upsertChallengeAttemptRecord(attempt);
+        }
+
+        // Reset consecutive counter so next challenge starts at 0 / 5
+        state.challenge.consecutiveSuccesses = 0;
+        state.challenge.activeAttemptId = null;
+      }
+
+      state.stage = STAGES.MISSION_FAILURE;
+      renderAll();
+    }
+
+    /**
+     * Exploration Mode ONLY: Undo last completed trip, restoring exact object IDs, energy, and round trip.
+     */
+    function undoLastTrip() {
+      if (state.mode !== MODES.EXPLORATION) return false;
+      if (state.stage !== STAGES.HOME && state.stage !== STAGES.MISSION_FAILURE) return false;
+      const mission = state.currentMission;
+      if (!mission || mission.trips.length === 0) return false;
+
+      const lastTrip = mission.trips.pop();
       const idsToRestore = new Set(lastTrip.materialIds);
 
       state.materials = state.materials.map((m) =>
         idsToRestore.has(m.id) ? { ...m, location: 'FOREST' } : m
       );
 
-      round.completedTrips = Math.max(0, round.completedTrips - 1);
-      round.undoCount += 1;
-      round.undoActions.push({
+      mission.completedTrips = Math.max(0, mission.completedTrips - 1);
+      mission.status = 'in_progress';
+      mission.failureReason = null;
+      mission.endedAt = null;
+      mission.undoCount += 1;
+      mission.undoActions.push({
         undoneTripNumber: lastTrip.tripNumber,
         bagId: lastTrip.bagId,
         restoredCount: lastTrip.carriedCount,
+        restoredEnergy: lastTrip.energyCost,
         timestamp: new Date().toISOString()
       });
 
@@ -2430,51 +3914,49 @@
       state.simmyFacingLeft = false;
       state.stage = STAGES.HOME;
 
+      upsertMissionAttemptRecord(mission);
       validateConservation();
       renderAll();
       return true;
     }
 
-    function restartCurrentRound() {
-      if (state.stage !== STAGES.HOME && state.stage !== STAGES.TRIP_LIMIT_REACHED) return false;
-      const round = state.currentRound;
-      if (!round) return false;
+    /**
+     * Exploration Mode ONLY: Restart the exact same mission conditions as a new attempt,
+     * preserving earlier attempts intact in session history.
+     */
+    function restartSameMissionInExploration() {
+      if (state.mode !== MODES.EXPLORATION) return false;
+      if (
+        state.stage !== STAGES.HOME &&
+        state.stage !== STAGES.MISSION_FAILURE &&
+        state.stage !== STAGES.MISSION_SUCCESS
+      ) {
+        return false;
+      }
+      const prev = state.currentMission;
+      if (!prev) return false;
 
-      round.restartCount += 1;
-      round.restartActions.push({
-        previousCompletedTrips: round.completedTrips,
-        previousTripSequence: round.trips.map((t) => t.carriedCount),
-        timestamp: new Date().toISOString()
+      if (prev.status === 'in_progress') {
+        prev.status = 'restarted';
+        prev.endedAt = new Date().toISOString();
+      }
+      upsertMissionAttemptRecord(prev);
+
+      startMissionWithSpec({
+        mode: MODES.EXPLORATION,
+        missionId: prev.missionId,
+        attemptNumber: prev.attemptNumber + 1,
+        materialId: prev.materialId,
+        T: prev.requiredQuantity,
+        H: prev.initialEnergy,
+        N: prev.maxTrips,
+        category: prev.category
       });
-
-      round.completedTrips = 0;
-      round.trips = [];
-      round.completed = false;
-      round.completedAt = null;
-
-      state.materials = createInitialMaterials(round.requiredQuantity);
-      state.selectedBagId = null;
-      state.simmyPositionPct = 16;
-      state.simmyFacingLeft = false;
-      state.stage = STAGES.HOME;
-
-      validateConservation();
-      renderAll();
       return true;
-    }
-
-    function continueToNextMaterial() {
-      if (state.stage !== STAGES.ROUND_COMPLETE) return;
-      const nextIndex = (state.materialIndex + 1) % MATERIALS.length;
-      startNewRound(nextIndex);
-    }
-
-    function finishAndGoHome() {
-      window.location.href = HOME_URL;
     }
 
     /* ============================================================
-       7. POINTER-BASED DRAG AND DROP (MOUSE + TOUCH)
+       7. POINTER-BASED CLICK/TAP + DRAG AND DROP (MOUSE + TOUCH)
        ============================================================ */
     function clearDropHighlights() {
       document.querySelectorAll('.drop-valid-hover, .drop-full-warning').forEach((el) => {
@@ -2501,44 +3983,55 @@
       event.preventDefault();
 
       const sourceEl = event.currentTarget;
-      const material = getMaterialByIndex(state.materialIndex);
-
-      const ghost = document.createElement('div');
-      ghost.className = 'floating-material-ghost';
-      ghost.innerHTML = material.svg;
-      ghost.style.left = `${event.clientX}px`;
-      ghost.style.top = `${event.clientY}px`;
-      document.body.appendChild(ghost);
-
-      sourceEl.classList.add('is-dragging');
       if (sourceEl.setPointerCapture) {
         try {
           sourceEl.setPointerCapture(event.pointerId);
         } catch (e) {}
       }
 
-      activeDrag = {
+      activePointerGesture = {
         pointerId: event.pointerId,
         materialId,
         sourceLocation: item.location,
         sourceEl,
-        ghost
+        startX: event.clientX,
+        startY: event.clientY,
+        isDragging: false,
+        ghost: null
       };
     }
 
     window.addEventListener('pointermove', (event) => {
-      if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
+      if (!activePointerGesture || event.pointerId !== activePointerGesture.pointerId) return;
       event.preventDefault();
 
-      activeDrag.ghost.style.left = `${event.clientX}px`;
-      activeDrag.ghost.style.top = `${event.clientY}px`;
+      const dist = Math.hypot(
+        event.clientX - activePointerGesture.startX,
+        event.clientY - activePointerGesture.startY
+      );
+
+      if (!activePointerGesture.isDragging && dist >= DRAG_THRESHOLD_PX) {
+        activePointerGesture.isDragging = true;
+        const material = getMaterialById(state.currentMission.materialId);
+        const ghost = document.createElement('div');
+        ghost.className = 'floating-material-ghost';
+        ghost.innerHTML = material.svg;
+        document.body.appendChild(ghost);
+        activePointerGesture.ghost = ghost;
+        activePointerGesture.sourceEl.classList.add('is-dragging');
+      }
+
+      if (!activePointerGesture.isDragging) return;
+
+      activePointerGesture.ghost.style.left = `${event.clientX}px`;
+      activePointerGesture.ghost.style.top = `${event.clientY}px`;
 
       clearDropHighlights();
       const zoneEl = findDropZoneElementAt(event.clientX, event.clientY);
       if (!zoneEl) return;
 
       const targetZone = zoneEl.getAttribute('data-drop-zone');
-      if (targetZone === activeDrag.sourceLocation) return;
+      if (targetZone === activePointerGesture.sourceLocation) return;
 
       if (targetZone === 'BAG') {
         const bag = getBagById(state.selectedBagId);
@@ -2553,24 +4046,42 @@
       }
     });
 
-    function endActiveDrag(event, isCancel) {
-      if (!activeDrag || (event && event.pointerId !== activeDrag.pointerId)) return;
+    function finishPointerGesture(event, isCancel) {
+      if (!activePointerGesture || (event && event.pointerId !== activePointerGesture.pointerId)) return;
 
-      const { materialId, sourceLocation, sourceEl, ghost } = activeDrag;
-      activeDrag = null;
+      const gesture = activePointerGesture;
+      activePointerGesture = null;
 
       clearDropHighlights();
-      if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
-      if (sourceEl) sourceEl.classList.remove('is-dragging');
+      if (gesture.ghost && gesture.ghost.parentNode) {
+        gesture.ghost.parentNode.removeChild(gesture.ghost);
+      }
+      if (gesture.sourceEl) {
+        gesture.sourceEl.classList.remove('is-dragging');
+      }
 
-      if (!isCancel && event) {
-        const zoneEl = findDropZoneElementAt(event.clientX, event.clientY);
-        if (zoneEl) {
-          const targetZone = zoneEl.getAttribute('data-drop-zone');
-          if (targetZone && targetZone !== sourceLocation) {
-            moveMaterial(materialId, targetZone);
-            return;
-          }
+      lastPointerHandledAt = performance.now();
+
+      if (isCancel || !event) {
+        validateConservation();
+        renderForestPanel();
+        return;
+      }
+
+      if (!gesture.isDragging) {
+        // Click / Tap transfer: move single object immediately to the opposite container
+        const target = gesture.sourceLocation === 'FOREST' ? 'BAG' : 'FOREST';
+        moveMaterial(gesture.materialId, target);
+        return;
+      }
+
+      // Drag drop transfer
+      const zoneEl = findDropZoneElementAt(event.clientX, event.clientY);
+      if (zoneEl) {
+        const targetZone = zoneEl.getAttribute('data-drop-zone');
+        if (targetZone && targetZone !== gesture.sourceLocation) {
+          moveMaterial(gesture.materialId, targetZone);
+          return;
         }
       }
 
@@ -2578,48 +4089,28 @@
       renderForestPanel();
     }
 
-    window.addEventListener('pointerup', (event) => endActiveDrag(event, false));
-    window.addEventListener('pointercancel', (event) => endActiveDrag(event, true));
+    window.addEventListener('pointerup', (event) => finishPointerGesture(event, false));
+    window.addEventListener('pointercancel', (event) => finishPointerGesture(event, true));
 
     /* ============================================================
-       8. SESSION HISTORY EXPORT (PART I)
+       8. SESSION HISTORY EXPORT
        ============================================================ */
     function buildSessionExportPayload() {
-      const rounds = [...state.completedRounds];
-      if (state.currentRound && !state.currentRound.completed) {
-        rounds.push({
-          roundNumber: state.currentRound.roundNumber,
-          materialId: state.currentRound.materialId,
-          materialName: state.currentRound.materialName,
-          requiredQuantity: state.currentRound.requiredQuantity,
-          maxTrips: state.currentRound.maxTrips,
-          completedTrips: state.currentRound.completedTrips,
-          tripSequence: state.currentRound.trips.map((t) => t.carriedCount),
-          trips: state.currentRound.trips.map((t) => ({
-            tripNumber: t.tripNumber,
-            bagId: t.bagId,
-            bagName: t.bagName,
-            bagCapacity: t.bagCapacity,
-            carriedCount: t.carriedCount,
-            timestamp: t.timestamp
-          })),
-          completed: false,
-          undoCount: state.currentRound.undoCount,
-          undoActions: [...state.currentRound.undoActions],
-          restartCount: state.currentRound.restartCount,
-          restartActions: [...state.currentRound.restartActions],
-          startedAt: state.currentRound.startedAt,
-          completedAt: null
-        });
-      }
-
+      const completedMissions = state.missionAttempts.filter((m) => m.status === 'completed').length;
       return {
         appTitle: '심이의 탐험 (1탄) — 심이의 집짓기: 숲에서 재료를 구해요!',
-        englishName: "Simmy's Adventure — Building a House, Episode 1",
+        englishName: "Simmy's Adventure — Building a House, Episode 1 (V2)",
         sessionStartedAt: state.sessionStartedAt,
         exportedAt: new Date().toISOString(),
-        totalCompletedRounds: state.completedRounds.length,
-        rounds
+        summary: {
+          totalMissionAttempts: state.missionAttempts.length,
+          completedMissions,
+          totalChallengeAttempts: state.challengeAttempts.length,
+          completedChallenges: state.challengeAttempts.filter((c) => c.completed).length,
+          treasureMapEndingUnlocked: state.challengeAttempts.some((c) => c.treasureMapEndingUnlocked)
+        },
+        missionAttempts: state.missionAttempts.map((m) => ({ ...m })),
+        challengeAttempts: state.challengeAttempts.map((c) => ({ ...c }))
       };
     }
 
@@ -2654,13 +4145,44 @@
         'is-walking',
         state.stage === STAGES.WALKING_TO_FOREST || state.stage === STAGES.WALKING_HOME
       );
-      actor.classList.toggle('is-celebrating', state.stage === STAGES.ROUND_COMPLETE);
+      actor.classList.toggle('is-celebrating', state.stage === STAGES.MISSION_SUCCESS);
+    }
+
+    function renderHeaderControls() {
+      const stagePill = document.getElementById('header-stage-pill');
+      const modeSelectBtn = document.getElementById('btn-header-mode-select');
+
+      stagePill.classList.remove('challenge-pill');
+
+      if (state.stage === STAGES.STORY) {
+        const page = STORY_PAGES[state.storyPageIndex];
+        stagePill.textContent = `그림책 ${page.pageNumber} / ${STORY_PAGES.length}`;
+        modeSelectBtn.classList.add('hidden');
+      } else if (state.stage === STAGES.MODE_SELECT) {
+        stagePill.textContent = '모드 선택';
+        modeSelectBtn.classList.add('hidden');
+      } else if (state.stage === STAGES.CHALLENGE_INTRO) {
+        stagePill.textContent = '도전 모드 준비';
+        stagePill.classList.add('challenge-pill');
+        modeSelectBtn.classList.remove('hidden');
+      } else if (state.stage === STAGES.TREASURE_ENDING) {
+        stagePill.textContent = '1탄 완료! (5 / 5)';
+        stagePill.classList.add('challenge-pill');
+        modeSelectBtn.classList.remove('hidden');
+      } else if (state.currentMission) {
+        const material = getMaterialById(state.currentMission.materialId);
+        if (state.mode === MODES.CHALLENGE) {
+          stagePill.textContent = `도전 모드 · 미션 ${state.currentMission.challengeMissionIndex} / 5 (${material.name})`;
+          stagePill.classList.add('challenge-pill');
+        } else {
+          stagePill.textContent = `탐험 모드 · ${material.name} 구하기`;
+        }
+        modeSelectBtn.classList.remove('hidden');
+      }
     }
 
     function renderStorybook() {
       const page = STORY_PAGES[state.storyPageIndex];
-      const stagePill = document.getElementById('header-stage-pill');
-      stagePill.textContent = `그림책 ${page.pageNumber} / ${STORY_PAGES.length}`;
 
       const pageStage = document.getElementById('story-page-stage');
       pageStage.style.animation = 'none';
@@ -2688,31 +4210,108 @@
       dots.forEach((dot, idx) => dot.classList.toggle('active', idx === state.storyPageIndex));
     }
 
+    function renderChallengeIntroLegend() {
+      const legend = document.getElementById('challenge-intro-bag-legend');
+      legend.innerHTML = BAGS.map(
+        (bag) => `
+          <div class="challenge-bag-pill">
+            ${bag.svg}
+            <span>${bag.name}</span>
+            <span style="color:var(--scarf-blue-dark);">최대 ${bag.capacity}개</span>
+            <span style="color:var(--energy-rose-dark);">❤️ 체력 ${bag.energyCost} 소모</span>
+          </div>
+        `
+      ).join('');
+    }
+
+    function renderChallengeProgressStrip() {
+      const card = document.getElementById('challenge-progress-card');
+      const isChallenge = state.mode === MODES.CHALLENGE;
+      card.classList.toggle('hidden', !isChallenge);
+      if (!isChallenge) return;
+
+      const streak =
+        state.stage === STAGES.MISSION_FAILURE
+          ? state.challenge.lastAchievedStreak
+          : state.challenge.consecutiveSuccesses;
+
+      document.getElementById('challenge-streak-text').textContent = `연속 성공 ${streak} / ${GENERATION_CONFIG.challengeTargetStreak}`;
+
+      const stepsRow = document.getElementById('challenge-steps-row');
+      stepsRow.innerHTML = CHALLENGE_MATERIAL_ORDER.map((matId, idx) => {
+        const mat = getMaterialById(matId);
+        const isDone = idx < streak;
+        const isCurrent =
+          !isDone &&
+          state.currentMission &&
+          state.currentMission.challengeMissionIndex === idx + 1 &&
+          state.stage !== STAGES.MISSION_FAILURE;
+
+        const cls = isDone ? 'done' : isCurrent ? 'current' : '';
+        const mark = isDone ? '✓' : '○';
+        return `
+          <span class="challenge-step-pill ${cls}">
+            <span>미션 ${idx + 1} (${mat.name})</span>
+            <span class="challenge-step-mark">${mark}</span>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function renderMissionStatus() {
+      const mission = state.currentMission;
+      const material = getMaterialById(mission.materialId);
+      const counts = validateConservation();
+
+      const remainingMat = counts.T - counts.delivered;
+      const matPct = Math.round((counts.delivered / counts.T) * 100);
+      document.getElementById('status-material-label').textContent = `${material.name} 모으기`;
+      document.getElementById('status-material-value').textContent = `${counts.delivered} / ${counts.T}개`;
+      document.getElementById('status-material-bar').style.width = `${matPct}%`;
+      document.getElementById('status-material-sub').textContent =
+        remainingMat > 0 ? `아직 ${remainingMat}개 더 필요해!` : `${material.objParticle} 모두 모았어!`;
+
+      const energyPct = Math.round((counts.remainingEnergy / mission.initialEnergy) * 100);
+      document.getElementById('status-energy-value').textContent = `❤️ ${counts.remainingEnergy} / ${mission.initialEnergy}`;
+      const energyBar = document.getElementById('status-energy-bar');
+      energyBar.style.width = `${energyPct}%`;
+      energyBar.classList.toggle('low', counts.remainingEnergy < 4);
+      const energyProgressEl = document.getElementById('status-energy-progressbar');
+      energyProgressEl.setAttribute('aria-valuemax', String(mission.initialEnergy));
+      energyProgressEl.setAttribute('aria-valuenow', String(counts.remainingEnergy));
+      document.getElementById('status-energy-sub').textContent = `남은 체력 ${counts.remainingEnergy}`;
+
+      document.getElementById('status-trips-value').textContent = `${counts.remainingTrips} / ${mission.maxTrips}회`;
+      document.getElementById('status-trips-sub').textContent = `다녀온 횟수 ${mission.completedTrips}회`;
+
+      const dotsEl = document.getElementById('status-trip-dots');
+      let dotsHtml = '';
+      for (let i = 0; i < mission.maxTrips; i++) {
+        const isUsed = i < mission.completedTrips;
+        dotsHtml += `<span class="trip-dot ${isUsed ? 'used' : ''}"></span>`;
+      }
+      dotsEl.innerHTML = dotsHtml;
+    }
+
     function renderDialogue() {
-      const round = state.currentRound;
-      const material = getMaterialByIndex(state.materialIndex);
+      const mission = state.currentMission;
+      const material = getMaterialById(mission.materialId);
       const counts = validateConservation();
       const container = document.getElementById('simmy-dialogue-lines');
 
       let lines = [];
 
       if (state.stage === STAGES.HOME) {
-        if (round.completedTrips === 0 && round.roundNumber === 1) {
+        if (mission.completedTrips === 0) {
           lines = [
-            '집을 지으려면 재료가 필요해!',
-            `그런데 나는 숲에 최대 <strong>${round.maxTrips}번</strong>까지만 다녀올 수 있어!`,
-            '나랑 같이 재료를 가져와 줄래?'
-          ];
-        } else if (round.completedTrips === 0) {
-          lines = [
-            `이번에는 <strong>${material.alsoParticle}</strong> 필요해!`,
-            `<strong>${material.name} ${round.requiredQuantity}개</strong>를 가져와 줄 수 있을까?`,
-            `이번에는 최대 <strong>${round.maxTrips}번</strong> 다녀올 수 있어!`
+            `집을 지으려면 <strong>${material.name} ${mission.requiredQuantity}개</strong>가 필요해!`,
+            `지금 내 체력은 <strong>${mission.initialEnergy}</strong>이고, 숲에는 <strong>${mission.maxTrips}번</strong>까지만 다녀올 수 있어.`,
+            '어떤 가방을 가져가면 좋을까?'
           ];
         } else {
           lines = [
-            `지금까지 <strong>${material.name} ${counts.delivered}개</strong>를 집터로 가져왔어!`,
-            `숲에 <strong>${counts.forest}개</strong>가 남아 있고, 왕복은 <strong>${round.maxTrips - round.completedTrips}번</strong> 남았어. 어떤 가방을 들고 갈까?`
+            `지금까지 <strong>${material.name} ${counts.delivered}개</strong>를 집터로 가져왔어! 아직 <strong>${counts.forest}개</strong> 더 필요해.`,
+            `남은 체력은 <strong>${counts.remainingEnergy}</strong>, 남은 왕복 횟수는 <strong>${counts.remainingTrips}회</strong>야. 어떤 가방을 들고 갈까?`
           ];
         }
       } else if (state.stage === STAGES.WALKING_TO_FOREST) {
@@ -2724,7 +4323,7 @@
       } else if (state.stage === STAGES.FOREST_LOADING) {
         const bag = getBagById(state.selectedBagId);
         lines = [
-          `숲에 도착했어! 가져갈 <strong>${material.objParticle}</strong> 하나씩 <strong>${bag ? bag.name : '가방'}</strong>으로 끌어다 담아줘!`,
+          `숲에 도착했어! 가져갈 <strong>${material.objParticle}</strong> 클릭하거나 끌어다 <strong>${bag ? bag.name : '가방'}</strong>에 담아줘!`,
           '다 담았으면 [집으로 돌아가기] 버튼을 눌러줘!'
         ];
       } else if (state.stage === STAGES.WALKING_HOME) {
@@ -2732,12 +4331,14 @@
           `<strong>${material.name} ${counts.bag}개</strong>를 담아서 집으로 돌아가고 있어!`,
           '조금만 기다리면 집터에 도착해!'
         ];
-      } else if (state.stage === STAGES.TRIP_LIMIT_REACHED) {
+      } else if (state.stage === STAGES.MISSION_FAILURE) {
         lines = [
           '아직 가져와야 할 재료가 남아 있네.',
-          '다른 방법으로 다시 해볼까?'
+          mission.failureReason === 'energy_exhausted'
+            ? '심이의 체력이 부족해졌어. 다른 가방을 사용했다면 어떻게 되었을까?'
+            : '남은 왕복 횟수가 부족해졌어. 다른 가방을 사용했다면 어떻게 되었을까?'
         ];
-      } else if (state.stage === STAGES.ROUND_COMPLETE) {
+      } else if (state.stage === STAGES.MISSION_SUCCESS) {
         lines = [
           `우와! <strong>${material.objParticle}</strong> 모두 가져왔어!`,
           '덕분에 집을 지을 준비가 조금 더 되었네! 정말 고마워!'
@@ -2748,26 +4349,15 @@
     }
 
     function renderScene() {
-      const round = state.currentRound;
-      const material = getMaterialByIndex(state.materialIndex);
+      const mission = state.currentMission;
+      const material = getMaterialById(mission.materialId);
       const counts = validateConservation();
-
-      document.getElementById('header-stage-pill').textContent =
-        `라운드 ${round.roundNumber} · ${material.name} 구하기`;
-
-      document.getElementById('info-required-material').textContent =
-        `${material.name} ${round.requiredQuantity}개`;
-      document.getElementById('info-max-trips').textContent = `${round.maxTrips}번`;
-      document.getElementById('info-completed-trips').textContent = `${round.completedTrips}번`;
-      document.getElementById('info-remaining-trips').textContent =
-        `${Math.max(0, round.maxTrips - round.completedTrips)}번`;
 
       document.getElementById('scene-delivered-badge').textContent = `${counts.delivered}개 도착`;
       document.getElementById('scene-forest-badge').textContent = `${counts.forest}개 남음`;
       document.getElementById('strip-delivered-count').textContent = `${counts.delivered}개`;
       document.getElementById('strip-forest-count').textContent = `${counts.forest}개`;
 
-      // Render house pile & forest pile icons (capped visually only at 15 chips + count badge for neatness, while authoritative count is always exact)
       const housePile = document.getElementById('scene-house-pile');
       const visibleDelivered = Math.min(counts.delivered, 14);
       let houseHtml = '';
@@ -2790,7 +4380,6 @@
       }
       forestPile.innerHTML = forestHtml;
 
-      // Carried bag badge beside Simmy during trips
       const bagTag = document.getElementById('simmy-carried-bag-tag');
       const bag = getBagById(state.selectedBagId);
       if (
@@ -2809,13 +4398,12 @@
         bagTag.classList.add('hidden');
       }
 
-      // Trip sequence strip
       const historyEl = document.getElementById('strip-trip-history');
-      if (round.trips.length === 0) {
+      if (mission.trips.length === 0) {
         historyEl.textContent = '아직 출발 전이에요';
       } else {
-        historyEl.innerHTML = round.trips
-          .map((t) => `<span class="trip-chip">${t.carriedCount}</span>`)
+        historyEl.innerHTML = mission.trips
+          .map((t) => `<span class="trip-chip">${t.bagName} ${t.carriedCount}개 (체력 -${t.energyCost})</span>`)
           .join('<span aria-hidden="true">→</span>');
       }
 
@@ -2823,23 +4411,37 @@
     }
 
     function renderHomePanel() {
-      const round = state.currentRound;
+      const mission = state.currentMission;
+      const counts = validateConservation();
       const bagsGrid = document.getElementById('bags-grid');
       bagsGrid.innerHTML = '';
 
+      // Clear selection if previously selected bag is no longer affordable
+      if (state.selectedBagId) {
+        const selectedBag = getBagById(state.selectedBagId);
+        if (!selectedBag || selectedBag.energyCost > counts.remainingEnergy) {
+          state.selectedBagId = null;
+        }
+      }
+
       BAGS.forEach((bag) => {
         const isSelected = state.selectedBagId === bag.id;
+        const isUnaffordable = bag.energyCost > counts.remainingEnergy;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.id = `btn-bag-${bag.id}`;
-        btn.className = `bag-card ${isSelected ? 'selected' : ''}`;
+        btn.className = `bag-card ${isSelected ? 'selected' : ''} ${isUnaffordable ? 'unaffordable' : ''}`;
+        btn.disabled = isUnaffordable;
         btn.setAttribute('role', 'radio');
         btn.setAttribute('aria-checked', String(isSelected));
+        btn.setAttribute('aria-disabled', String(isUnaffordable));
 
         let slotsHtml = '';
         for (let i = 0; i < bag.capacity; i++) {
           slotsHtml += '<span class="bag-slot-dot"></span>';
         }
+
+        const heartsText = '♥'.repeat(bag.energyCost);
 
         btn.innerHTML = `
           <div class="bag-card-top">
@@ -2847,13 +4449,19 @@
               <div class="bag-icon-box">${bag.svg}</div>
               <div>
                 <div class="bag-name">${bag.name}</div>
-                <span class="bag-cap-badge">최대 ${bag.capacity}개</span>
+                <div class="bag-meta-badges">
+                  <span class="bag-cap-badge">최대 ${bag.capacity}개</span>
+                  <span class="bag-energy-badge">❤️ 체력 ${bag.energyCost} 소모</span>
+                </div>
               </div>
             </div>
             <span class="bag-selected-check" aria-hidden="true">✓</span>
           </div>
-          <p class="bag-desc">"${bag.description}"</p>
-          <div class="bag-slot-preview" aria-label="담을 수 있는 칸 ${bag.capacity}개">${slotsHtml}</div>
+          <div class="bag-slots-row">
+            <div class="bag-slot-preview" aria-label="담을 수 있는 칸 ${bag.capacity}개">${slotsHtml}</div>
+            <span class="bag-hearts-preview" aria-hidden="true">${heartsText}</span>
+          </div>
+          ${isUnaffordable ? '<div class="bag-unavailable-note">체력이 부족해요.</div>' : ''}
         `;
 
         btn.addEventListener('click', () => selectBag(bag.id));
@@ -2861,21 +4469,22 @@
       });
 
       const goBtn = document.getElementById('btn-go-forest');
-      const counts = validateConservation();
+      const selectedBag = getBagById(state.selectedBagId);
       goBtn.disabled =
-        !state.selectedBagId ||
-        round.completedTrips >= round.maxTrips ||
-        counts.forest <= 0;
+        !selectedBag ||
+        selectedBag.energyCost > counts.remainingEnergy ||
+        counts.remainingTrips < 1 ||
+        counts.forest < 1;
 
       const undoBtn = document.getElementById('btn-home-undo');
       const restartBtn = document.getElementById('btn-home-restart');
-      const hasTrips = round.completedTrips > 0;
-      undoBtn.classList.toggle('hidden', !hasTrips);
-      restartBtn.classList.toggle('hidden', !hasTrips);
+      const showExploreControls = state.mode === MODES.EXPLORATION && mission.completedTrips > 0;
+      undoBtn.classList.toggle('hidden', !showExploreControls);
+      restartBtn.classList.toggle('hidden', !showExploreControls);
     }
 
     function createMaterialTokenEl(item) {
-      const material = getMaterialByIndex(state.materialIndex);
+      const material = getMaterialById(state.currentMission.materialId);
       const el = document.createElement('div');
       el.className = 'material-token';
       el.id = `token-${item.id}`;
@@ -2884,12 +4493,18 @@
       el.setAttribute('tabindex', '0');
       el.setAttribute(
         'aria-label',
-        `${material.name} ${item.index}번 (${item.location === 'FOREST' ? '숲' : '가방'})`
+        `${material.name} ${item.index}번 (${item.location === 'FOREST' ? '숲 — 클릭하거나 끌어다 가방에 담기' : '가방 — 클릭하거나 끌어다 숲으로 돌려놓기'})`
       );
       el.innerHTML = material.svg;
 
       el.addEventListener('pointerdown', (e) => onMaterialPointerDown(e, item.id));
-      // Keyboard accessibility: Enter or Space toggles between FOREST and BAG
+
+      // Fallback for synthetic .click() calls without pointer events
+      el.addEventListener('click', () => {
+        if (performance.now() - lastPointerHandledAt < 350) return;
+        moveMaterial(item.id, item.location === 'FOREST' ? 'BAG' : 'FOREST');
+      });
+
       el.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -2902,26 +4517,28 @@
 
     function renderForestPanel() {
       const bag = getBagById(state.selectedBagId);
-      const material = getMaterialByIndex(state.materialIndex);
+      const material = getMaterialById(state.currentMission.materialId);
       if (!bag) return;
 
       const forestItems = state.materials.filter((m) => m.location === 'FOREST');
       const bagItems = state.materials.filter((m) => m.location === 'BAG');
 
       document.getElementById('forest-bag-label').textContent =
-        `${bag.name} · 최대 ${bag.capacity}개`;
+        `${bag.name} · 최대 ${bag.capacity}개 · ❤️ 체력 ${bag.energyCost} 소모`;
       document.getElementById('forest-zone-count').textContent =
         `${material.name} ${forestItems.length}개`;
       document.getElementById('bag-zone-title').textContent = `${bag.name}`;
       document.getElementById('bag-zone-count').textContent =
         `${bagItems.length} / ${bag.capacity}개`;
+      document.getElementById('forest-energy-note').textContent =
+        `집으로 돌아가면 ${bag.name}의 체력 ${bag.energyCost}이 소모돼요.`;
 
       const forestTray = document.getElementById('forest-items-tray');
       forestTray.innerHTML = '';
       if (forestItems.length === 0) {
         const note = document.createElement('div');
         note.className = 'empty-zone-note';
-        note.textContent = '숲에 남은 재료를 모두 가방에 담았어요! 가방에서 다시 숲으로 꺼낼 수도 있어요.';
+        note.textContent = '숲에 남은 재료를 모두 가방에 담았어요! 가방 속 재료를 클릭하면 다시 숲으로 꺼낼 수 있어요.';
         forestTray.appendChild(note);
       } else {
         forestItems.forEach((item) => forestTray.appendChild(createMaterialTokenEl(item)));
@@ -2950,7 +4567,7 @@
       } else if (bagItems.length === 0) {
         hintEl.textContent = '재료를 1개 이상 담아야 집으로 돌아갈 수 있어요.';
       } else if (bagItems.length >= bag.capacity) {
-        hintEl.textContent = `가방이 가득 찼어요! (${bagItems.length}/${bag.capacity}개)`;
+        hintEl.textContent = '가방이 가득 찼어요!';
       } else {
         hintEl.textContent = `지금 ${bagItems.length}개가 들어 있어요. 더 담거나 집으로 돌아갈 수 있어요!`;
       }
@@ -2958,40 +4575,200 @@
       document.getElementById('btn-return-home').disabled = bagItems.length === 0;
     }
 
-    function renderOutcomePanels() {
-      const round = state.currentRound;
-      const material = getMaterialByIndex(state.materialIndex);
-      const counts = validateConservation();
-      const seqText = round.trips.length > 0
-        ? round.trips.map((t) => t.carriedCount).join(' → ')
-        : '기록 없음';
+    function buildTripBreakdownHtml(mission) {
+      const totalDelivered = mission.trips.reduce((sum, t) => sum + t.carriedCount, 0);
+      const totalEnergyUsed = getTotalEnergyUsed(mission);
 
-      if (state.stage === STAGES.TRIP_LIMIT_REACHED) {
-        document.getElementById('limit-metrics-row').innerHTML = `
-          <span class="summary-metric-pill">필요한 재료: ${material.name} ${round.requiredQuantity}개</span>
+      const rows =
+        mission.trips.length > 0
+          ? mission.trips
+              .map((t) => {
+                const bag = getBagById(t.bagId);
+                return `
+                  <div class="outcome-trip-row">
+                    <span class="outcome-trip-bag">
+                      ${bag ? bag.svg : ''}
+                      <span>${t.tripNumber}회 · ${t.bagName}</span>
+                    </span>
+                    <span>→ ${t.carriedCount}개 / 체력 ${t.energyCost} 사용</span>
+                  </div>
+                `;
+              })
+              .join('')
+          : '<div class="empty-zone-note" style="padding:0.5rem;">운반 기록이 없어요.</div>';
+
+      return `
+        <div class="outcome-trip-list-title">운반 순서와 체력 사용 기록</div>
+        ${rows}
+        <div class="outcome-trip-totals">
+          <span>전체 운반량: ${totalDelivered}개</span>
+          <span>사용한 체력: ${totalEnergyUsed}</span>
+          <span>왕복 횟수: ${mission.completedTrips}회</span>
+        </div>
+      `;
+    }
+
+    function renderOutcomePanels() {
+      const mission = state.currentMission;
+      const material = getMaterialById(mission.materialId);
+      const counts = validateConservation();
+
+      if (state.stage === STAGES.MISSION_FAILURE) {
+        document.getElementById('failure-headline').textContent = '아직 가져와야 할 재료가 남아 있네.';
+        const reasonLine =
+          mission.failureReason === 'energy_exhausted'
+            ? '심이의 체력이 부족해졌어.'
+            : mission.failureReason === 'both_exhausted'
+              ? '심이의 체력과 왕복 횟수를 모두 사용했어.'
+              : '숲에 다녀올 수 있는 왕복 횟수를 모두 사용했어.';
+
+        const messagesEl = document.getElementById('failure-messages');
+        if (state.mode === MODES.CHALLENGE) {
+          messagesEl.innerHTML = `
+            <p>${reasonLine}</p>
+            <p>이번 도전에서 <strong>연속 성공 ${state.challenge.lastAchievedStreak} / ${GENERATION_CONFIG.challengeTargetStreak}</strong>을 기록했어.</p>
+            <p>어떤 가방을 사용하면 좋았을지 다시 생각해 볼까?</p>
+          `;
+        } else {
+          messagesEl.innerHTML = `
+            <p>${reasonLine}</p>
+            <p>다른 가방을 사용했다면 어떻게 되었을까?</p>
+          `;
+        }
+
+        document.getElementById('failure-metrics-row').innerHTML = `
+          <span class="summary-metric-pill">필요한 재료: ${material.name} ${mission.requiredQuantity}개</span>
           <span class="summary-metric-pill">옮긴 재료: ${counts.delivered}개</span>
           <span class="summary-metric-pill">남은 재료: ${counts.forest}개</span>
-          <span class="summary-metric-pill">왕복 횟수: ${round.completedTrips} / ${round.maxTrips}번</span>
+          <span class="summary-metric-pill">남은 체력: ${counts.remainingEnergy} / ${mission.initialEnergy}</span>
+          <span class="summary-metric-pill">왕복: ${mission.completedTrips} / ${mission.maxTrips}회</span>
         `;
-        document.getElementById('limit-history-seq').textContent = seqText;
-        document.getElementById('btn-limit-undo').disabled = round.trips.length === 0;
+
+        document.getElementById('failure-trip-list').innerHTML = buildTripBreakdownHtml(mission);
+
+        const actionsEl = document.getElementById('failure-actions');
+        actionsEl.innerHTML = '';
+
+        if (state.mode === MODES.CHALLENGE) {
+          const btnExploreRetry = document.createElement('button');
+          btnExploreRetry.type = 'button';
+          btnExploreRetry.id = 'btn-challenge-fail-to-explore';
+          btnExploreRetry.className = 'btn btn-blue';
+          btnExploreRetry.textContent = '이 미션을 탐험 모드에서 다시 해보기';
+          btnExploreRetry.addEventListener('click', retryFailedChallengeInExploration);
+
+          const btnRestartChallenge = document.createElement('button');
+          btnRestartChallenge.type = 'button';
+          btnRestartChallenge.id = 'btn-challenge-fail-restart';
+          btnRestartChallenge.className = 'btn btn-gold';
+          btnRestartChallenge.textContent = '처음부터 다시 도전하기';
+          btnRestartChallenge.addEventListener('click', startNewChallengeSession);
+
+          actionsEl.appendChild(btnExploreRetry);
+          actionsEl.appendChild(btnRestartChallenge);
+        } else {
+          const btnUndo = document.createElement('button');
+          btnUndo.type = 'button';
+          btnUndo.id = 'btn-fail-undo';
+          btnUndo.className = 'btn btn-blue';
+          btnUndo.textContent = '마지막 운반 되돌리기';
+          btnUndo.disabled = mission.trips.length === 0;
+          btnUndo.addEventListener('click', undoLastTrip);
+
+          const btnSame = document.createElement('button');
+          btnSame.type = 'button';
+          btnSame.id = 'btn-fail-restart-same';
+          btnSame.className = 'btn btn-warm';
+          btnSame.textContent = '같은 미션 다시 해보기';
+          btnSame.addEventListener('click', restartSameMissionInExploration);
+
+          const btnNew = document.createElement('button');
+          btnNew.type = 'button';
+          btnNew.id = 'btn-fail-new-mission';
+          btnNew.className = 'btn btn-primary';
+          btnNew.textContent = '새로운 재료 구하기';
+          btnNew.addEventListener('click', () => startExplorationMode());
+
+          actionsEl.appendChild(btnUndo);
+          actionsEl.appendChild(btnSame);
+          actionsEl.appendChild(btnNew);
+        }
       }
 
-      if (state.stage === STAGES.ROUND_COMPLETE) {
-        document.getElementById('complete-headline').textContent =
-          `우와! ${material.objParticle} 모두 가져왔어!`;
-        document.getElementById('complete-metrics-row').innerHTML = `
-          <span class="summary-metric-pill">필요한 재료: ${material.name} ${round.requiredQuantity}개</span>
-          <span class="summary-metric-pill">최대 왕복: ${round.maxTrips}번</span>
-          <span class="summary-metric-pill">실제 왕복: ${round.completedTrips}번</span>
+      if (state.stage === STAGES.MISSION_SUCCESS) {
+        const isChallenge = state.mode === MODES.CHALLENGE;
+        document.getElementById('success-headline').textContent = isChallenge
+          ? `좋았어! ${material.objParticle} 모두 가져왔어!`
+          : `우와! ${material.objParticle} 모두 가져왔어!`;
+
+        document.getElementById('success-messages').innerHTML = isChallenge
+          ? `<p>지금까지 <strong>${state.challenge.consecutiveSuccesses}개</strong>의 미션을 연속 성공했어!</p>`
+          : `<p>덕분에 집을 지을 준비가 조금 더 되었네!</p>`;
+
+        document.getElementById('success-metrics-row').innerHTML = `
+          <span class="summary-metric-pill">필요한 재료: ${material.name} ${mission.requiredQuantity}개</span>
+          <span class="summary-metric-pill">옮긴 재료: ${counts.delivered}개</span>
+          <span class="summary-metric-pill">사용한 체력: ${counts.usedEnergy}</span>
+          <span class="summary-metric-pill">남은 체력: ${counts.remainingEnergy}</span>
+          <span class="summary-metric-pill">왕복 횟수: ${mission.completedTrips} / ${mission.maxTrips}회</span>
         `;
-        document.getElementById('complete-history-seq').textContent = seqText;
+
+        document.getElementById('success-trip-list').innerHTML = buildTripBreakdownHtml(mission);
+
+        const actionsEl = document.getElementById('success-actions');
+        actionsEl.innerHTML = '';
+
+        if (isChallenge) {
+          const btnNext = document.createElement('button');
+          btnNext.type = 'button';
+          btnNext.id = 'btn-challenge-next-mission';
+          btnNext.className = 'btn btn-gold';
+          btnNext.textContent = '다음 재료 구하기';
+          btnNext.addEventListener('click', continueToNextChallengeMission);
+          actionsEl.appendChild(btnNext);
+        } else {
+          const btnSameMethod = document.createElement('button');
+          btnSameMethod.type = 'button';
+          btnSameMethod.id = 'btn-explore-same-other-way';
+          btnSameMethod.className = 'btn btn-warm';
+          btnSameMethod.textContent = '같은 미션, 다른 방법으로 해보기';
+          btnSameMethod.addEventListener('click', restartSameMissionInExploration);
+
+          const btnNewMission = document.createElement('button');
+          btnNewMission.type = 'button';
+          btnNewMission.id = 'btn-explore-new-mission';
+          btnNewMission.className = 'btn btn-primary';
+          btnNewMission.textContent = '새로운 재료 구하기';
+          btnNewMission.addEventListener('click', () => startExplorationMode());
+
+          const btnGoChallenge = document.createElement('button');
+          btnGoChallenge.type = 'button';
+          btnGoChallenge.id = 'btn-explore-to-challenge';
+          btnGoChallenge.className = 'btn btn-gold';
+          btnGoChallenge.textContent = '준비됐어! 도전 모드 시작하기';
+          btnGoChallenge.addEventListener('click', openChallengeIntro);
+
+          actionsEl.appendChild(btnSameMethod);
+          actionsEl.appendChild(btnNewMission);
+          actionsEl.appendChild(btnGoChallenge);
+        }
+      }
+    }
+
+    function renderTreasureEnding() {
+      const ep2Notice = document.getElementById('ep2-prep-notice');
+      if (EPISODE_2_URL) {
+        ep2Notice.classList.add('hidden');
+      } else {
+        ep2Notice.classList.remove('hidden');
+        ep2Notice.textContent = '2탄 모험은 준비 중이에요!';
       }
     }
 
     function renderHistoryPanel() {
       const badge = document.getElementById('history-rounds-badge');
-      badge.textContent = `${state.completedRounds.length}라운드 완료`;
+      const totalRecords = state.missionAttempts.length;
+      badge.textContent = `${totalRecords}개 미션 기록`;
 
       const toggleBtn = document.getElementById('btn-toggle-history');
       toggleBtn.setAttribute('aria-expanded', String(state.historyPanelOpen));
@@ -3003,32 +4780,40 @@
       body.classList.toggle('hidden', !state.historyPanelOpen);
 
       const listEl = document.getElementById('history-rounds-list');
-      const payload = buildSessionExportPayload();
-
-      if (payload.rounds.length === 0) {
+      if (state.missionAttempts.length === 0) {
         listEl.innerHTML = '<div class="empty-zone-note" style="padding:0.8rem;">아직 활동 기록이 없어요.</div>';
         return;
       }
 
-      listEl.innerHTML = payload.rounds
+      const statusLabels = {
+        completed: '성공',
+        failed: '미완료',
+        in_progress: '진행 중',
+        restarted: '다시 시작함',
+        abandoned: '중단함'
+      };
+
+      listEl.innerHTML = state.missionAttempts
         .slice()
         .reverse()
         .map((r) => {
-          const seq = r.tripSequence.length > 0 ? r.tripSequence.join(' → ') : '출발 전';
-          const bagsUsed = r.trips.length > 0
-            ? r.trips.map((t) => `${t.bagCapacity}칸(${t.carriedCount})`).join(', ')
-            : '-';
+          const modeLabel = r.mode === MODES.CHALLENGE ? '도전' : '탐험';
+          const tripsDesc =
+            r.trips.length > 0
+              ? r.trips.map((t) => `${t.bagName}(${t.carriedCount}/${t.bagCapacity}, 체력-${t.energyCost})`).join(' → ')
+              : '출발 전';
+          const statusText = statusLabels[r.status] || r.status;
+          const rowClass = r.status === 'completed' ? 'completed' : r.status === 'failed' ? 'failed' : '';
           return `
-            <div class="history-round-row ${r.completed ? 'completed' : ''}">
+            <div class="history-round-row ${rowClass}">
               <div class="history-round-top">
-                <span>라운드 ${r.roundNumber} · ${r.materialName} ${r.requiredQuantity}개 (최대 ${r.maxTrips}번)</span>
-                <span>${r.completed ? `완료 (${r.completedTrips}번 왕복)` : `진행 중 (${r.completedTrips}번 왕복)`}</span>
+                <span>[${modeLabel}] ${r.materialName} ${r.requiredQuantity}개 · 체력 ${r.initialEnergy} · 최대 ${r.maxTrips}회 (시도 ${r.attemptNumber})</span>
+                <span>${statusText} (${r.completedTrips}회 왕복 / 체력 ${r.totalEnergyUsed} 사용)</span>
               </div>
               <div class="history-round-details">
-                <span>운반 순서: <strong>${seq}</strong></span>
-                <span>가방 선택: ${bagsUsed}</span>
+                <span>운반 기록: <strong>${tripsDesc}</strong></span>
+                <span>유형: ${CATEGORY_LABELS[r.category] || r.category}</span>
                 <span>되돌리기: ${r.undoCount}회</span>
-                <span>다시 시작: ${r.restartCount}회</span>
               </div>
             </div>
           `;
@@ -3038,64 +4823,99 @@
 
     function renderAll() {
       const storyView = document.getElementById('storybook-view');
+      const modeSelectView = document.getElementById('mode-select-view');
+      const challengeIntroView = document.getElementById('challenge-intro-view');
       const activityView = document.getElementById('activity-view');
+      const treasureEndingView = document.getElementById('treasure-ending-view');
+
+      storyView.classList.toggle('hidden', state.stage !== STAGES.STORY);
+      modeSelectView.classList.toggle('hidden', state.stage !== STAGES.MODE_SELECT);
+      challengeIntroView.classList.toggle('hidden', state.stage !== STAGES.CHALLENGE_INTRO);
+      treasureEndingView.classList.toggle('hidden', state.stage !== STAGES.TREASURE_ENDING);
+
+      const isActivity =
+        state.stage === STAGES.HOME ||
+        state.stage === STAGES.WALKING_TO_FOREST ||
+        state.stage === STAGES.FOREST_LOADING ||
+        state.stage === STAGES.WALKING_HOME ||
+        state.stage === STAGES.MISSION_SUCCESS ||
+        state.stage === STAGES.MISSION_FAILURE;
+
+      activityView.classList.toggle('hidden', !isActivity);
+
+      renderHeaderControls();
 
       if (state.stage === STAGES.STORY) {
-        storyView.classList.remove('hidden');
-        activityView.classList.add('hidden');
         renderStorybook();
-        return;
+      } else if (state.stage === STAGES.CHALLENGE_INTRO) {
+        renderChallengeIntroLegend();
+      } else if (state.stage === STAGES.TREASURE_ENDING) {
+        renderTreasureEnding();
+      } else if (isActivity && state.currentMission) {
+        validateConservation();
+        renderChallengeProgressStrip();
+        renderMissionStatus();
+        renderScene();
+        renderDialogue();
+
+        document.getElementById('stage-home-panel').classList.toggle(
+          'hidden',
+          state.stage !== STAGES.HOME
+        );
+        document.getElementById('stage-walking-panel').classList.toggle(
+          'hidden',
+          state.stage !== STAGES.WALKING_TO_FOREST && state.stage !== STAGES.WALKING_HOME
+        );
+        document.getElementById('stage-forest-panel').classList.toggle(
+          'hidden',
+          state.stage !== STAGES.FOREST_LOADING
+        );
+        document.getElementById('stage-failure-panel').classList.toggle(
+          'hidden',
+          state.stage !== STAGES.MISSION_FAILURE
+        );
+        document.getElementById('stage-success-panel').classList.toggle(
+          'hidden',
+          state.stage !== STAGES.MISSION_SUCCESS
+        );
+
+        if (state.stage === STAGES.HOME) {
+          renderHomePanel();
+        } else if (state.stage === STAGES.WALKING_TO_FOREST) {
+          document.getElementById('walking-status-title').textContent = '심이가 숲으로 걸어가고 있어요...';
+          document.getElementById('walking-status-sub').textContent = '숲에 도착하면 재료를 가방에 담을 수 있어요!';
+        } else if (state.stage === STAGES.WALKING_HOME) {
+          document.getElementById('walking-status-title').textContent = '심이가 재료를 들고 집으로 돌아가고 있어요...';
+          document.getElementById('walking-status-sub').textContent = '집터에 도착하면 재료가 내려지고 체력과 왕복 1회가 반영돼요!';
+        } else if (state.stage === STAGES.FOREST_LOADING) {
+          renderForestPanel();
+        } else if (state.stage === STAGES.MISSION_FAILURE || state.stage === STAGES.MISSION_SUCCESS) {
+          renderOutcomePanels();
+        }
+
+        renderHistoryPanel();
       }
 
-      storyView.classList.add('hidden');
-      activityView.classList.remove('hidden');
-
-      validateConservation();
-      renderScene();
-      renderDialogue();
-
-      document.getElementById('stage-home-panel').classList.toggle(
-        'hidden',
-        state.stage !== STAGES.HOME
-      );
-      document.getElementById('stage-walking-panel').classList.toggle(
-        'hidden',
-        state.stage !== STAGES.WALKING_TO_FOREST && state.stage !== STAGES.WALKING_HOME
-      );
-      document.getElementById('stage-forest-panel').classList.toggle(
-        'hidden',
-        state.stage !== STAGES.FOREST_LOADING
-      );
-      document.getElementById('stage-limit-panel').classList.toggle(
-        'hidden',
-        state.stage !== STAGES.TRIP_LIMIT_REACHED
-      );
-      document.getElementById('stage-complete-panel').classList.toggle(
-        'hidden',
-        state.stage !== STAGES.ROUND_COMPLETE
-      );
-
-      if (state.stage === STAGES.HOME) {
-        renderHomePanel();
-      } else if (state.stage === STAGES.WALKING_TO_FOREST) {
-        document.getElementById('walking-status-title').textContent = '심이가 숲으로 걸어가고 있어요...';
-        document.getElementById('walking-status-sub').textContent = '숲에 도착하면 재료를 가방에 담을 수 있어요!';
-      } else if (state.stage === STAGES.WALKING_HOME) {
-        document.getElementById('walking-status-title').textContent = '심이가 재료를 들고 집으로 돌아가고 있어요...';
-        document.getElementById('walking-status-sub').textContent = '집터에 도착하면 재료가 내려지고 왕복 1회가 기록돼요!';
-      } else if (state.stage === STAGES.FOREST_LOADING) {
-        renderForestPanel();
-      } else if (state.stage === STAGES.TRIP_LIMIT_REACHED || state.stage === STAGES.ROUND_COMPLETE) {
-        renderOutcomePanels();
-      }
-
-      renderHistoryPanel();
       applySimmyImages();
     }
 
     /* ============================================================
        10. EVENT WIRING & INITIALIZATION
        ============================================================ */
+    function handleEpisode2Click() {
+      if (EPISODE_2_URL) {
+        window.location.href = EPISODE_2_URL;
+        return;
+      }
+      const notice = document.getElementById('ep2-prep-notice');
+      notice.classList.remove('hidden');
+      notice.textContent = '2탄 모험은 준비 중이에요!';
+      notice.classList.remove('pulse-highlight');
+      void notice.offsetWidth;
+      notice.classList.add('pulse-highlight');
+      setTimeout(() => notice.classList.remove('pulse-highlight'), 700);
+    }
+
     function initApp() {
       document.getElementById('btn-story-prev').addEventListener('click', () => {
         goToStoryPage(state.storyPageIndex - 1);
@@ -3104,20 +4924,28 @@
         goToStoryPage(state.storyPageIndex + 1);
       });
 
+      document.getElementById('btn-header-mode-select').addEventListener('click', requestReturnToModeSelect);
+      document.getElementById('btn-replay-story').addEventListener('click', openStorybookFromBeginning);
+
+      document.getElementById('btn-start-exploration').addEventListener('click', () => startExplorationMode());
+      document.getElementById('btn-start-challenge-intro').addEventListener('click', openChallengeIntro);
+
+      document.getElementById('btn-confirm-challenge-start').addEventListener('click', startNewChallengeSession);
+      document.getElementById('btn-intro-to-exploration').addEventListener('click', () => startExplorationMode());
+
       document.getElementById('btn-go-forest').addEventListener('click', startTripToForest);
       document.getElementById('btn-return-home').addEventListener('click', startReturnHome);
 
       document.getElementById('btn-home-undo').addEventListener('click', undoLastTrip);
-      document.getElementById('btn-home-restart').addEventListener('click', restartCurrentRound);
-
-      document.getElementById('btn-limit-restart').addEventListener('click', restartCurrentRound);
-      document.getElementById('btn-limit-undo').addEventListener('click', undoLastTrip);
-
-      document.getElementById('btn-next-material').addEventListener('click', continueToNextMaterial);
-      document.getElementById('btn-finish-today').addEventListener('click', finishAndGoHome);
+      document.getElementById('btn-home-restart').addEventListener('click', restartSameMissionInExploration);
 
       document.getElementById('btn-toggle-history').addEventListener('click', toggleHistoryPanel);
       document.getElementById('btn-export-json').addEventListener('click', exportSessionJson);
+
+      document.getElementById('btn-episode-2').addEventListener('click', handleEpisode2Click);
+
+      document.getElementById('btn-cancel-leave-challenge').addEventListener('click', closeLeaveChallengeModal);
+      document.getElementById('btn-confirm-leave-challenge').addEventListener('click', abandonActiveChallengeAndGoToModeSelect);
 
       document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
@@ -3127,20 +4955,35 @@
 
     window.SimmyAdventureApp = {
       STAGES,
+      MODES,
+      MISSION_CATEGORIES,
+      GENERATION_CONFIG,
+      EPISODE_2_URL,
       MATERIALS,
+      CHALLENGE_MATERIAL_ORDER,
       BAGS,
       state,
-      generateRoundParameters,
+      findFeasiblePlans,
+      matchesCategory,
+      generateMissionParameters,
       validateConservation,
+      getRemainingEnergy,
+      getRemainingTrips,
+      getAffordableBags,
       goToStoryPage,
-      startNewRound,
+      goToModeSelect,
+      openChallengeIntro,
+      startExplorationMode,
+      startNewChallengeSession,
+      startMissionWithSpec,
       selectBag,
       startTripToForest,
       moveMaterial,
       startReturnHome,
       undoLastTrip,
-      restartCurrentRound,
-      continueToNextMaterial,
+      restartSameMissionInExploration,
+      continueToNextChallengeMission,
+      retryFailedChallengeInExploration,
       buildSessionExportPayload
     };
 
