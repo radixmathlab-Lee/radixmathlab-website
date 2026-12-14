@@ -809,15 +809,26 @@
     const range = sel.getRangeAt(0);
     if (!$('ed-body').contains(range.commonAncestorContainer)) return;
 
-    if (range.collapsed) {
-      const block = ensureBlockAtCursor(range);
-      if (!block) return;
-      FONT_SIZE_CLASSES.forEach((c) => block.classList.remove(c));
-      if (sizeClass && FONT_SIZE_CLASSES.includes(sizeClass)) {
-        block.classList.add(sizeClass);
-      }
+    const startBlock = findClosestEditorBlock(range.startContainer);
+    const endBlock = findClosestEditorBlock(range.endContainer);
+    const spansMultipleBlocks = !range.collapsed && startBlock && endBlock && startBlock !== endBlock;
+
+    if (range.collapsed || spansMultipleBlocks) {
+      const blocks = getSelectedBlocks(range);
+      if (blocks.length === 0) return;
+      blocks.forEach((block) => {
+        FONT_SIZE_CLASSES.forEach((c) => block.classList.remove(c));
+        // Clear inner redundant fs-* spans when styling whole blocks
+        block.querySelectorAll('span').forEach((sp) => {
+          FONT_SIZE_CLASSES.forEach((c) => sp.classList.remove(c));
+          if (sp.classList.length === 0) sp.removeAttribute('class');
+        });
+        if (sizeClass && FONT_SIZE_CLASSES.includes(sizeClass)) {
+          block.classList.add(sizeClass);
+        }
+      });
     } else {
-      // Inline range selection: wrap cleanly in <span class="fs-..."> (strip nested fs-* spans)
+      // Inline range selection within a single block: wrap cleanly in <span class="fs-...">
       const fragment = range.extractContents();
       fragment.querySelectorAll('span').forEach((sp) => {
         FONT_SIZE_CLASSES.forEach((c) => sp.classList.remove(c));
@@ -873,6 +884,14 @@
     pushHistorySnapshot();
     markDirtyAndScheduleAutosave();
   }
+
+  document.addEventListener('selectionchange', () => {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && $('ed-body') && $('ed-body').contains(sel.anchorNode)) {
+      state.savedSelectionRange = sel.getRangeAt(0).cloneRange();
+      syncFontSizeDropdown();
+    }
+  });
 
   $('ed-body').addEventListener('input', () => {
     pushHistorySnapshot();
