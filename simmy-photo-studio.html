@@ -1,0 +1,4280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="심이의 사진관 — 어디에서 사진을 찍으면 이런 모습이 보일까? 관찰자 위치와 입체 도형의 모습을 탐색하는 3D 수학 교구." />
+  <title>심이의 사진관 | 어디에서 사진을 찍으면 이런 모습이 보일까?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet" />
+  <script src="./assets/vendor/three.min.js"></script>
+  <style>
+    :root {
+      --paper-bg: #faf4e6;
+      --paper-card: #fffdf8;
+      --paper-warm: #f6eedb;
+      --border-warm: #d9c8aa;
+      --border-soft: #e6dac4;
+      --ink-main: #2e3830;
+      --ink-heading: #3b2f24;
+      --ink-muted: #655b4e;
+      --scarf-blue: #4f79a8;
+      --scarf-blue-dark: #385a82;
+      --scarf-blue-soft: #e9f2fa;
+      --meadow-green: #5b8c5a;
+      --meadow-green-dark: #416b40;
+      --meadow-soft: #edf6ea;
+      --honey-gold: #d99b38;
+      --honey-dark: #9c6717;
+      --honey-soft: #fdf4df;
+      --clay-accent: #c96e4b;
+      --clay-dark: #99492c;
+      --clay-soft: #fcedea;
+      --shadow-paper: 0 12px 30px rgba(84, 63, 39, 0.10);
+      --shadow-soft: 0 5px 14px rgba(84, 63, 39, 0.08);
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      color: var(--ink-main);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(254, 241, 198, 0.72) 0%, transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(210, 234, 248, 0.65) 0%, transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(216, 238, 203, 0.65) 0%, transparent 50%),
+        var(--paper-bg);
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-bottom: 2.5rem;
+    }
+
+    button, a, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0.95rem 1rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    /* HEADER */
+    .studio-header {
+      background: rgba(255, 253, 248, 0.95);
+      border: 2px solid var(--border-warm);
+      border-radius: 22px;
+      padding: 0.72rem 1.15rem;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      min-width: 0;
+    }
+
+    .header-simmy-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #fdf3d8 0%, #e9f3e4 100%);
+      border: 2px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 3px;
+    }
+
+    .header-simmy-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .header-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.25rem, 2.5vw, 1.58rem);
+      font-weight: 400;
+      color: var(--ink-heading);
+      line-height: 1.22;
+    }
+
+    .header-subtitle {
+      margin: 0.1rem 0 0;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .header-pill {
+      padding: 0.34rem 0.82rem;
+      border-radius: 999px;
+      background: var(--meadow-soft);
+      border: 1.5px solid #b8d6b4;
+      color: var(--meadow-green-dark);
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .header-pill.mission-pill {
+      background: var(--honey-soft);
+      border-color: #e2be79;
+      color: var(--honey-dark);
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      padding: 0.38rem 0.82rem;
+      border-radius: 12px;
+      background: #f5f1e8;
+      border: 1.5px solid var(--border-warm);
+      color: var(--ink-heading);
+      font-family: 'Jua', sans-serif;
+      font-size: 0.88rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover { background: #ebe2d0; }
+    .nav-btn:active { transform: translateY(1px); }
+
+    /* COMMON CARD & BUTTONS */
+    .paper-card {
+      background: var(--paper-card);
+      border: 2.5px solid var(--border-warm);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-paper);
+      position: relative;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      padding: 0.68rem 1.25rem;
+      border-radius: 15px;
+      border: 2px solid transparent;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.02rem;
+      cursor: pointer;
+      transition: transform 0.13s ease, box-shadow 0.13s ease, background-color 0.15s ease, opacity 0.15s ease;
+      user-select: none;
+      text-decoration: none;
+    }
+
+    .btn:active:not(:disabled) { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none !important; }
+
+    .btn-primary {
+      background: var(--meadow-green);
+      color: #ffffff;
+      border-color: var(--meadow-green-dark);
+      box-shadow: 0 4px 0 var(--meadow-green-dark);
+    }
+    .btn-primary:hover:not(:disabled) { background: #4e7e4d; }
+
+    .btn-blue {
+      background: var(--scarf-blue);
+      color: #ffffff;
+      border-color: var(--scarf-blue-dark);
+      box-shadow: 0 4px 0 var(--scarf-blue-dark);
+    }
+    .btn-blue:hover:not(:disabled) { background: #436a96; }
+
+    .btn-gold {
+      background: var(--honey-gold);
+      color: #ffffff;
+      border-color: var(--honey-dark);
+      box-shadow: 0 4px 0 var(--honey-dark);
+    }
+    .btn-gold:hover:not(:disabled) { background: #c58828; }
+
+    .btn-clay {
+      background: var(--clay-accent);
+      color: #ffffff;
+      border-color: var(--clay-dark);
+      box-shadow: 0 4px 0 var(--clay-dark);
+    }
+    .btn-clay:hover:not(:disabled) { background: #b85f3e; }
+
+    .btn-warm {
+      background: #fff7e2;
+      color: #5b4022;
+      border-color: #d6b67d;
+      box-shadow: 0 3px 0 #c7a262;
+    }
+    .btn-warm:hover:not(:disabled) { background: #fceecd; }
+
+    .btn-soft {
+      background: #f5f1e8;
+      color: var(--ink-heading);
+      border-color: var(--border-warm);
+      box-shadow: 0 3px 0 #c6b394;
+    }
+    .btn-soft:hover:not(:disabled) { background: #ede5d4; }
+
+    .btn-sm {
+      padding: 0.45rem 0.88rem;
+      font-size: 0.88rem;
+      border-radius: 12px;
+    }
+
+    .btn-lg-shutter {
+      padding: 0.82rem 1.75rem;
+      font-size: 1.18rem;
+      border-radius: 18px;
+    }
+
+    /* ==========================================
+       HOME SCREEN
+       ========================================== */
+    .home-shell {
+      padding: clamp(1.2rem, 3vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4rem;
+      animation: fadeUp 0.32s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .home-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.7rem;
+      max-width: 720px;
+    }
+
+    .home-character-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+    }
+
+    .home-simmy-wrap {
+      width: 112px;
+      height: 108px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .home-simmy-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(84, 63, 39, 0.18));
+    }
+
+    .home-camera-badge {
+      width: 82px;
+      height: 82px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #fff8e4 0%, #e9f2fa 100%);
+      border: 2.5px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-soft);
+      transform: rotate(6deg);
+    }
+
+    .home-camera-badge svg {
+      width: 56px;
+      height: 56px;
+    }
+
+    .home-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.65rem, 3.4vw, 2.25rem);
+      font-weight: 400;
+      color: var(--ink-heading);
+    }
+
+    .home-story-box {
+      background: #fdf9ef;
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 0.95rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .home-story-box p {
+      margin: 0;
+      font-size: clamp(0.98rem, 1.9vw, 1.1rem);
+      color: var(--ink-heading);
+      word-break: keep-all;
+    }
+
+    .home-story-box p.highlight {
+      color: var(--scarf-blue-dark);
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.08rem, 2.1vw, 1.24rem);
+    }
+
+    .stage-cards-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .stage-card {
+      background: #fffdf9;
+      border: 2.5px solid var(--border-warm);
+      border-radius: 22px;
+      padding: 1.2rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .stage-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(84, 63, 39, 0.12);
+    }
+
+    .stage-card.s1 { background: linear-gradient(165deg, #fffdf8 0%, #f1f8ee 100%); border-color: #b7d3b3; }
+    .stage-card.s2 { background: linear-gradient(165deg, #fffdf8 0%, #eef5fc 100%); border-color: #b5cde4; }
+    .stage-card.s3 { background: linear-gradient(165deg, #fffdf8 0%, #fdf4df 100%); border-color: #e4c17a; }
+
+    .stage-art-box {
+      width: 108px;
+      height: 76px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-art-box svg { width: 88px; height: 64px; }
+
+    .stage-badge {
+      padding: 0.15rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid var(--border-warm);
+      color: var(--ink-heading);
+    }
+
+    .stage-card-title {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.32rem;
+      font-weight: 400;
+      color: var(--ink-heading);
+    }
+
+    .stage-card-desc {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--ink-muted);
+      word-break: keep-all;
+      flex: 1;
+    }
+
+    .stage-card-btns {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.2rem;
+    }
+
+    .stage-card-btns .btn {
+      padding: 0.55rem 0.6rem;
+      font-size: 0.92rem;
+    }
+
+    /* ==========================================
+       STUDIO ACTIVITY WORKSPACE
+       ========================================== */
+    .studio-workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    /* Top Stage & Mode Switcher Strip */
+    .mode-switcher-bar {
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .switcher-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      padding: 0.36rem 0.82rem;
+      border-radius: 12px;
+      border: 2px solid var(--border-warm);
+      background: var(--paper-warm);
+      color: var(--ink-heading);
+      font-family: 'Jua', sans-serif;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn:hover { background: #ede3cf; }
+
+    .seg-btn.active {
+      background: var(--meadow-green);
+      border-color: var(--meadow-green-dark);
+      color: #ffffff;
+    }
+
+    .seg-btn.active-mission {
+      background: var(--honey-gold);
+      border-color: var(--honey-dark);
+      color: #ffffff;
+    }
+
+    .scene-title-chip {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--scarf-blue-dark);
+      background: var(--scarf-blue-soft);
+      border: 1.5px solid #bfd5ea;
+      border-radius: 999px;
+      padding: 0.25rem 0.8rem;
+    }
+
+    /* Main 2-column Studio Layout (3D Scene | Photo / Mission Panel) */
+    .studio-main-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.92fr;
+      gap: 0.95rem;
+      align-items: start;
+    }
+
+    .scene-card {
+      padding: 0.95rem 1rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .scene-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.16rem;
+      font-weight: 400;
+      color: var(--ink-heading);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+
+    .scene-viewport-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 280px;
+      border-radius: 20px;
+      border: 2.5px solid var(--border-warm);
+      overflow: hidden;
+      background: #f3ecdc;
+      box-shadow: inset 0 2px 10px rgba(84, 63, 39, 0.08);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #studio-3d-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .viewport-hint-badge {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      background: rgba(255, 253, 248, 0.9);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 999px;
+      padding: 0.2rem 0.72rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-heading);
+      pointer-events: none;
+    }
+
+    .viewport-pos-badge {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      background: rgba(79, 121, 168, 0.92);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 0.22rem 0.78rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.88rem;
+      pointer-events: none;
+      box-shadow: 0 3px 8px rgba(56, 90, 130, 0.25);
+    }
+
+    .orbit-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      background: var(--paper-warm);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* Photographer Position Controls */
+    .positions-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .position-buttons-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .pos-btn {
+      min-width: 82px;
+      padding: 0.56rem 0.88rem;
+      border-radius: 14px;
+      border: 2.5px solid var(--border-warm);
+      background: #fffdf9;
+      color: var(--ink-heading);
+      font-family: 'Jua', sans-serif;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: all 0.14s ease;
+    }
+
+    .pos-btn:hover {
+      border-color: var(--scarf-blue);
+      transform: translateY(-2px);
+    }
+
+    .pos-btn.active {
+      background: var(--scarf-blue);
+      border-color: var(--scarf-blue-dark);
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(79, 121, 168, 0.22);
+    }
+
+    .pos-btn.top-pos {
+      border-color: #b79de0;
+      background: #f8f4ff;
+    }
+    .pos-btn.top-pos.active {
+      background: #7d57b8;
+      border-color: #5b3894;
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(125, 87, 184, 0.22);
+    }
+
+    .free-move-bar {
+      background: var(--scarf-blue-soft);
+      border: 1.5px solid #bfd5ea;
+      border-radius: 14px;
+      padding: 0.6rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .free-move-bar input[type="range"] {
+      flex: 1;
+      min-width: 140px;
+      accent-color: var(--scarf-blue);
+    }
+
+    .shutter-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      padding-top: 0.15rem;
+    }
+
+    /* ==========================================
+       RIGHT PANEL: PHOTOGRAPH & MISSION
+       ========================================== */
+    .photo-panel-card {
+      padding: 0.95rem 1.05rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* Live Preview Card (OFF by default) */
+    .live-preview-box {
+      background: #f4f9ef;
+      border: 2px dashed #9fc497;
+      border-radius: 18px;
+      padding: 0.7rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .live-preview-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--meadow-green-dark);
+      background: #ffffff;
+      border: 1px solid #b8d6b4;
+      border-radius: 999px;
+      padding: 0.12rem 0.68rem;
+    }
+
+    .live-preview-img {
+      width: 170px;
+      height: 170px;
+      border-radius: 12px;
+      border: 2px solid var(--border-warm);
+      background: #faf7f0;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Captured Polaroid Photo Frame */
+    .photo-frame-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .polaroid-frame {
+      width: 100%;
+      max-width: 310px;
+      background: #ffffff;
+      border: 2.5px solid var(--border-warm);
+      border-radius: 18px;
+      padding: 0.7rem 0.7rem 0.85rem;
+      box-shadow: 0 8px 20px rgba(84, 63, 39, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .polaroid-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1.5px solid #e7decb;
+      background: #faf7f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .polaroid-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .polaroid-placeholder {
+      padding: 1.2rem;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+      word-break: keep-all;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .polaroid-caption {
+      font-family: 'Jua', sans-serif;
+      font-size: 1rem;
+      color: var(--ink-heading);
+      text-align: center;
+    }
+
+    .shutter-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .shutter-flash.flash-active {
+      animation: shutterFlash 0.28s ease-out;
+    }
+
+    @keyframes shutterFlash {
+      0% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+
+    /* MISSION PANEL STYLES */
+    .mission-type-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .mission-prompt-box {
+      background: var(--honey-soft);
+      border: 2px solid #e4c17a;
+      border-radius: 16px;
+      padding: 0.78rem 0.95rem;
+      text-align: center;
+    }
+
+    .mission-prompt-box p {
+      margin: 0.12rem 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-heading);
+      word-break: keep-all;
+    }
+
+    .mission-compare-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      width: 100%;
+    }
+
+    .mission-compare-pair .polaroid-frame {
+      max-width: none;
+      padding: 0.5rem 0.5rem 0.65rem;
+    }
+
+    .mission-compare-pair .polaroid-caption {
+      font-size: 0.88rem;
+    }
+
+    .mission-feedback-banner {
+      border-radius: 16px;
+      padding: 0.8rem 1rem;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.96rem;
+      word-break: keep-all;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .mission-feedback-banner.success {
+      background: var(--meadow-soft);
+      border: 2px solid #9dc999;
+      color: var(--meadow-green-dark);
+    }
+
+    .mission-feedback-banner.retry {
+      background: #fdf4df;
+      border: 2px solid #e2be79;
+      color: #7c5115;
+    }
+
+    .mission-feedback-banner.info {
+      background: var(--scarf-blue-soft);
+      border: 2px solid #b5cde4;
+      color: var(--scarf-blue-dark);
+    }
+
+    /* Mission Type 2: 2x2 Photo Choice Grid */
+    .impossible-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+      width: 100%;
+    }
+
+    .choice-photo-card {
+      background: #ffffff;
+      border: 2.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 0.48rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .choice-photo-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--scarf-blue);
+    }
+
+    .choice-photo-card.selected {
+      border-color: var(--scarf-blue);
+      background: #f0f7ff;
+      box-shadow: 0 0 0 4px rgba(79, 121, 168, 0.22);
+    }
+
+    .choice-photo-card.correct-choice {
+      border-color: var(--meadow-green);
+      background: var(--meadow-soft);
+      box-shadow: 0 0 0 4px rgba(91, 140, 90, 0.22);
+    }
+
+    .choice-photo-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid #e7decb;
+      background: #faf7f0;
+      display: block;
+    }
+
+    .choice-photo-label {
+      font-family: 'Jua', sans-serif;
+      font-size: 0.94rem;
+      color: var(--ink-heading);
+    }
+
+    .prediction-gate-box {
+      background: #f0f7ff;
+      border: 2px solid #a9c7e4;
+      border-radius: 16px;
+      padding: 0.78rem 0.9rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .prediction-gate-box p {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--scarf-blue-dark);
+    }
+
+    /* ==========================================
+       PHOTO ALBUM & COMPARISON
+       ========================================== */
+    .album-card {
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .album-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .album-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .album-empty {
+      text-align: center;
+      padding: 1.1rem;
+      color: var(--ink-muted);
+      background: var(--paper-warm);
+      border: 2px dashed var(--border-soft);
+      border-radius: 16px;
+      font-size: 0.92rem;
+    }
+
+    .album-item {
+      background: #ffffff;
+      border: 2px solid var(--border-warm);
+      border-radius: 15px;
+      padding: 0.42rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.13s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .album-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--scarf-blue);
+    }
+
+    .album-item.compare-selected {
+      border-color: var(--honey-gold);
+      background: var(--honey-soft);
+      box-shadow: 0 0 0 3px rgba(217, 155, 56, 0.28);
+    }
+
+    .album-item img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #faf7f0;
+      border: 1px solid #ebe2cf;
+      display: block;
+    }
+
+    .album-item-meta {
+      font-family: 'Jua', sans-serif;
+      font-size: 0.84rem;
+      color: var(--ink-heading);
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .album-item-seq {
+      font-family: 'Gowun Dodum', sans-serif;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .album-delete-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border-warm);
+      background: rgba(255, 253, 248, 0.94);
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .album-delete-btn:hover {
+      background: #fdeeee;
+      color: #a33;
+      border-color: #e4b4b4;
+    }
+
+    .compare-stage-box {
+      background: #fdf9ef;
+      border: 2px solid #e4c17a;
+      border-radius: 18px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .compare-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+    }
+
+    .compare-slot-card {
+      background: #ffffff;
+      border: 2px solid var(--border-warm);
+      border-radius: 15px;
+      padding: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      text-align: center;
+    }
+
+    .compare-slot-card img {
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #faf7f0;
+      border: 1px solid #e7decb;
+    }
+
+    /* Reflection Prompts Card (OFF by default) */
+    .reflection-card {
+      padding: 0.85rem 1.1rem;
+      background: linear-gradient(135deg, #fffdf8 0%, #f1f7fc 100%);
+      border-color: #bfd5ea;
+    }
+
+    .reflection-list {
+      margin: 0.5rem 0 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      color: var(--ink-heading);
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================
+       COLLAPSIBLE SETTINGS & ACTIVITY LOG
+       ========================================== */
+    .collapsible-card {
+      padding: 0.8rem 1.1rem;
+    }
+
+    .collapsible-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.18rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .collapsible-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.08rem;
+      color: var(--ink-heading);
+    }
+
+    .collapsible-badge {
+      font-family: 'Gowun Dodum', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.14rem 0.6rem;
+      border-radius: 999px;
+      background: var(--paper-warm);
+      border: 1px solid var(--border-warm);
+      color: var(--ink-muted);
+    }
+
+    .collapsible-body {
+      margin-top: 0.8rem;
+      padding-top: 0.85rem;
+      border-top: 2px dashed var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .setting-row {
+      background: var(--paper-warm);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 0.55rem 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-heading);
+      cursor: pointer;
+    }
+
+    .setting-row.fixed-row {
+      opacity: 0.82;
+      cursor: default;
+    }
+
+    .setting-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--meadow-green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .log-row {
+      background: var(--paper-warm);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* LIGHTBOX MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 47, 36, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 5000;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--paper-card);
+      border: 3px solid var(--border-warm);
+      border-radius: 24px;
+      padding: 1.2rem;
+      box-shadow: 0 22px 48px rgba(46, 35, 22, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      text-align: center;
+    }
+
+    .modal-card img {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 2px solid var(--border-warm);
+      background: #faf7f0;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .home-shell, .shutter-flash.flash-active { animation: none !important; }
+    }
+
+    @media (max-width: 900px) {
+      .stage-cards-grid { grid-template-columns: minmax(0, 1fr); }
+      .studio-main-grid { grid-template-columns: minmax(0, 1fr); }
+      .scene-card, .photo-panel-card, .scene-viewport-wrap { min-width: 0; max-width: 100%; }
+    }
+
+    @media (max-width: 540px) {
+      .app-container { padding: 0.65rem 0.65rem 1.8rem; }
+      .studio-header { padding: 0.65rem 0.85rem; }
+      .viewport-hint-badge { display: none; }
+      .pos-btn { min-width: 72px; padding: 0.5rem 0.65rem; font-size: 0.92rem; }
+      .compare-slots-grid { grid-template-columns: minmax(0, 1fr); }
+      .mission-type-tabs { grid-template-columns: minmax(0, 1fr); }
+      .settings-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- PERMANENT TOP HEADER -->
+    <header class="studio-header">
+      <div class="header-brand">
+        <div class="header-simmy-badge" aria-hidden="true">
+          <img src="./simmy-character.png" data-simmy-char alt="" />
+        </div>
+        <div>
+          <h1 class="header-title">심이의 사진관</h1>
+          <p class="header-subtitle">어디에서 사진을 찍으면 이런 모습이 보일까?</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <span id="header-pill" class="header-pill">사진관 홈</span>
+        <button type="button" id="btn-studio-home" class="nav-btn hidden">사진관 처음 화면</button>
+        <a id="btn-back-index" href="index.html" class="nav-btn">← 돌아가기</a>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <main id="home-view" class="paper-card home-shell" aria-label="심이의 사진관 처음 화면">
+      <div class="home-hero">
+        <div class="home-character-row">
+          <div class="home-simmy-wrap">
+            <img src="./simmy-character.png" data-simmy-char alt="심이" />
+          </div>
+          <div class="home-camera-badge" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <rect x="8" y="18" width="48" height="34" rx="9" fill="#5c84b2" stroke="#385a82" stroke-width="3"/>
+              <path d="M22 18 L26 11 L38 11 L42 18 Z" fill="#7aa0c9" stroke="#385a82" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="32" cy="35" r="11" fill="#fffdf8" stroke="#385a82" stroke-width="3"/>
+              <circle cx="32" cy="35" r="6.5" fill="#7aaad6" stroke="#385a82" stroke-width="2"/>
+              <circle cx="29.5" cy="32.5" r="2" fill="#ffffff"/>
+              <circle cx="48" cy="25" r="2.6" fill="#f7d154"/>
+            </svg>
+          </div>
+        </div>
+        <h2 class="home-title">심이의 사진관에 어서 와!</h2>
+        <div class="home-story-box">
+          <p>심이가 새로운 사진관을 열었어요!</p>
+          <p>그런데 같은 물건도 어디에서 사진을 찍느냐에 따라 다른 모습으로 보이네요.</p>
+          <p class="highlight">심이와 함께 여러 방향에서 사진을 찍어 볼까요?</p>
+        </div>
+      </div>
+
+      <div class="stage-cards-grid">
+        <!-- Stage 1 -->
+        <article class="stage-card s1">
+          <div class="stage-art-box" aria-hidden="true">
+            <svg viewBox="0 0 90 64">
+              <polygon points="45,8 70,21 45,34 20,21" fill="#9568d6" stroke="#4c3473" stroke-width="2.2" stroke-linejoin="round"/>
+              <polygon points="20,21 45,34 45,56 20,43" fill="#e05252" stroke="#7d2525" stroke-width="2.2" stroke-linejoin="round"/>
+              <polygon points="45,34 70,21 70,43 45,56" fill="#3f82d8" stroke="#224c85" stroke-width="2.2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="stage-badge">1단계</span>
+          <h3 class="stage-card-title">1단계 — 하나의 물체</h3>
+          <p class="stage-card-desc">물체의 어떤 면이 보일까?</p>
+          <div class="stage-card-btns">
+            <button type="button" class="btn btn-primary" data-launch-stage="1" data-launch-mode="exploration">탐색 모드</button>
+            <button type="button" class="btn btn-gold" data-launch-stage="1" data-launch-mode="mission">미션 모드</button>
+          </div>
+        </article>
+
+        <!-- Stage 2 -->
+        <article class="stage-card s2">
+          <div class="stage-art-box" aria-hidden="true">
+            <svg viewBox="0 0 90 64">
+              <rect x="13" y="24" width="24" height="24" rx="4" fill="#e05252" stroke="#7d2525" stroke-width="2.2"/>
+              <ellipse cx="62" cy="18" rx="13" ry="5.5" fill="#7aaad6" stroke="#224c85" stroke-width="2"/>
+              <path d="M49 18 L49 46 A13 5.5 0 0 0 75 46 L75 18" fill="#3f82d8" stroke="#224c85" stroke-width="2.2"/>
+              <circle cx="43" cy="46" r="9.5" fill="#4ea662" stroke="#296136" stroke-width="2.2"/>
+            </svg>
+          </div>
+          <span class="stage-badge">2단계</span>
+          <h3 class="stage-card-title">2단계 — 여러 물체</h3>
+          <p class="stage-card-desc">어디에서 보면 물체들의 위치가 달라 보일까?</p>
+          <div class="stage-card-btns">
+            <button type="button" class="btn btn-primary" data-launch-stage="2" data-launch-mode="exploration">탐색 모드</button>
+            <button type="button" class="btn btn-gold" data-launch-stage="2" data-launch-mode="mission">미션 모드</button>
+          </div>
+        </article>
+
+        <!-- Stage 3 -->
+        <article class="stage-card s3">
+          <div class="stage-art-box" aria-hidden="true">
+            <svg viewBox="0 0 90 64">
+              <rect x="16" y="34" width="18" height="18" rx="2" fill="#e05252" stroke="#7d2525" stroke-width="2"/>
+              <rect x="34" y="34" width="18" height="18" rx="2" fill="#f2c94c" stroke="#9c7a19" stroke-width="2"/>
+              <rect x="52" y="34" width="18" height="18" rx="2" fill="#3f82d8" stroke="#224c85" stroke-width="2"/>
+              <rect x="16" y="16" width="18" height="18" rx="2" fill="#4ea662" stroke="#296136" stroke-width="2"/>
+              <rect x="34" y="16" width="18" height="18" rx="2" fill="#9568d6" stroke="#4c3473" stroke-width="2"/>
+              <rect x="16" y="4" width="18" height="12" rx="2" fill="#ed8936" stroke="#8f4a13" stroke-width="2"/>
+            </svg>
+          </div>
+          <span class="stage-badge">3단계</span>
+          <h3 class="stage-card-title">3단계 — 복잡한 입체 구조</h3>
+          <p class="stage-card-desc">복잡한 모양은 어디에서 어떻게 보일까?</p>
+          <div class="stage-card-btns">
+            <button type="button" class="btn btn-primary" data-launch-stage="3" data-launch-mode="exploration">탐색 모드</button>
+            <button type="button" class="btn btn-gold" data-launch-stage="3" data-launch-mode="mission">미션 모드</button>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- STUDIO ACTIVITY WORKSPACE -->
+    <div id="studio-view" class="studio-workspace hidden">
+      <!-- STAGE & MODE SWITCHER BAR -->
+      <section class="paper-card mode-switcher-bar" aria-label="단계 및 모드 전환">
+        <div class="switcher-group">
+          <button type="button" class="seg-btn" data-switch-stage="1">1단계 · 하나의 물체</button>
+          <button type="button" class="seg-btn" data-switch-stage="2">2단계 · 여러 물체</button>
+          <button type="button" class="seg-btn" data-switch-stage="3">3단계 · 입체 구조</button>
+        </div>
+        <div class="switcher-group">
+          <button type="button" id="btn-mode-exploration" class="seg-btn">탐색 모드</button>
+          <button type="button" id="btn-mode-mission" class="seg-btn">미션 모드</button>
+          <span id="current-scene-chip" class="scene-title-chip">색깔 정육면체</span>
+        </div>
+      </section>
+
+      <!-- MAIN 2-COLUMN WORKSPACE -->
+      <div class="studio-main-grid">
+        <!-- LEFT: 3D OBSERVATION VIEWPORT + POSITION SELECTION + SHUTTER -->
+        <section class="paper-card scene-card" aria-label="3D 사진관 무대">
+          <div class="scene-card-header">
+            <h2 class="section-heading">📸 심이의 3D 사진관</h2>
+            <button type="button" id="btn-change-scene" class="btn btn-warm btn-sm">새로운 물체 탐색하기</button>
+          </div>
+
+          <div class="scene-viewport-wrap">
+            <canvas id="studio-3d-canvas" aria-label="3D 물체와 심이의 촬영 위치"></canvas>
+            <span class="viewport-hint-badge">화면을 끌어 둘러보거나 심이 위치를 눌러 이동해 봐요</span>
+            <span id="viewport-pos-badge" class="viewport-pos-badge">현재 위치: A 위치</span>
+          </div>
+
+          <!-- Studio Look-Around Controls (ON by default; moves observation camera only) -->
+          <div id="orbit-controls-row" class="orbit-controls-row">
+            <span>👀 스튜디오 둘러보기:</span>
+            <button type="button" id="btn-orbit-left" class="btn btn-soft btn-sm">◀ 왼쪽</button>
+            <button type="button" id="btn-orbit-reset" class="btn btn-soft btn-sm">앞쪽 보기</button>
+            <button type="button" id="btn-orbit-back" class="btn btn-soft btn-sm">뒤쪽 보기</button>
+            <button type="button" id="btn-orbit-right" class="btn btn-soft btn-sm">오른쪽 ▶</button>
+          </div>
+
+          <!-- Photographer Position Buttons -->
+          <div class="positions-panel">
+            <div id="position-buttons-grid" class="position-buttons-grid" role="group" aria-label="촬영 위치 선택"></div>
+
+            <!-- Optional Free 360 Movement Bar (Exploration Mode + setting ON) -->
+            <div id="free-move-bar" class="free-move-bar hidden">
+              <span style="font-size:0.86rem;font-weight:700;color:var(--scarf-blue-dark);">자유 이동 각도: <strong id="free-angle-label">0°</strong></span>
+              <button type="button" id="btn-free-ccw" class="btn btn-soft btn-sm">◀ 15°</button>
+              <input type="range" id="slider-free-angle" min="0" max="355" step="5" value="0" aria-label="심이 자유 이동 각도" />
+              <button type="button" id="btn-free-cw" class="btn btn-soft btn-sm">15° ▶</button>
+            </div>
+
+            <!-- Explicit Photography Button -->
+            <div class="shutter-row">
+              <button type="button" id="btn-take-photo" class="btn btn-clay btn-lg-shutter">
+                📷 사진 찍어보기
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT: EXPLORATION PHOTOGRAPH OR MISSION PANEL -->
+        <section class="paper-card photo-panel-card" aria-label="사진 및 미션 영역">
+          <!-- Optional Live Photography Preview (OFF by default) -->
+          <div id="live-preview-box" class="live-preview-box hidden">
+            <span class="live-preview-label">실시간 카메라 미리보기 (사진첩에는 찍은 뒤 저장돼요)</span>
+            <img id="live-preview-img" class="live-preview-img" alt="심이의 실시간 시선 미리보기" />
+          </div>
+
+          <!-- EXPLORATION PHOTO VIEW -->
+          <div id="exploration-photo-panel" class="photo-frame-stage">
+            <h2 class="section-heading">🖼️ 심이가 찍은 사진</h2>
+            <div class="polaroid-frame">
+              <div class="polaroid-img-wrap">
+                <img id="captured-photo-img" class="hidden" alt="심이가 찍은 사진" />
+                <div id="captured-photo-placeholder" class="polaroid-placeholder">
+                  <span style="font-size:2rem;" aria-hidden="true">📷</span>
+                  <span>촬영 위치를 고르고<br /><strong>[사진 찍어보기]</strong>를 눌러 보세요!</span>
+                </div>
+                <div id="shutter-flash-explore" class="shutter-flash"></div>
+              </div>
+              <div id="captured-photo-caption" class="polaroid-caption">아직 찍은 사진이 없어요</div>
+            </div>
+          </div>
+
+          <!-- MISSION PANEL -->
+          <div id="mission-panel" class="hidden" style="display:flex;flex-direction:column;gap:0.8rem;">
+            <div class="mission-type-tabs">
+              <button type="button" id="btn-mission-type-match" class="seg-btn">🎯 똑같은 사진 찍기</button>
+              <button type="button" id="btn-mission-type-impossible" class="seg-btn">🕵️ 찍을 수 없는 사진 찾기</button>
+            </div>
+
+            <!-- MISSION TYPE 1: MATCH TARGET PHOTOGRAPH -->
+            <div id="mission-match-area" style="display:flex;flex-direction:column;gap:0.75rem;">
+              <div class="mission-prompt-box">
+                <p>심이가 이런 사진을 찍고 싶대!</p>
+                <p>어디에 서서 사진을 찍으면 좋을까?</p>
+              </div>
+
+              <!-- Optional Prediction-First Gate (OFF by default) -->
+              <div id="match-prediction-gate" class="prediction-gate-box hidden">
+                <p>먼저 어느 위치에서 찍으면 될지 예상해 골라 볼까?</p>
+                <div id="match-prediction-btns" class="position-buttons-grid"></div>
+              </div>
+
+              <div class="mission-compare-pair">
+                <div class="polaroid-frame">
+                  <div class="polaroid-img-wrap">
+                    <img id="mission-target-img" alt="목표 사진" />
+                  </div>
+                  <div class="polaroid-caption">목표 사진</div>
+                </div>
+                <div class="polaroid-frame">
+                  <div class="polaroid-img-wrap">
+                    <img id="mission-captured-img" class="hidden" alt="심이가 찍은 사진" />
+                    <div id="mission-captured-placeholder" class="polaroid-placeholder" style="font-size:0.84rem;">
+                      위치를 고르고<br />[사진 찍어보기]를 눌러요!
+                    </div>
+                    <div id="shutter-flash-mission" class="shutter-flash"></div>
+                  </div>
+                  <div id="mission-captured-caption" class="polaroid-caption">심이가 찍은 사진</div>
+                </div>
+              </div>
+
+              <div id="mission-match-feedback" class="mission-feedback-banner hidden"></div>
+
+              <div id="mission-match-success-actions" class="shutter-row hidden">
+                <button type="button" id="btn-match-explore-same" class="btn btn-soft btn-sm">같은 물체 더 탐색하기</button>
+                <button type="button" id="btn-match-new-mission" class="btn btn-gold btn-sm">새로운 사진 미션</button>
+                <button type="button" id="btn-match-to-explore" class="btn btn-primary btn-sm">탐색 모드로 돌아가기</button>
+              </div>
+            </div>
+
+            <!-- MISSION TYPE 2: IMPOSSIBLE PHOTOGRAPH -->
+            <div id="mission-impossible-area" class="hidden" style="display:flex;flex-direction:column;gap:0.75rem;">
+              <div class="mission-prompt-box">
+                <p>심이가 표시된 위치들에서 찍을 수 없는 사진은 무엇일까?</p>
+                <p style="font-size:0.86rem;color:var(--ink-muted);">직접 심이를 움직여 사진을 찍어 보며 확인해도 좋아요!</p>
+              </div>
+
+              <!-- Captured test photo strip while investigating Mission 2 -->
+              <div id="mission2-explore-photo-wrap" class="hidden" style="display:flex;align-items:center;gap:0.7rem;background:var(--paper-warm);border:1.5px solid var(--border-soft);border-radius:14px;padding:0.5rem 0.7rem;">
+                <img id="mission2-explore-img" style="width:74px;height:74px;border-radius:10px;border:1.5px solid var(--border-warm);background:#faf7f0;object-fit:contain;" alt="탐색 중 찍은 사진" />
+                <div style="font-size:0.86rem;font-weight:700;color:var(--ink-heading);">
+                  <div id="mission2-explore-caption">방금 찍은 사진</div>
+                  <div style="font-size:0.78rem;color:var(--ink-muted);">아래 4장의 사진과 비교해 봐요!</div>
+                </div>
+              </div>
+
+              <div id="impossible-choices-grid" class="impossible-grid"></div>
+
+              <div class="shutter-row">
+                <button type="button" id="btn-check-impossible" class="btn btn-blue" disabled>확인하기</button>
+                <button type="button" id="btn-new-impossible" class="btn btn-warm btn-sm">새로운 문제</button>
+              </div>
+
+              <div id="mission-impossible-feedback" class="mission-feedback-banner hidden"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- PHOTO ALBUM (EXPLORATION MODE) -->
+      <section id="album-section" class="paper-card album-card" aria-label="심이의 사진첩">
+        <div class="album-header">
+          <h2 class="section-heading">📒 심이의 사진첩 <span id="album-count-badge" class="collapsible-badge">0장</span></h2>
+          <div class="album-actions">
+            <button type="button" id="btn-toggle-compare" class="btn btn-warm btn-sm">두 사진 비교하기</button>
+            <button type="button" id="btn-clear-album" class="btn btn-soft btn-sm">사진첩 비우기</button>
+          </div>
+        </div>
+
+        <!-- Side-by-side Comparison Area -->
+        <div id="compare-stage-box" class="compare-stage-box hidden">
+          <div class="album-header">
+            <span style="font-family:'Jua',sans-serif;font-size:1rem;color:var(--honey-dark);">두 사진 나란히 비교하기 (사진첩에서 2장을 눌러 골라 보세요)</span>
+            <button type="button" id="btn-clear-compare" class="btn btn-soft btn-sm">비교 닫기</button>
+          </div>
+          <div id="compare-slots-grid" class="compare-slots-grid"></div>
+        </div>
+
+        <div id="album-grid" class="album-grid"></div>
+      </section>
+
+      <!-- OPTIONAL REFLECTION PROMPTS (OFF by default) -->
+      <section id="reflection-section" class="paper-card reflection-card hidden" aria-label="생각해 볼 질문">
+        <h2 class="section-heading">💬 함께 생각해 볼 질문</h2>
+        <ul id="reflection-list" class="reflection-list"></ul>
+      </section>
+
+      <!-- COLLAPSIBLE FACILITATOR SETTINGS (Collapsed by default) -->
+      <section class="paper-card collapsible-card" aria-label="진행자 설정">
+        <button type="button" id="btn-toggle-settings" class="collapsible-toggle" aria-expanded="false">
+          <span class="collapsible-title">⚙️ 진행자 설정</span>
+          <span id="settings-toggle-label" class="collapsible-badge">펼치기 ▼</span>
+        </button>
+        <div id="settings-body" class="collapsible-body hidden">
+          <div class="settings-grid">
+            <label class="setting-row fixed-row">
+              <span>앞뒤좌우 4개 촬영 위치 (기본)</span>
+              <input type="checkbox" checked disabled />
+            </label>
+            <label class="setting-row">
+              <span>사진 찍기 전 실시간 미리보기</span>
+              <input type="checkbox" id="opt-live-preview" />
+            </label>
+            <label class="setting-row">
+              <span>사진첩 보이기 (탐색 모드)</span>
+              <input type="checkbox" id="opt-show-album" checked />
+            </label>
+            <label class="setting-row">
+              <span>심이의 시선 방향 표시</span>
+              <input type="checkbox" id="opt-show-gaze" checked />
+            </label>
+            <label class="setting-row">
+              <span>촬영 위치 이름 표시</span>
+              <input type="checkbox" id="opt-show-labels" checked />
+            </label>
+            <label class="setting-row">
+              <span>대각선 촬영 위치 추가 (8방향)</span>
+              <input type="checkbox" id="opt-diagonals" />
+            </label>
+            <label class="setting-row">
+              <span>위에서 찍기 추가 (E 위치)</span>
+              <input type="checkbox" id="opt-top-view" />
+            </label>
+            <label class="setting-row">
+              <span>자유로운 카메라 이동 (탐색 모드)</span>
+              <input type="checkbox" id="opt-free-move" />
+            </label>
+            <label class="setting-row">
+              <span>스튜디오 둘러보기 허용 (관찰 화면 회전)</span>
+              <input type="checkbox" id="opt-orbit-rotate" checked />
+            </label>
+            <label class="setting-row">
+              <span>색깔과 함께 도형 표시하기</span>
+              <input type="checkbox" id="opt-color-symbols" />
+            </label>
+            <label class="setting-row">
+              <span>예상 먼저 하기 (미션 모드)</span>
+              <input type="checkbox" id="opt-prediction-first" />
+            </label>
+            <label class="setting-row">
+              <span>생각해 볼 질문 표시</span>
+              <input type="checkbox" id="opt-reflection-prompts" />
+            </label>
+            <label class="setting-row">
+              <span>촬영 효과음</span>
+              <input type="checkbox" id="opt-sound" checked />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLLAPSIBLE ACTIVITY LOG (Collapsed by default) -->
+      <section class="paper-card collapsible-card" aria-label="활동 기록">
+        <button type="button" id="btn-toggle-log" class="collapsible-toggle" aria-expanded="false">
+          <span class="collapsible-title">📝 활동 기록 <span id="log-count-badge" class="collapsible-badge">0개 활동</span></span>
+          <span id="log-toggle-label" class="collapsible-badge">펼치기 ▼</span>
+        </button>
+        <div id="log-body" class="collapsible-body hidden">
+          <div class="album-header">
+            <span style="font-size:0.84rem;color:var(--ink-muted);">현재 브라우저 세션의 공간 탐색 기록만 메모리에 저장됩니다.</span>
+            <button type="button" id="btn-export-json" class="btn btn-warm btn-sm">JSON으로 저장하기</button>
+          </div>
+          <div id="log-list" class="log-list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX MODAL FOR ENLARGED ALBUM PHOTO -->
+  <div id="photo-lightbox" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="modal-card">
+      <h3 id="lightbox-title" style="margin:0;font-family:'Jua',sans-serif;font-size:1.25rem;font-weight:400;color:var(--ink-heading);">사진 크게 보기</h3>
+      <img id="lightbox-img" alt="확대된 사진" />
+      <button type="button" id="btn-close-lightbox" class="btn btn-soft">닫기</button>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* ============================================================
+       1. CONSTANTS, POSITIONS & SCENE DEFINITIONS
+       ============================================================ */
+    const PHOTO_SIZE = 400;
+    const SIG_SIZE = 48; // 48x48 perceptual comparison grid
+    const SIMMY_RADIUS = 4.2;
+    const PHOTO_CAM_DIST = 14;
+    const DEFAULT_OBS_AZIMUTH = 0.36; // Gentle 3/4 view: A front, B right, C back, D left
+    const DEFAULT_OBS_POLAR = 0.86;
+    const DEFAULT_OBS_RADIUS = 13.4;
+
+    const BASE_POSITIONS = [
+      { id: 'A', label: 'A 위치', shortLabel: 'A', angleDeg: 0, kind: 'horizontal' },
+      { id: 'B', label: 'B 위치', shortLabel: 'B', angleDeg: 90, kind: 'horizontal' },
+      { id: 'C', label: 'C 위치', shortLabel: 'C', angleDeg: 180, kind: 'horizontal' },
+      { id: 'D', label: 'D 위치', shortLabel: 'D', angleDeg: 270, kind: 'horizontal' }
+    ];
+
+    const DIAGONAL_POSITIONS = [
+      { id: 'AB', label: 'AB 위치', shortLabel: 'AB', angleDeg: 45, kind: 'diagonal' },
+      { id: 'BC', label: 'BC 위치', shortLabel: 'BC', angleDeg: 135, kind: 'diagonal' },
+      { id: 'CD', label: 'CD 위치', shortLabel: 'CD', angleDeg: 225, kind: 'diagonal' },
+      { id: 'DA', label: 'DA 위치', shortLabel: 'DA', angleDeg: 315, kind: 'diagonal' }
+    ];
+
+    const TOP_POSITION = {
+      id: 'E',
+      label: 'E — 위에서 찍기',
+      shortLabel: 'E(위)',
+      angleDeg: 0,
+      kind: 'top'
+    };
+
+    const FACE_PALETTE = {
+      red: { hex: '#dc4444', name: '빨강', symbol: 'circle' },
+      blue: { hex: '#2f72cc', name: '파랑', symbol: 'triangle' },
+      green: { hex: '#38964e', name: '초록', symbol: 'star' },
+      yellow: { hex: '#e8b31a', name: '노랑', symbol: 'heart' },
+      purple: { hex: '#8654cc', name: '보라', symbol: 'square' },
+      orange: { hex: '#e07424', name: '주황', symbol: 'diamond' },
+      teal: { hex: '#1d948a', name: '청록', symbol: 'cross' }
+    };
+
+    // Three.js BoxGeometry material face order: [0:+X(B), 1:-X(D), 2:+Y(E), 3:-Y(bottom), 4:+Z(A), 5:-Z(C)]
+    const STAGE_SCENES = {
+      1: [
+        {
+          id: 's1-colored-cube',
+          stage: 1,
+          name: '색깔 정육면체',
+          type: 'cube',
+          targetY: 1.0,
+          photoHalfSize: 1.95,
+          dimensions: [2, 2, 2],
+          faceMode: 'color',
+          // A(+Z)=red, B(+X)=blue, C(-Z)=green, D(-X)=yellow, E(+Y)=purple, bottom(-Y)=orange
+          faces: ['blue', 'yellow', 'purple', 'orange', 'red', 'green']
+        },
+        {
+          id: 's1-rearranged-cube',
+          stage: 1,
+          name: '다른 색 배치 정육면체',
+          type: 'cube',
+          targetY: 1.0,
+          photoHalfSize: 1.95,
+          dimensions: [2, 2, 2],
+          faceMode: 'color',
+          faces: ['orange', 'purple', 'red', 'blue', 'green', 'yellow']
+        },
+        {
+          id: 's1-shapes-cube',
+          stage: 1,
+          name: '도형 정육면체',
+          type: 'cube',
+          targetY: 1.0,
+          photoHalfSize: 1.95,
+          dimensions: [2, 2, 2],
+          faceMode: 'shape',
+          faces: ['blue', 'yellow', 'purple', 'orange', 'red', 'green'],
+          symbols: ['triangle', 'heart', 'square', 'diamond', 'circle', 'star']
+        },
+        {
+          id: 's1-pictures-cube',
+          stage: 1,
+          name: '그림 정육면체',
+          type: 'cube',
+          targetY: 1.0,
+          photoHalfSize: 1.95,
+          dimensions: [2, 2, 2],
+          faceMode: 'picture',
+          pictures: ['flower', 'sun', 'cloud', 'moon', 'apple', 'tree']
+        },
+        {
+          id: 's1-numbers-cube',
+          stage: 1,
+          name: '숫자 정육면체',
+          type: 'cube',
+          targetY: 1.0,
+          photoHalfSize: 1.95,
+          dimensions: [2, 2, 2],
+          faceMode: 'number',
+          faces: ['blue', 'yellow', 'purple', 'orange', 'red', 'green'],
+          numbers: ['2', '4', '5', '6', '1', '3']
+        },
+        {
+          id: 's1-rect-prism',
+          stage: 1,
+          name: '색깔 직육면체',
+          type: 'cube',
+          targetY: 0.85,
+          photoHalfSize: 2.15,
+          dimensions: [2.8, 1.7, 1.4],
+          faceMode: 'color',
+          faces: ['blue', 'yellow', 'purple', 'orange', 'red', 'green']
+        }
+      ],
+      2: [
+        {
+          id: 's2-side-by-side',
+          stage: 2,
+          name: '나란히 놓인 두 물체',
+          type: 'multi',
+          targetY: 0.9,
+          photoHalfSize: 2.95,
+          objects: [
+            { id: 'o1', shape: 'cube', color: 'red', size: [1.35, 1.35, 1.35], pos: [-1.2, 0.675, 0] },
+            { id: 'o2', shape: 'cylinder', color: 'blue', size: [0.65, 1.75, 0.65], pos: [1.2, 0.875, 0] }
+          ]
+        },
+        {
+          id: 's2-front-back-occlusion',
+          stage: 2,
+          name: '앞뒤로 놓인 두 물체 (가려짐)',
+          type: 'multi',
+          targetY: 0.85,
+          photoHalfSize: 2.85,
+          objects: [
+            { id: 'o1', shape: 'cube', color: 'green', size: [1.65, 1.65, 1.65], pos: [0, 0.825, 0.95] },
+            { id: 'o2', shape: 'sphere', color: 'yellow', size: [0.55, 0.55, 0.55], pos: [0, 0.55, -1.0] }
+          ]
+        },
+        {
+          id: 's2-triangle-three',
+          stage: 2,
+          name: '세 물체의 삼각형 배치',
+          type: 'multi',
+          targetY: 0.95,
+          photoHalfSize: 3.1,
+          objects: [
+            { id: 'o1', shape: 'cube', color: 'red', size: [1.25, 1.25, 1.25], pos: [-1.35, 0.625, 1.0] },
+            { id: 'o2', shape: 'sphere', color: 'green', size: [0.68, 0.68, 0.68], pos: [1.35, 0.68, 0.85] },
+            { id: 'o3', shape: 'cylinder', color: 'blue', size: [0.58, 1.9, 0.58], pos: [0, 0.95, -1.25] }
+          ]
+        },
+        {
+          id: 's2-diff-heights',
+          stage: 2,
+          name: '키가 다른 세 물체',
+          type: 'multi',
+          targetY: 1.15,
+          photoHalfSize: 3.15,
+          objects: [
+            { id: 'o1', shape: 'cone', color: 'purple', size: [0.72, 2.35, 0.72], pos: [-1.1, 1.175, -0.75] },
+            { id: 'o2', shape: 'prism', color: 'yellow', size: [1.2, 1.55, 0.95], pos: [1.15, 0.775, -0.45] },
+            { id: 'o3', shape: 'cube', color: 'red', size: [0.92, 0.92, 0.92], pos: [-0.15, 0.46, 1.2] }
+          ]
+        },
+        {
+          id: 's2-same-shape-colors',
+          stage: 2,
+          name: '같은 모양, 다른 색깔 세 큐브',
+          type: 'multi',
+          targetY: 0.75,
+          photoHalfSize: 3.05,
+          objects: [
+            { id: 'o1', shape: 'cube', color: 'red', size: [1.15, 1.15, 1.15], pos: [-1.3, 0.575, 0.95] },
+            { id: 'o2', shape: 'cube', color: 'yellow', size: [1.15, 1.15, 1.15], pos: [1.15, 0.575, 0.65] },
+            { id: 'o3', shape: 'cube', color: 'blue', size: [1.15, 1.15, 1.15], pos: [-0.25, 0.575, -1.15] }
+          ]
+        },
+        {
+          id: 's2-partial-occlusion-three',
+          stage: 2,
+          name: '숨바꼭질 원기둥과 원뿔',
+          type: 'multi',
+          targetY: 1.0,
+          photoHalfSize: 3.05,
+          objects: [
+            { id: 'o1', shape: 'cylinder', color: 'blue', size: [0.72, 2.05, 0.72], pos: [-0.85, 1.025, 0.35] },
+            { id: 'o2', shape: 'cube', color: 'yellow', size: [1.05, 1.05, 1.05], pos: [1.0, 0.525, 0.35] },
+            { id: 'o3', shape: 'cone', color: 'purple', size: [0.58, 1.35, 0.58], pos: [-0.85, 0.675, -1.15] }
+          ]
+        }
+      ],
+      3: [
+        {
+          id: 's3-staircase-tower',
+          stage: 3,
+          name: '계단과 탑 쌓기나무',
+          type: 'voxels',
+          targetY: 1.3,
+          photoHalfSize: 3.35,
+          voxelSize: 0.96,
+          voxels: [
+            { x: -1, y: 0, z: 1, color: 'red' },
+            { x: 0, y: 0, z: 1, color: 'red' },
+            { x: 1, y: 0, z: 1, color: 'yellow' },
+            { x: -1, y: 0, z: 0, color: 'blue' },
+            { x: 0, y: 0, z: 0, color: 'blue' },
+            { x: -1, y: 0, z: -1, color: 'green' },
+            { x: -1, y: 1, z: 1, color: 'orange' },
+            { x: -1, y: 1, z: 0, color: 'purple' },
+            { x: 0, y: 1, z: 0, color: 'yellow' },
+            { x: -1, y: 2, z: 0, color: 'red' }
+          ]
+        },
+        {
+          id: 's3-gate-opening',
+          stage: 3,
+          name: '구멍이 뚫린 블록 성문',
+          type: 'voxels',
+          targetY: 1.35,
+          photoHalfSize: 3.35,
+          voxelSize: 0.96,
+          // Genuine open archway at (0,0,0) and (0,1,0)
+          voxels: [
+            { x: -1, y: 0, z: 0, color: 'blue' },
+            { x: -1, y: 1, z: 0, color: 'blue' },
+            { x: -1, y: 2, z: 0, color: 'yellow' },
+            { x: 0, y: 2, z: 0, color: 'yellow' },
+            { x: 1, y: 2, z: 0, color: 'yellow' },
+            { x: 1, y: 1, z: 0, color: 'blue' },
+            { x: 1, y: 0, z: 0, color: 'blue' },
+            { x: 1, y: 0, z: 1, color: 'red' },
+            { x: 1, y: 1, z: 1, color: 'orange' },
+            { x: -1, y: 0, z: -1, color: 'green' }
+          ]
+        },
+        {
+          id: 's3-small-village',
+          stage: 3,
+          name: '심이의 작은 마을',
+          type: 'village',
+          targetY: 1.15,
+          photoHalfSize: 3.55
+        },
+        {
+          id: 's3-l-towers',
+          stage: 3,
+          name: 'L자 모양 높은 탑',
+          type: 'voxels',
+          targetY: 1.35,
+          photoHalfSize: 3.4,
+          voxelSize: 0.96,
+          voxels: [
+            { x: -1, y: 0, z: -1, color: 'green' },
+            { x: 0, y: 0, z: -1, color: 'green' },
+            { x: 1, y: 0, z: -1, color: 'green' },
+            { x: 1, y: 0, z: 0, color: 'blue' },
+            { x: 1, y: 0, z: 1, color: 'blue' },
+            { x: -1, y: 1, z: -1, color: 'yellow' },
+            { x: 0, y: 1, z: -1, color: 'yellow' },
+            { x: 1, y: 1, z: 1, color: 'red' },
+            { x: -1, y: 2, z: -1, color: 'orange' },
+            { x: 1, y: 2, z: 1, color: 'purple' },
+            { x: -1, y: 3, z: -1, color: 'red' }
+          ]
+        },
+        {
+          id: 's3-mixed-solids',
+          stage: 3,
+          name: '복합 입체 도형 탑',
+          type: 'multi',
+          targetY: 1.25,
+          photoHalfSize: 3.45,
+          objects: [
+            { id: 'm1', shape: 'prism', color: 'red', size: [2.4, 0.7, 1.3], pos: [-0.2, 0.35, 0.85] },
+            { id: 'm2', shape: 'cylinder', color: 'purple', size: [0.55, 2.4, 0.55], pos: [-1.15, 1.2, -0.85] },
+            { id: 'm3', shape: 'cube', color: 'yellow', size: [1.0, 1.0, 1.0], pos: [0.65, 1.2, 0.85] },
+            { id: 'm4', shape: 'cone', color: 'blue', size: [0.68, 1.45, 0.68], pos: [1.15, 0.725, -0.85] },
+            { id: 'm5', shape: 'sphere', color: 'green', size: [0.52, 0.52, 0.52], pos: [-0.95, 1.22, 0.85] }
+          ]
+        },
+        {
+          id: 's3-symmetric-arch',
+          stage: 3,
+          name: '대칭 아치 다리',
+          type: 'voxels',
+          targetY: 1.3,
+          photoHalfSize: 3.3,
+          voxelSize: 0.96,
+          // Completely symmetric A===C and B===D to support multi-valid-position exploration
+          voxels: [
+            { x: -1, y: 0, z: 0, color: 'blue' },
+            { x: -1, y: 1, z: 0, color: 'blue' },
+            { x: -1, y: 2, z: 0, color: 'yellow' },
+            { x: 0, y: 2, z: 0, color: 'red' },
+            { x: 1, y: 2, z: 0, color: 'yellow' },
+            { x: 1, y: 1, z: 0, color: 'blue' },
+            { x: 1, y: 0, z: 0, color: 'blue' }
+          ]
+        }
+      ]
+    };
+
+    const REFLECTION_PROMPTS = {
+      1: [
+        '심이는 움직였는데 물체도 움직였을까?',
+        '반대쪽에서 찍으면 어떤 색깔이 보일까?',
+        '어디에서 찍으면 파란색 면이 보일까?'
+      ],
+      2: [
+        '두 사진에서 물체의 순서는 어떻게 달라졌을까?',
+        '사진에 보이지 않는 물체는 어디에 있을까?',
+        '심이가 반대쪽으로 이동하면 어떻게 보일까?'
+      ],
+      3: [
+        '이 사진에서는 왜 빈 공간이 보이지 않을까?',
+        '높이가 가장 높은 부분은 어디에 있을까?',
+        '어느 위치에서 찍으면 모든 물체가 잘 보일까?',
+        '서로 다른 위치에서 같은 사진이 나올 수도 있을까?'
+      ]
+    };
+
+    /* ============================================================
+       2. AUTHORITATIVE APPLICATION STATE
+       ============================================================ */
+    const state = {
+      sessionStartedAt: new Date().toISOString(),
+      view: 'home', // 'home' | 'studio'
+      stage: 1,
+      mode: 'exploration', // 'exploration' | 'mission'
+      sceneIndexByStage: { 1: 0, 2: 0, 3: 0 },
+      currentScene: STAGE_SCENES[1][0],
+
+      selectedPositionId: 'A',
+      freeAngleDeg: 0,
+
+      // Exploration capture & album
+      currentPhoto: null, // { id, seq, positionId, positionLabel, dataUrl, capturedAt }
+      album: [],
+      albumSeq: 0,
+      compareMode: false,
+      compareIds: [],
+
+      // Mission state
+      missionType: 'match', // 'match' | 'impossible'
+      mission: null,
+
+      // Facilitator settings (Section 53 exact defaults)
+      settings: {
+        livePreview: false,
+        showAlbum: true,
+        showGazeDirection: true,
+        showPositionLabels: true,
+        enableDiagonals: false,
+        enableTopView: false,
+        enableFreeMove: false,
+        enableOrbitRotate: true,
+        showColorBlindSymbols: false,
+        predictionFirst: false,
+        showReflectionPrompts: false,
+        soundEnabled: true
+      },
+
+      settingsOpen: false,
+      logOpen: false,
+      activityLog: [],
+      processedSimmyDataUrl: null
+    };
+
+    // Three.js runtime objects
+    let obsRenderer = null;
+    let photoRenderer = null;
+    let scene3d = null;
+    let obsCamera = null;
+    let photoCamera = null;
+    let objectsGroup = null;
+    let studioGuidesGroup = null;
+    let markersGroup = null;
+    let simmyGroup = null;
+    let simmySpriteMat = null;
+    let gazeArrowGroup = null;
+    let markerHitMeshes = [];
+    let markerVisualsById = {};
+    let obsAzimuth = DEFAULT_OBS_AZIMUTH;
+    let obsPolar = DEFAULT_OBS_POLAR;
+    let obsAzimuthTarget = DEFAULT_OBS_AZIMUTH;
+    let obsPolarTarget = DEFAULT_OBS_POLAR;
+    let obsRadius = DEFAULT_OBS_RADIUS;
+
+    // Simmy smooth movement interpolation
+    let simmyCurPos = { x: 0, y: 0, z: SIMMY_RADIUS };
+    let simmyTargetPos = { x: 0, y: 0, z: SIMMY_RADIUS };
+    let animFrameId = null;
+
+    // Small 2D canvas for fast perceptual photo signatures
+    const sigCanvas = document.createElement('canvas');
+    sigCanvas.width = SIG_SIZE;
+    sigCanvas.height = SIG_SIZE;
+    const sigCtx = sigCanvas.getContext('2d', { willReadFrequently: true });
+
+    let audioCtx = null;
+
+    /* ============================================================
+       3. AUDIO & SIMMY ASSET TRANSPARENCY
+       ============================================================ */
+    function playShutterSound() {
+      if (!state.settings.soundEnabled) return;
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(680, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.065);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.085);
+      } catch (e) {}
+    }
+
+    function prepareSimmyCharacterAsset() {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+          if (!w || !h) return;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const imageData = ctx.getImageData(0, 0, w, h);
+          const data = imageData.data;
+
+          const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
+          const alreadyTransparent = corners.some((idx) => data[idx + 3] < 250);
+          const cornersBlack = corners.every((idx) => data[idx] <= 24 && data[idx + 1] <= 24 && data[idx + 2] <= 24);
+
+          if (!alreadyTransparent && cornersBlack) {
+            const visited = new Uint8Array(w * h);
+            const queue = new Int32Array(w * h);
+            let head = 0;
+            let tail = 0;
+            const isDark = (p) => {
+              const o = p * 4;
+              return Math.max(data[o], data[o + 1], data[o + 2]) <= 36;
+            };
+            const enq = (x, y) => {
+              const p = y * w + x;
+              if (!visited[p] && isDark(p)) {
+                visited[p] = 1;
+                queue[tail++] = p;
+              }
+            };
+            for (let x = 0; x < w; x++) { enq(x, 0); enq(x, h - 1); }
+            for (let y = 0; y < h; y++) { enq(0, y); enq(w - 1, y); }
+            while (head < tail) {
+              const p = queue[head++];
+              data[p * 4 + 3] = 0;
+              const x = p % w;
+              const y = (p - x) / w;
+              if (x > 0) enq(x - 1, y);
+              if (x < w - 1) enq(x + 1, y);
+              if (y > 0) enq(x, y - 1);
+              if (y < h - 1) enq(x, y + 1);
+            }
+            for (let y = 1; y < h - 1; y++) {
+              for (let x = 1; x < w - 1; x++) {
+                const p = y * w + x;
+                if (visited[p]) continue;
+                if (visited[p - 1] || visited[p + 1] || visited[p - w] || visited[p + w]) {
+                  const o = p * 4;
+                  const maxC = Math.max(data[o], data[o + 1], data[o + 2]);
+                  if (maxC < 78) data[o + 3] = Math.max(0, Math.round(((maxC - 20) / 58) * 255));
+                }
+              }
+            }
+            ctx.putImageData(imageData, 0, 0);
+            state.processedSimmyDataUrl = canvas.toDataURL('image/png');
+          } else {
+            state.processedSimmyDataUrl = './simmy-character.png';
+          }
+
+          document.querySelectorAll('img[data-simmy-char]').forEach((el) => {
+            el.src = state.processedSimmyDataUrl;
+          });
+          updateSimmySpriteTexture();
+        } catch (err) {}
+      };
+      img.src = './simmy-character.png';
+    }
+
+    /* ============================================================
+       4. PHOTOGRAPHER POSITIONS & CAMERA MATH
+       ============================================================ */
+    function getAllowedPositions() {
+      const list = [];
+      const order = state.settings.enableDiagonals
+        ? ['A', 'AB', 'B', 'BC', 'C', 'CD', 'D', 'DA']
+        : ['A', 'B', 'C', 'D'];
+      const map = {};
+      BASE_POSITIONS.forEach((p) => { map[p.id] = p; });
+      DIAGONAL_POSITIONS.forEach((p) => { map[p.id] = p; });
+      order.forEach((id) => list.push(map[id]));
+      if (state.settings.enableTopView) {
+        list.push(TOP_POSITION);
+      }
+      return list;
+    }
+
+    function getPositionDef(posId) {
+      if (posId === 'FREE') {
+        return {
+          id: 'FREE',
+          label: `자유 위치 (${state.freeAngleDeg}°)`,
+          shortLabel: `${state.freeAngleDeg}°`,
+          angleDeg: state.freeAngleDeg,
+          kind: 'free'
+        };
+      }
+      const all = [...BASE_POSITIONS, ...DIAGONAL_POSITIONS, TOP_POSITION];
+      return all.find((p) => p.id === posId) || BASE_POSITIONS[0];
+    }
+
+    function getPositionWorldCoords(posDef, radius = SIMMY_RADIUS) {
+      if (posDef.kind === 'top') {
+        // Elevated platform directly above scene center
+        return { x: 0, y: 4.35, z: 0 };
+      }
+      const rad = (posDef.angleDeg * Math.PI) / 180;
+      return {
+        x: Math.sin(rad) * radius,
+        y: 0,
+        z: Math.cos(rad) * radius
+      };
+    }
+
+    function configurePhotoCameraForPosition(camera, posDef, sceneDef) {
+      const half = sceneDef.photoHalfSize || 2.5;
+      camera.left = -half;
+      camera.right = half;
+      camera.top = half;
+      camera.bottom = -half;
+      camera.near = 0.1;
+      camera.far = 60;
+
+      const targetY = sceneDef.targetY || 1.0;
+
+      if (posDef.kind === 'top') {
+        camera.position.set(0, targetY + PHOTO_CAM_DIST, 0);
+        // Consistent upright direction: C(-Z) at top, A(+Z) at bottom, B(+X) right, D(-X) left
+        camera.up.set(0, 0, -1);
+        camera.lookAt(0, targetY, 0);
+      } else {
+        const rad = (posDef.angleDeg * Math.PI) / 180;
+        const cx = Math.sin(rad) * PHOTO_CAM_DIST;
+        const cz = Math.cos(rad) * PHOTO_CAM_DIST;
+        camera.position.set(cx, targetY, cz);
+        camera.up.set(0, 1, 0);
+        camera.lookAt(0, targetY, 0);
+      }
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld(true);
+    }
+
+    /* ============================================================
+       5. PROCEDURAL FACE TEXTURES & 3D GEOMETRY BUILDERS
+       ============================================================ */
+    function drawSymbolOnCtx(ctx, symbol, cx, cy, r, fillStyle, strokeStyle) {
+      ctx.save();
+      ctx.fillStyle = fillStyle;
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = 8;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (symbol === 'circle') {
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      } else if (symbol === 'triangle') {
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx + r * 0.96, cy + r * 0.8);
+        ctx.lineTo(cx - r * 0.96, cy + r * 0.8);
+        ctx.closePath();
+      } else if (symbol === 'square') {
+        ctx.rect(cx - r * 0.82, cy - r * 0.82, r * 1.64, r * 1.64);
+      } else if (symbol === 'diamond') {
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx + r * 0.85, cy);
+        ctx.lineTo(cx, cy + r);
+        ctx.lineTo(cx - r * 0.85, cy);
+        ctx.closePath();
+      } else if (symbol === 'star') {
+        for (let i = 0; i < 10; i++) {
+          const ang = (i * Math.PI) / 5 - Math.PI / 2;
+          const rad = i % 2 === 0 ? r : r * 0.45;
+          const px = cx + Math.cos(ang) * rad;
+          const py = cy + Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      } else if (symbol === 'heart') {
+        const s = r * 0.92;
+        ctx.moveTo(cx, cy + s * 0.85);
+        ctx.bezierCurveTo(cx - s * 1.35, cy + s * 0.1, cx - s * 1.15, cy - s * 0.95, cx, cy - s * 0.25);
+        ctx.bezierCurveTo(cx + s * 1.15, cy - s * 0.95, cx + s * 1.35, cy + s * 0.1, cx, cy + s * 0.85);
+        ctx.closePath();
+      } else if (symbol === 'cross') {
+        const a = r * 0.32;
+        ctx.moveTo(cx - a, cy - r);
+        ctx.lineTo(cx + a, cy - r);
+        ctx.lineTo(cx + a, cy - a);
+        ctx.lineTo(cx + r, cy - a);
+        ctx.lineTo(cx + r, cy + a);
+        ctx.lineTo(cx + a, cy + a);
+        ctx.lineTo(cx + a, cy + r);
+        ctx.lineTo(cx - a, cy + r);
+        ctx.lineTo(cx - a, cy + a);
+        ctx.lineTo(cx - r, cy + a);
+        ctx.lineTo(cx - r, cy - a);
+        ctx.lineTo(cx - a, cy - a);
+        ctx.closePath();
+      }
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPictureOnCtx(ctx, pic) {
+      ctx.save();
+      if (pic === 'apple') {
+        ctx.fillStyle = '#fff5ec';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = '#e04f4f';
+        ctx.strokeStyle = '#8b2424';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(108, 140, 56, 0, Math.PI * 2);
+        ctx.arc(148, 140, 56, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#e04f4f';
+        ctx.beginPath();
+        ctx.arc(128, 142, 54, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#6b4226';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(128, 86);
+        ctx.quadraticCurveTo(132, 62, 144, 52);
+        ctx.stroke();
+        ctx.fillStyle = '#5ba85a';
+        ctx.beginPath();
+        ctx.ellipse(158, 72, 24, 12, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (pic === 'flower') {
+        ctx.fillStyle = '#fff3f8';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = '#f287b7';
+        ctx.strokeStyle = '#9c3a67';
+        ctx.lineWidth = 6;
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.arc(128 + Math.cos(a) * 44, 128 + Math.sin(a) * 44, 30, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#f5ce47';
+        ctx.beginPath();
+        ctx.arc(128, 128, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (pic === 'tree') {
+        ctx.fillStyle = '#eef8ec';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = '#8b5e34';
+        ctx.fillRect(110, 144, 36, 72);
+        ctx.fillStyle = '#4ea662';
+        ctx.strokeStyle = '#296136';
+        ctx.lineWidth = 6;
+        [[128, 92, 48], [92, 126, 38], [164, 126, 38]].forEach(([x, y, r]) => {
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      } else if (pic === 'sun') {
+        ctx.fillStyle = '#fff9e6';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = '#e08b26';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          ctx.beginPath();
+          ctx.moveTo(128 + Math.cos(a) * 62, 128 + Math.sin(a) * 62);
+          ctx.lineTo(128 + Math.cos(a) * 90, 128 + Math.sin(a) * 90);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#f5c33b';
+        ctx.strokeStyle = '#b56e12';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(128, 128, 48, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (pic === 'moon') {
+        ctx.fillStyle = '#eef2fc';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = '#f2c94c';
+        ctx.strokeStyle = '#997415';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(128, 128, 62, 0.4, Math.PI * 1.85);
+        ctx.arc(154, 114, 48, Math.PI * 1.68, 0.56, true);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (pic === 'cloud') {
+        ctx.fillStyle = '#e8f4fd';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#5a8ab5';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(88, 144, 34, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.arc(124, 112, 42, Math.PI, Math.PI * 1.95);
+        ctx.arc(166, 138, 36, Math.PI * 1.5, Math.PI * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Fallback extra picture for impossible distractors: umbrella/boat
+        ctx.fillStyle = '#f5eeff';
+        ctx.fillRect(0, 0, 256, 256);
+        drawSymbolOnCtx(ctx, 'diamond', 128, 128, 72, '#8b5fd6', '#4c2c82');
+      }
+      ctx.restore();
+    }
+
+    function createFaceCanvasTexture(opts) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      if (opts.picture) {
+        drawPictureOnCtx(ctx, opts.picture);
+      } else {
+        const pal = FACE_PALETTE[opts.color] || FACE_PALETTE.red;
+        ctx.fillStyle = pal.hex;
+        ctx.fillRect(0, 0, 256, 256);
+
+        // Subtle clean inner border
+        ctx.strokeStyle = 'rgba(40, 32, 24, 0.24)';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(5, 5, 246, 246);
+
+        if (opts.number !== undefined) {
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#2e2a25';
+          ctx.lineWidth = 10;
+          ctx.font = 'bold 148px Jua, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.strokeText(String(opts.number), 128, 136);
+          ctx.fillText(String(opts.number), 128, 136);
+        } else if (opts.symbol) {
+          drawSymbolOnCtx(ctx, opts.symbol, 128, 128, 62, '#ffffff', '#2e2a25');
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function addCleanEdges(mesh, color = 0x3b2f24, opacity = 0.55) {
+      const edges = new THREE.EdgesGeometry(mesh.geometry, 24);
+      const lineMat = new THREE.LineBasicMaterial({
+        color,
+        transparent: opacity < 1,
+        opacity
+      });
+      const line = new THREE.LineSegments(edges, lineMat);
+      mesh.add(line);
+    }
+
+    function buildSolidMaterial(colorKey, forceSymbol = false) {
+      const pal = FACE_PALETTE[colorKey] || FACE_PALETTE.red;
+      if (forceSymbol) {
+        const tex = createFaceCanvasTexture({ color: colorKey, symbol: pal.symbol });
+        return new THREE.MeshLambertMaterial({ map: tex });
+      }
+      return new THREE.MeshLambertMaterial({ color: pal.hex });
+    }
+
+    function buildSceneGroup(sceneDef, options = {}) {
+      const group = new THREE.Group();
+      const showSymbols = options.showColorBlindSymbols ?? state.settings.showColorBlindSymbols;
+
+      if (sceneDef.type === 'cube') {
+        const [w, h, d] = sceneDef.dimensions;
+        const geo = new THREE.BoxGeometry(w, h, d);
+        const mats = [];
+        for (let i = 0; i < 6; i++) {
+          let tex;
+          if (sceneDef.faceMode === 'picture') {
+            tex = createFaceCanvasTexture({ picture: sceneDef.pictures[i] });
+          } else if (sceneDef.faceMode === 'number') {
+            tex = createFaceCanvasTexture({
+              color: sceneDef.faces[i],
+              number: sceneDef.numbers[i]
+            });
+          } else if (sceneDef.faceMode === 'shape') {
+            tex = createFaceCanvasTexture({
+              color: sceneDef.faces[i],
+              symbol: sceneDef.symbols[i]
+            });
+          } else {
+            const cKey = sceneDef.faces[i];
+            const pal = FACE_PALETTE[cKey] || FACE_PALETTE.red;
+            tex = createFaceCanvasTexture({
+              color: cKey,
+              symbol: showSymbols ? pal.symbol : null
+            });
+          }
+          mats.push(new THREE.MeshLambertMaterial({ map: tex }));
+        }
+        const mesh = new THREE.Mesh(geo, mats);
+        mesh.position.set(0, h / 2, 0);
+        addCleanEdges(mesh, 0x3b2f24, 0.65);
+        group.add(mesh);
+      } else if (sceneDef.type === 'multi') {
+        sceneDef.objects.forEach((obj) => {
+          let geo;
+          if (obj.shape === 'cube' || obj.shape === 'prism') {
+            geo = new THREE.BoxGeometry(obj.size[0], obj.size[1], obj.size[2]);
+          } else if (obj.shape === 'cylinder') {
+            geo = new THREE.CylinderGeometry(obj.size[0], obj.size[0], obj.size[1], 28);
+          } else if (obj.shape === 'sphere') {
+            geo = new THREE.SphereGeometry(obj.size[0], 26, 20);
+          } else if (obj.shape === 'cone') {
+            geo = new THREE.ConeGeometry(obj.size[0], obj.size[1], 28);
+          }
+          const mat = buildSolidMaterial(obj.color, showSymbols && (obj.shape === 'cube' || obj.shape === 'prism'));
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(obj.pos[0], obj.pos[1], obj.pos[2]);
+          if (obj.shape === 'cube' || obj.shape === 'prism') {
+            addCleanEdges(mesh, 0x3b2f24, 0.55);
+          }
+          group.add(mesh);
+        });
+      } else if (sceneDef.type === 'voxels') {
+        const s = sceneDef.voxelSize || 0.96;
+        // Validate non-overlapping voxel coordinates
+        const seen = new Set();
+        sceneDef.voxels.forEach((v) => {
+          const key = `${v.x},${v.y},${v.z}`;
+          if (seen.has(key)) throw new Error(`Overlapping voxel coordinate: ${key}`);
+          seen.add(key);
+
+          const geo = new THREE.BoxGeometry(s, s, s);
+          const mat = buildSolidMaterial(v.color, showSymbols);
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(v.x * s, v.y * s + s / 2, v.z * s);
+          addCleanEdges(mesh, 0x3b2f24, 0.72);
+          group.add(mesh);
+        });
+      } else if (sceneDef.type === 'village') {
+        const cfg = options.villageOverride || {
+          housePos: [-1.1, 0, -0.55],
+          treePos: [1.35, 0, -0.65],
+          towerPos: [1.1, 0, 1.1],
+          rockPos: [-1.35, 0, 1.15],
+          fencePos: [-0.05, 0, 1.25]
+        };
+
+        // 1. Small House (cream walls + red pitched roof + wooden door on +Z side)
+        const house = new THREE.Group();
+        const wall = new THREE.Mesh(
+          new THREE.BoxGeometry(1.45, 1.15, 1.25),
+          new THREE.MeshLambertMaterial({ color: '#f7e6c4' })
+        );
+        wall.position.y = 0.575;
+        addCleanEdges(wall, 0x5c4632, 0.55);
+        house.add(wall);
+
+        const roof = new THREE.Mesh(
+          new THREE.ConeGeometry(1.18, 0.85, 4),
+          new THREE.MeshLambertMaterial({ color: '#d9534f' })
+        );
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = 1.15 + 0.425;
+        addCleanEdges(roof, 0x7a2522, 0.55);
+        house.add(roof);
+
+        const door = new THREE.Mesh(
+          new THREE.BoxGeometry(0.36, 0.58, 0.06),
+          new THREE.MeshLambertMaterial({ color: '#8c5a32' })
+        );
+        door.position.set(0, 0.29, 0.63);
+        house.add(door);
+
+        house.position.set(...cfg.housePos);
+        group.add(house);
+
+        // 2. Pine Tree
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16, 0.2, 0.7, 14),
+          new THREE.MeshLambertMaterial({ color: '#7d532d' })
+        );
+        trunk.position.y = 0.35;
+        tree.add(trunk);
+
+        const crown1 = new THREE.Mesh(
+          new THREE.ConeGeometry(0.68, 1.05, 18),
+          new THREE.MeshLambertMaterial({ color: '#4ea662' })
+        );
+        crown1.position.y = 1.05;
+        tree.add(crown1);
+
+        const crown2 = new THREE.Mesh(
+          new THREE.ConeGeometry(0.5, 0.85, 18),
+          new THREE.MeshLambertMaterial({ color: '#63b875' })
+        );
+        crown2.position.y = 1.65;
+        tree.add(crown2);
+
+        tree.position.set(...cfg.treePos);
+        group.add(tree);
+
+        // 3. Blue Watchtower
+        const tower = new THREE.Group();
+        const tBody = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.42, 0.48, 2.0, 20),
+          new THREE.MeshLambertMaterial({ color: '#4c88cf' })
+        );
+        tBody.position.y = 1.0;
+        tower.add(tBody);
+        const tCap = new THREE.Mesh(
+          new THREE.ConeGeometry(0.56, 0.65, 20),
+          new THREE.MeshLambertMaterial({ color: '#f2c94c' })
+        );
+        tCap.position.y = 2.32;
+        tower.add(tCap);
+        tower.position.set(...cfg.towerPos);
+        group.add(tower);
+
+        // 4. Gray Boulder
+        const rock = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.48, 0),
+          new THREE.MeshLambertMaterial({ color: '#9aa1a8' })
+        );
+        rock.position.set(cfg.rockPos[0], 0.4, cfg.rockPos[2]);
+        rock.scale.set(1.1, 0.82, 1.0);
+        group.add(rock);
+
+        // 5. Simple Wooden Fence (real open rails)
+        const fence = new THREE.Group();
+        const fMat = new THREE.MeshLambertMaterial({ color: '#c48f56' });
+        [-0.45, 0, 0.45].forEach((px) => {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.56, 0.1), fMat);
+          post.position.set(px, 0.28, 0);
+          fence.add(post);
+        });
+        [0.2, 0.44].forEach((py) => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.08, 0.06), fMat);
+          rail.position.set(0, py, 0);
+          fence.add(rail);
+        });
+        fence.position.set(...cfg.fencePos);
+        group.add(fence);
+      }
+
+      return group;
+    }
+
+    function disposeObject3D(root) {
+      if (!root) return;
+      root.traverse((node) => {
+        if (node.geometry) node.geometry.dispose();
+        if (node.material) {
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          mats.forEach((m) => {
+            if (m.map) m.map.dispose();
+            m.dispose();
+          });
+        }
+      });
+    }
+
+    /* ============================================================
+       6. STUDIO SCENE INITIALIZATION, MARKERS & SIMMY SPRITE
+       ============================================================ */
+    function initThreeEngine() {
+      const obsCanvas = document.getElementById('studio-3d-canvas');
+      obsRenderer = new THREE.WebGLRenderer({ canvas: obsCanvas, antialias: true, alpha: false });
+      obsRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      obsRenderer.outputEncoding = THREE.sRGBEncoding;
+
+      // Dedicated offscreen renderer for consistent 400x400 photographs
+      const photoCanvas = document.createElement('canvas');
+      photoCanvas.width = PHOTO_SIZE;
+      photoCanvas.height = PHOTO_SIZE;
+      photoRenderer = new THREE.WebGLRenderer({
+        canvas: photoCanvas,
+        antialias: true,
+        preserveDrawingBuffer: true
+      });
+      photoRenderer.setSize(PHOTO_SIZE, PHOTO_SIZE, false);
+      photoRenderer.outputEncoding = THREE.sRGBEncoding;
+
+      scene3d = new THREE.Scene();
+      scene3d.background = new THREE.Color('#f3ecdc');
+
+      // Symmetric, balanced studio lighting (preserves rich saturated colors & true symmetry)
+      const amb = new THREE.AmbientLight(0xffffff, 0.44);
+      scene3d.add(amb);
+
+      const hemi = new THREE.HemisphereLight(0xfffef8, 0xd4c6aa, 0.24);
+      hemi.position.set(0, 12, 0);
+      scene3d.add(hemi);
+
+      // Gentle balanced fill lights from all 4 cardinal directions so symmetry stays true
+      const fillPositions = [
+        [8, 9, 8],
+        [-8, 9, -8],
+        [-8, 9, 8],
+        [8, 9, -8]
+      ];
+      fillPositions.forEach(([x, y, z]) => {
+        const dl = new THREE.DirectionalLight(0xffffff, 0.085);
+        dl.position.set(x, y, z);
+        scene3d.add(dl);
+      });
+
+      // Cameras (strictly separated!)
+      obsCamera = new THREE.PerspectiveCamera(42, 4 / 3, 0.1, 100);
+      updateObservationCameraTransform();
+
+      photoCamera = new THREE.OrthographicCamera(-2.5, 2.5, 2.5, -2.5, 0.1, 60);
+
+      // Groups (objects vs studio guides)
+      objectsGroup = new THREE.Group();
+      scene3d.add(objectsGroup);
+
+      studioGuidesGroup = new THREE.Group();
+      scene3d.add(studioGuidesGroup);
+
+      // Studio ground plane & circular wooden photography platform
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(7.2, 48),
+        new THREE.MeshLambertMaterial({ color: '#dfd2b5' })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -0.05;
+      studioGuidesGroup.add(floor);
+
+      const platform = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.2, 3.35, 0.14, 48),
+        new THREE.MeshLambertMaterial({ color: '#efe5cc' })
+      );
+      platform.position.y = -0.07;
+      studioGuidesGroup.add(platform);
+
+      const ringGeo = new THREE.RingGeometry(SIMMY_RADIUS - 0.05, SIMMY_RADIUS + 0.05, 64);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: '#cbb692',
+        side: THREE.DoubleSide
+      });
+      const orbitTrackRing = new THREE.Mesh(ringGeo, ringMat);
+      orbitTrackRing.rotation.x = -Math.PI / 2;
+      orbitTrackRing.position.y = -0.02;
+      studioGuidesGroup.add(orbitTrackRing);
+
+      markersGroup = new THREE.Group();
+      studioGuidesGroup.add(markersGroup);
+
+      // Simmy Character Billboard Group (excluded from photographs!)
+      simmyGroup = new THREE.Group();
+      simmySpriteMat = new THREE.SpriteMaterial({ transparent: true, depthTest: true });
+      const simmySprite = new THREE.Sprite(simmySpriteMat);
+      simmySprite.scale.set(1.65, 1.55, 1);
+      simmySprite.position.y = 0.85;
+      simmyGroup.add(simmySprite);
+
+      // Small camera accessory badge beside Simmy
+      const camTex = createSmallCameraBadgeTexture();
+      const camSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: camTex, transparent: true }));
+      camSprite.scale.set(0.68, 0.68, 1);
+      camSprite.position.set(0.68, 0.55, 0.12);
+      simmyGroup.add(camSprite);
+
+      // Viewing direction arrow/beam pointing from Simmy toward scene center
+      gazeArrowGroup = new THREE.Group();
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.06, 1.15, 12),
+        new THREE.MeshLambertMaterial({ color: '#4f79a8' })
+      );
+      shaft.rotation.x = Math.PI / 2;
+      shaft.position.z = 0.72;
+      gazeArrowGroup.add(shaft);
+
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.2, 0.42, 14),
+        new THREE.MeshLambertMaterial({ color: '#385a82' })
+      );
+      cone.rotation.x = Math.PI / 2;
+      cone.position.z = 1.42;
+      gazeArrowGroup.add(cone);
+
+      gazeArrowGroup.position.y = 0.28;
+      simmyGroup.add(gazeArrowGroup);
+
+      studioGuidesGroup.add(simmyGroup);
+
+      updateSimmySpriteTexture();
+      rebuildMarkers();
+      loadStageSceneGeometry();
+      setupCanvasInteractions(obsCanvas);
+      resizeObsRenderer();
+      window.addEventListener('resize', resizeObsRenderer);
+      startAnimationLoop();
+    }
+
+    function createSmallCameraBadgeTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fffdf8';
+      ctx.strokeStyle = '#385a82';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(64, 64, 54, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#5c84b2';
+      ctx.beginPath();
+      ctx.roundRect(28, 42, 72, 48, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fffdf8';
+      ctx.beginPath();
+      ctx.arc(64, 66, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f7d154';
+      ctx.beginPath();
+      ctx.arc(86, 52, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createMarkerLabelTexture(text, isSelected, isTop) {
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 160, 96);
+
+      ctx.fillStyle = isSelected ? (isTop ? '#7d57b8' : '#4f79a8') : '#fffdf8';
+      ctx.strokeStyle = isSelected ? '#ffffff' : (isTop ? '#8d6cc9' : '#8c785c');
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.roundRect(12, 14, 136, 68, 30);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isSelected ? '#ffffff' : '#3b2f24';
+      ctx.font = 'bold 42px Jua, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 80, 50);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function updateSimmySpriteTexture() {
+      if (!simmySpriteMat) return;
+      const src = state.processedSimmyDataUrl || './simmy-character.png';
+      const loader = new THREE.TextureLoader();
+      loader.load(src, (tex) => {
+        tex.encoding = THREE.sRGBEncoding;
+        if (simmySpriteMat.map) simmySpriteMat.map.dispose();
+        simmySpriteMat.map = tex;
+        simmySpriteMat.needsUpdate = true;
+      });
+    }
+
+    function rebuildMarkers() {
+      if (!markersGroup) return;
+      disposeObject3D(markersGroup);
+      markersGroup.clear();
+      markerHitMeshes = [];
+      markerVisualsById = {};
+
+      const positions = getAllowedPositions();
+      positions.forEach((pos) => {
+        const coords = getPositionWorldCoords(pos);
+        const isSelected = state.selectedPositionId === pos.id;
+        const isTop = pos.kind === 'top';
+        const g = new THREE.Group();
+        g.position.set(coords.x, coords.y, coords.z);
+
+        // Disc / elevated platform
+        const discColor = isSelected ? (isTop ? '#7d57b8' : '#4f79a8') : (isTop ? '#efe6ff' : '#fff7e2');
+        const disc = new THREE.Mesh(
+          new THREE.CylinderGeometry(isTop ? 0.62 : 0.52, isTop ? 0.62 : 0.56, 0.14, 24),
+          new THREE.MeshLambertMaterial({ color: discColor })
+        );
+        disc.position.y = 0.03;
+        g.add(disc);
+
+        // Outer ring
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.56, 0.68, 24),
+          new THREE.MeshBasicMaterial({
+            color: isSelected ? '#d99b38' : '#c8b490',
+            side: THREE.DoubleSide
+          })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.04;
+        g.add(ring);
+
+        // Elevated boom indicator for E (Top View) so Simmy clearly stands on an elevated platform
+        if (isTop) {
+          const post = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.05, 0.05, coords.y, 10),
+            new THREE.MeshLambertMaterial({ color: '#b79de0', transparent: true, opacity: 0.45 })
+          );
+          post.position.set(0, -coords.y / 2, -2.5);
+          // Connect horizontal boom from back pillar to overhead platform
+          const arm = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.05, 0.05, 2.5, 10),
+            new THREE.MeshLambertMaterial({ color: '#b79de0', transparent: true, opacity: 0.65 })
+          );
+          arm.rotation.x = Math.PI / 2;
+          arm.position.set(0, 0, -1.25);
+          g.add(post);
+          g.add(arm);
+        }
+
+        // Label sprite (offset slightly outward so Simmy never hides the selected marker label)
+        if (state.settings.showPositionLabels) {
+          const labelTex = createMarkerLabelTexture(pos.shortLabel, isSelected, isTop);
+          const labelSprite = new THREE.Sprite(
+            new THREE.SpriteMaterial({ map: labelTex, transparent: true, depthTest: false })
+          );
+          labelSprite.scale.set(1.18, 0.7, 1);
+          if (isTop) {
+            labelSprite.position.set(0, 1.35, 0);
+          } else {
+            const rad = (pos.angleDeg * Math.PI) / 180;
+            labelSprite.position.set(Math.sin(rad) * 0.92, 0.42, Math.cos(rad) * 0.92);
+          }
+          g.add(labelSprite);
+        }
+
+        // Larger invisible hit mesh for comfortable mouse & touch picking
+        const hitMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.82, 0.82, 0.9, 12),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitMesh.position.y = 0.35;
+        hitMesh.userData.positionId = pos.id;
+        g.add(hitMesh);
+        markerHitMeshes.push(hitMesh);
+
+        markersGroup.add(g);
+        markerVisualsById[pos.id] = g;
+      });
+
+      syncSimmyTargetPosition(true);
+    }
+
+    function loadStageSceneGeometry() {
+      if (!objectsGroup) return;
+      disposeObject3D(objectsGroup);
+      objectsGroup.clear();
+      const built = buildSceneGroup(state.currentScene);
+      objectsGroup.add(built);
+      updateObservationCameraTransform();
+      refreshLivePreviewIfEnabled();
+    }
+
+    function syncSimmyTargetPosition(immediate = false) {
+      const posDef = getPositionDef(state.selectedPositionId);
+      const target = getPositionWorldCoords(posDef);
+      simmyTargetPos = { ...target };
+
+      const reduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (immediate || reduced) {
+        simmyCurPos = { ...target };
+        applySimmyGroupTransform();
+      }
+    }
+
+    function applySimmyGroupTransform() {
+      if (!simmyGroup) return;
+      simmyGroup.position.set(simmyCurPos.x, simmyCurPos.y, simmyCurPos.z);
+
+      const posDef = getPositionDef(state.selectedPositionId);
+      const targetY = state.currentScene.targetY || 1.0;
+
+      if (gazeArrowGroup) {
+        gazeArrowGroup.visible = state.settings.showGazeDirection;
+        if (posDef.kind === 'top') {
+          gazeArrowGroup.position.set(0, -0.35, 0);
+          gazeArrowGroup.lookAt(0, targetY, 0);
+        } else {
+          gazeArrowGroup.position.set(0, 0.28, 0);
+          gazeArrowGroup.lookAt(0, targetY, 0);
+        }
+      }
+    }
+
+    function updateObservationCameraTransform() {
+      if (!obsCamera) return;
+      const targetY = state.currentScene ? (state.currentScene.targetY || 1.0) : 1.0;
+      const sinP = Math.sin(obsPolar);
+      const x = obsRadius * sinP * Math.sin(obsAzimuth);
+      const y = targetY + obsRadius * Math.cos(obsPolar);
+      const z = obsRadius * sinP * Math.cos(obsAzimuth);
+      obsCamera.position.set(x, y, z);
+      obsCamera.up.set(0, 1, 0);
+      obsCamera.lookAt(0, targetY * 0.7, 0);
+    }
+
+    function resizeObsRenderer() {
+      if (!obsRenderer || !obsCamera) return;
+      const canvas = obsRenderer.domElement;
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const w = parent.clientWidth || 560;
+      const h = parent.clientHeight || 420;
+      obsRenderer.setSize(w, h, false);
+      obsCamera.aspect = w / h;
+      obsCamera.updateProjectionMatrix();
+    }
+
+    function setObservationTarget(az, pol, immediate = false) {
+      obsAzimuthTarget = az;
+      obsPolarTarget = pol;
+      const reduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (immediate || reduced) {
+        obsAzimuth = az;
+        obsPolar = pol;
+        updateObservationCameraTransform();
+      }
+    }
+
+    function startAnimationLoop() {
+      function tick() {
+        animFrameId = requestAnimationFrame(tick);
+        if (state.view !== 'studio' || !obsRenderer) return;
+
+        // Smoothly glide Simmy toward target position
+        const lerp = 0.2;
+        simmyCurPos.x += (simmyTargetPos.x - simmyCurPos.x) * lerp;
+        simmyCurPos.y += (simmyTargetPos.y - simmyCurPos.y) * lerp;
+        simmyCurPos.z += (simmyTargetPos.z - simmyCurPos.z) * lerp;
+        applySimmyGroupTransform();
+
+        // Smoothly glide observation camera toward look-around target
+        if (Math.abs(obsAzimuthTarget - obsAzimuth) > 0.001 || Math.abs(obsPolarTarget - obsPolar) > 0.001) {
+          obsAzimuth += (obsAzimuthTarget - obsAzimuth) * 0.18;
+          obsPolar += (obsPolarTarget - obsPolar) * 0.18;
+          updateObservationCameraTransform();
+        }
+
+        obsRenderer.render(scene3d, obsCamera);
+      }
+      tick();
+    }
+
+    /* ============================================================
+       7. CANVAS POINTER INTERACTION (MARKER PICKING + LOOK-AROUND)
+       ============================================================ */
+    function setupCanvasInteractions(canvas) {
+      let pointerDownInfo = null;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        pointerDownInfo = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          lastX: e.clientX,
+          lastY: e.clientY,
+          dragged: false
+        };
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pointerDownInfo || e.pointerId !== pointerDownInfo.pointerId) return;
+        const dxTotal = e.clientX - pointerDownInfo.startX;
+        const dyTotal = e.clientY - pointerDownInfo.startY;
+        if (Math.hypot(dxTotal, dyTotal) > 6) {
+          pointerDownInfo.dragged = true;
+        }
+        if (pointerDownInfo.dragged && state.settings.enableOrbitRotate) {
+          const dx = e.clientX - pointerDownInfo.lastX;
+          const dy = e.clientY - pointerDownInfo.lastY;
+          obsAzimuth -= dx * 0.008;
+          obsPolar = Math.max(0.32, Math.min(1.38, obsPolar - dy * 0.006));
+          obsAzimuthTarget = obsAzimuth;
+          obsPolarTarget = obsPolar;
+          updateObservationCameraTransform();
+        }
+        pointerDownInfo.lastX = e.clientX;
+        pointerDownInfo.lastY = e.clientY;
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        if (!pointerDownInfo || e.pointerId !== pointerDownInfo.pointerId) return;
+        const wasDragged = pointerDownInfo.dragged;
+        pointerDownInfo = null;
+        if (wasDragged) return;
+
+        // Raycast against photographer markers
+        const rect = canvas.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          -((e.clientY - rect.top) / rect.height) * 2 + 1
+        );
+        const raycaster = new THREE.Raycaster();
+        raycaster.setFromCamera(ndc, obsCamera);
+        const hits = raycaster.intersectObjects(markerHitMeshes, false);
+        if (hits.length > 0) {
+          const posId = hits[0].object.userData.positionId;
+          if (posId) selectPosition(posId);
+        }
+      });
+
+      canvas.addEventListener('pointercancel', () => { pointerDownInfo = null; });
+    }
+
+    /* ============================================================
+       8. ACCURATE PHOTOGRAPH RENDERING & VISUAL EQUIVALENCE ENGINE
+       ============================================================ */
+    function renderPhotographFromGroup(targetGroup, posDef, sceneDef) {
+      const prevBg = scene3d.background;
+      const prevObjectsVisible = objectsGroup.visible;
+      const prevGuidesVisible = studioGuidesGroup.visible;
+
+      let tempAdded = false;
+      if (targetGroup !== objectsGroup) {
+        objectsGroup.visible = false;
+        scene3d.add(targetGroup);
+        tempAdded = true;
+      }
+
+      // Strictly hide Simmy, markers, arrows, studio guides from photograph!
+      studioGuidesGroup.visible = false;
+      scene3d.background = new THREE.Color('#faf7f0');
+
+      configurePhotoCameraForPosition(photoCamera, posDef, sceneDef);
+      photoRenderer.render(scene3d, photoCamera);
+
+      const dataUrl = photoRenderer.domElement.toDataURL('image/png');
+      sigCtx.clearRect(0, 0, SIG_SIZE, SIG_SIZE);
+      sigCtx.drawImage(photoRenderer.domElement, 0, 0, SIG_SIZE, SIG_SIZE);
+      const signature = new Uint8ClampedArray(sigCtx.getImageData(0, 0, SIG_SIZE, SIG_SIZE).data);
+
+      if (tempAdded) {
+        scene3d.remove(targetGroup);
+        objectsGroup.visible = prevObjectsVisible;
+      }
+      studioGuidesGroup.visible = prevGuidesVisible;
+      scene3d.background = prevBg;
+
+      return { dataUrl, signature };
+    }
+
+    function renderCurrentScenePhotograph(posId = state.selectedPositionId) {
+      const posDef = getPositionDef(posId);
+      return renderPhotographFromGroup(objectsGroup, posDef, state.currentScene);
+    }
+
+    function compareSignatures(sigA, sigB) {
+      const totalPixels = SIG_SIZE * SIG_SIZE;
+      let totalAbsDiff = 0;
+      let strongDiffPixels = 0;
+      for (let i = 0; i < sigA.length; i += 4) {
+        const d =
+          Math.abs(sigA[i] - sigB[i]) +
+          Math.abs(sigA[i + 1] - sigB[i + 1]) +
+          Math.abs(sigA[i + 2] - sigB[i + 2]);
+        totalAbsDiff += d / 3;
+        if (d > 60) strongDiffPixels += 1;
+      }
+      const meanAbsDiff = totalAbsDiff / totalPixels;
+      const diffPixelRatio = strongDiffPixels / totalPixels;
+      return {
+        meanAbsDiff,
+        diffPixelRatio,
+        equivalent: meanAbsDiff < 1.5 && diffPixelRatio < 0.015,
+        clearlyDistinct: meanAbsDiff > 2.4 || diffPixelRatio > 0.025
+      };
+    }
+
+    function computeAllAllowedPhotos() {
+      const positions = getAllowedPositions();
+      return positions.map((pos) => {
+        const rendered = renderPhotographFromGroup(objectsGroup, pos, state.currentScene);
+        return {
+          positionId: pos.id,
+          positionLabel: pos.label,
+          dataUrl: rendered.dataUrl,
+          signature: rendered.signature
+        };
+      });
+    }
+
+    function findMatchingAllowedPositionIds(targetSig, allPhotos) {
+      return allPhotos
+        .filter((p) => compareSignatures(targetSig, p.signature).equivalent)
+        .map((p) => p.positionId);
+    }
+
+    function getUniqueValidPhotos(allPhotos) {
+      const unique = [];
+      for (const p of allPhotos) {
+        const already = unique.some((u) => compareSignatures(u.signature, p.signature).equivalent);
+        if (!already) unique.push(p);
+      }
+      return unique;
+    }
+
+    /* ============================================================
+       9. IMPOSSIBLE PHOTOGRAPH GENERATOR & MATHEMATICAL VERIFIER
+       ============================================================ */
+    function buildImpossibleCandidateGroup(sceneDef, attemptIdx) {
+      if (sceneDef.type === 'cube') {
+        const cloned = JSON.parse(JSON.stringify(sceneDef));
+        if (cloned.faceMode === 'picture') {
+          const unseenPics = ['extra_diamond', 'moon', 'cloud'];
+          const pick = unseenPics[attemptIdx % unseenPics.length];
+          cloned.pictures = cloned.pictures.map(() => pick);
+        } else if (cloned.faceMode === 'number') {
+          const unseenNums = ['7', '8', '9', '0'];
+          const num = unseenNums[attemptIdx % unseenNums.length];
+          cloned.numbers = cloned.numbers.map(() => num);
+          cloned.faces = cloned.faces.map(() => 'teal');
+        } else if (cloned.faceMode === 'shape') {
+          cloned.symbols = cloned.symbols.map(() => 'cross');
+          cloned.faces = cloned.faces.map(() => 'teal');
+        } else {
+          // Prefer top face (+Y) when top view is OFF, or bottom (-Y)/teal when top view is ON
+          const candidateColors = state.settings.enableTopView
+            ? ['orange', 'teal']
+            : ['purple', 'orange', 'teal'];
+          const c = candidateColors[attemptIdx % candidateColors.length];
+          cloned.faces = [c, c, c, c, c, c];
+        }
+        return buildSceneGroup(cloned);
+      }
+
+      if (sceneDef.type === 'multi') {
+        const cloned = JSON.parse(JSON.stringify(sceneDef));
+        if (attemptIdx % 3 === 0 && cloned.objects.length >= 2) {
+          // Swap colors of first two objects
+          const tmp = cloned.objects[0].color;
+          cloned.objects[0].color = cloned.objects[1].color;
+          cloned.objects[1].color = tmp;
+        } else if (attemptIdx % 3 === 1 && cloned.objects.length >= 2) {
+          // Mirror X positions (creates genuinely impossible chirality/left-right arrangement!)
+          cloned.objects.forEach((o) => { o.pos[0] = -o.pos[0]; });
+          // If still symmetric, also shift first object height or color
+          if (attemptIdx >= 3) cloned.objects[0].color = 'teal';
+        } else {
+          // Move one object vertically or swap shape
+          cloned.objects[0].pos[1] += 1.0;
+          cloned.objects[0].color = 'teal';
+        }
+        return buildSceneGroup(cloned);
+      }
+
+      if (sceneDef.type === 'voxels') {
+        const cloned = JSON.parse(JSON.stringify(sceneDef));
+        if (attemptIdx % 3 === 0) {
+          // Mirror across X axis (impossible chirality for asymmetric structures)
+          cloned.voxels = cloned.voxels.map((v) => ({ ...v, x: -v.x }));
+        } else if (attemptIdx % 3 === 1) {
+          // Add extra top tower cube to alter silhouette/height
+          const maxY = Math.max(...cloned.voxels.map((v) => v.y));
+          const topVox = cloned.voxels.find((v) => v.y === maxY);
+          cloned.voxels.push({ x: topVox.x, y: maxY + 1, z: topVox.z, color: 'purple' });
+          cloned.voxels.push({ x: topVox.x, y: maxY + 2, z: topVox.z, color: 'teal' });
+        } else {
+          // Fill opening / add prominent contrasting cube in center
+          const has000 = cloned.voxels.some((v) => v.x === 0 && v.y === 0 && v.z === 0);
+          if (!has000) {
+            cloned.voxels.push({ x: 0, y: 0, z: 0, color: 'red' });
+            cloned.voxels.push({ x: 0, y: 1, z: 0, color: 'red' });
+          } else {
+            cloned.voxels = cloned.voxels.slice(0, Math.max(2, cloned.voxels.length - 3));
+          }
+        }
+        return buildSceneGroup(cloned);
+      }
+
+      if (sceneDef.type === 'village') {
+        const overrides = [
+          {
+            housePos: [1.1, 0, -0.55],
+            treePos: [-1.35, 0, -0.65],
+            towerPos: [-1.1, 0, 1.1],
+            rockPos: [1.35, 0, 1.15],
+            fencePos: [0.05, 0, 1.25]
+          },
+          {
+            housePos: [0, 0, 0],
+            treePos: [-1.5, 0, 1.0],
+            towerPos: [1.5, 0, -1.0],
+            rockPos: [1.4, 0, 1.2],
+            fencePos: [-1.2, 0, -1.1]
+          }
+        ];
+        return buildSceneGroup(sceneDef, { villageOverride: overrides[attemptIdx % overrides.length] });
+      }
+
+      return buildSceneGroup(sceneDef);
+    }
+
+    function generateVerifiedImpossiblePhoto(allAllowedPhotos) {
+      const probePos = BASE_POSITIONS[0]; // Same framing, same camera settings!
+      for (let attempt = 0; attempt < 18; attempt++) {
+        const tempGroup = buildImpossibleCandidateGroup(state.currentScene, attempt);
+        const candidate = renderPhotographFromGroup(tempGroup, probePos, state.currentScene);
+        disposeObject3D(tempGroup);
+
+        // Must be clearly distinct from EVERY valid photo from ALL currently allowed camera positions!
+        const matchesAnyValid = allAllowedPhotos.some(
+          (valid) => !compareSignatures(candidate.signature, valid.signature).clearlyDistinct
+        );
+        if (!matchesAnyValid) {
+          return candidate;
+        }
+      }
+      return null;
+    }
+
+    /* ============================================================
+       10. ACTIVITY ACTIONS (NAVIGATION, PHOTOGRAPHY, MISSIONS)
+       ============================================================ */
+    function logActivity(action) {
+      state.activityLog.push({
+        timestamp: new Date().toISOString(),
+        stage: state.stage,
+        mode: state.mode,
+        sceneId: state.currentScene.id,
+        livePreview: state.settings.livePreview,
+        predictionFirst: state.settings.predictionFirst,
+        ...action
+      });
+      renderActivityLog();
+    }
+
+    function launchStageAndMode(stageNum, mode) {
+      state.view = 'studio';
+      state.stage = Number(stageNum);
+      state.mode = mode;
+      const idx = state.sceneIndexByStage[state.stage] || 0;
+      state.currentScene = STAGE_SCENES[state.stage][idx % STAGE_SCENES[state.stage].length];
+      state.selectedPositionId = 'A';
+      state.currentPhoto = null;
+      state.album = [];
+      state.compareMode = false;
+      state.compareIds = [];
+      state.mission = null;
+
+      setObservationTarget(DEFAULT_OBS_AZIMUTH, DEFAULT_OBS_POLAR, true);
+
+      renderViewVisibility();
+      resizeObsRenderer();
+      rebuildMarkers();
+      loadStageSceneGeometry();
+
+      if (state.mode === 'mission') {
+        initMission(state.missionType);
+      }
+
+      logActivity({ type: 'enterStage', stage: state.stage, mode: state.mode });
+      renderStudioUI();
+    }
+
+    function switchStage(stageNum) {
+      launchStageAndMode(stageNum, state.mode);
+    }
+
+    function switchMode(mode) {
+      if (state.mode === mode) return;
+      state.mode = mode;
+      if (mode === 'mission') {
+        if (state.selectedPositionId === 'FREE') state.selectedPositionId = 'A';
+        rebuildMarkers();
+        initMission(state.missionType);
+      } else {
+        state.mission = null;
+      }
+      logActivity({ type: 'switchMode', mode });
+      renderStudioUI();
+    }
+
+    function goToStudioHome() {
+      state.view = 'home';
+      renderViewVisibility();
+    }
+
+    function changeSceneInStage() {
+      const scenes = STAGE_SCENES[state.stage];
+      const nextIdx = ((state.sceneIndexByStage[state.stage] || 0) + 1) % scenes.length;
+      state.sceneIndexByStage[state.stage] = nextIdx;
+      state.currentScene = scenes[nextIdx];
+
+      // Reset Simmy, current photo & album; preserve facilitator settings (Section 21)
+      state.selectedPositionId = 'A';
+      state.currentPhoto = null;
+      state.album = [];
+      state.compareMode = false;
+      state.compareIds = [];
+      setObservationTarget(DEFAULT_OBS_AZIMUTH, DEFAULT_OBS_POLAR, true);
+
+      rebuildMarkers();
+      loadStageSceneGeometry();
+
+      if (state.mode === 'mission') {
+        initMission(state.missionType);
+      }
+
+      logActivity({ type: 'changeScene', sceneId: state.currentScene.id });
+      renderStudioUI();
+    }
+
+    function selectPosition(posId) {
+      if (posId !== 'FREE') {
+        const allowed = getAllowedPositions();
+        if (!allowed.some((p) => p.id === posId)) return;
+      }
+      state.selectedPositionId = posId;
+      rebuildMarkers();
+      syncSimmyTargetPosition(false);
+
+      // CRITICAL (Section 14): Selecting a position NEVER captures a photograph automatically!
+      refreshLivePreviewIfEnabled();
+      logActivity({ type: 'selectPosition', position: posId });
+      renderStudioUI();
+    }
+
+    function refreshLivePreviewIfEnabled() {
+      const box = document.getElementById('live-preview-box');
+      if (!box) return;
+      if (state.view !== 'studio' || !state.settings.livePreview || !photoRenderer) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const rendered = renderCurrentScenePhotograph(state.selectedPositionId);
+      document.getElementById('live-preview-img').src = rendered.dataUrl;
+    }
+
+    function triggerShutterFlash(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove('flash-active');
+      void el.offsetWidth;
+      el.classList.add('flash-active');
+    }
+
+    function capturePhotograph() {
+      const posDef = getPositionDef(state.selectedPositionId);
+      const rendered = renderCurrentScenePhotograph(state.selectedPositionId);
+      playShutterSound();
+
+      if (state.mode === 'exploration') {
+        state.albumSeq += 1;
+        const entry = {
+          id: `photo-${state.albumSeq}`,
+          seq: state.albumSeq,
+          positionId: posDef.id,
+          positionLabel: posDef.label,
+          dataUrl: rendered.dataUrl,
+          capturedAt: new Date().toISOString()
+        };
+        state.currentPhoto = entry;
+        state.album.push(entry);
+        // Memory safeguard for very long sessions (keep up to 48 snapshots)
+        if (state.album.length > 48) {
+          state.album.shift();
+        }
+        triggerShutterFlash('shutter-flash-explore');
+        logActivity({ type: 'capturePhoto', position: posDef.id });
+        renderStudioUI();
+        return entry;
+      }
+
+      // MISSION MODE PHOTOGRAPHY
+      if (state.mission && state.mission.type === 'match') {
+        if (state.settings.predictionFirst && !state.mission.predictedPositionId) {
+          state.mission.feedback = {
+            kind: 'info',
+            lines: ['먼저 아래에서 어느 위치일지 예상 버튼을 골라 주세요!']
+          };
+          renderMissionUI();
+          return null;
+        }
+        state.mission.attempts += 1;
+        state.mission.lastCaptured = {
+          positionId: posDef.id,
+          positionLabel: posDef.label,
+          dataUrl: rendered.dataUrl
+        };
+        triggerShutterFlash('shutter-flash-mission');
+
+        const isMatch = compareSignatures(rendered.signature, state.mission.targetSignature).equivalent;
+        state.mission.solved = isMatch;
+        if (isMatch) {
+          const predNote =
+            state.mission.predictedPositionId
+              ? (state.mission.matchingPositionIds.includes(state.mission.predictedPositionId)
+                  ? `예상한 ${getPositionDef(state.mission.predictedPositionId).label}도 딱 맞았어요!`
+                  : `처음 예상(${getPositionDef(state.mission.predictedPositionId).label})과 비교해 보며 정답을 찾았어요!`)
+              : null;
+          state.mission.feedback = {
+            kind: 'success',
+            lines: predNote ? ['찰칵! 똑같은 사진을 찍었어!', predNote] : ['찰칵! 똑같은 사진을 찍었어!']
+          };
+        } else {
+          state.mission.feedback = {
+            kind: 'retry',
+            lines: ['목표 사진과 어떤 점이 다를까?', '다른 위치에서도 찍어 볼까?']
+          };
+        }
+        logActivity({
+          type: 'missionMatchCapture',
+          position: posDef.id,
+          matched: isMatch,
+          attempt: state.mission.attempts
+        });
+        renderStudioUI();
+        return state.mission.lastCaptured;
+      }
+
+      if (state.mission && state.mission.type === 'impossible') {
+        // Exploration support during Mission 2: show what Simmy sees from current position
+        state.mission.lastExplorePhoto = {
+          positionId: posDef.id,
+          positionLabel: posDef.label,
+          dataUrl: rendered.dataUrl
+        };
+        logActivity({ type: 'missionImpossibleExplorePhoto', position: posDef.id });
+        renderStudioUI();
+        return state.mission.lastExplorePhoto;
+      }
+      return null;
+    }
+
+    /* ============================================================
+       11. MISSION GENERATION & REVALIDATION (PART K)
+       ============================================================ */
+    function initMission(missionType, avoidTargetPosId = null) {
+      state.missionType = missionType;
+      if (state.selectedPositionId === 'FREE') {
+        state.selectedPositionId = 'A';
+        rebuildMarkers();
+      }
+
+      if (missionType === 'match') {
+        const allPhotos = computeAllAllowedPhotos();
+        let candidates = allPhotos;
+        if (avoidTargetPosId && allPhotos.length > 1) {
+          const filtered = allPhotos.filter((p) => p.positionId !== avoidTargetPosId);
+          if (filtered.length > 0) candidates = filtered;
+        }
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        const matchingIds = findMatchingAllowedPositionIds(chosen.signature, allPhotos);
+
+        state.mission = {
+          type: 'match',
+          sceneId: state.currentScene.id,
+          targetOriginPositionId: chosen.positionId,
+          targetDataUrl: chosen.dataUrl,
+          targetSignature: chosen.signature,
+          matchingPositionIds: matchingIds,
+          predictedPositionId: null,
+          lastCaptured: null,
+          attempts: 0,
+          solved: false,
+          feedback: null
+        };
+        renderMissionUI();
+        return;
+      }
+
+      // MISSION TYPE 2: IMPOSSIBLE PHOTOGRAPH (Requires >= 3 unique valid views!)
+      let allPhotos = computeAllAllowedPhotos();
+      let uniqueValid = getUniqueValidPhotos(allPhotos);
+
+      // Section 50: If current symmetric scene has < 3 unique valid views, pick a suitable scene in this stage!
+      if (uniqueValid.length < 3) {
+        const scenes = STAGE_SCENES[state.stage];
+        for (let i = 0; i < scenes.length; i++) {
+          if (scenes[i].id === state.currentScene.id) continue;
+          state.sceneIndexByStage[state.stage] = i;
+          state.currentScene = scenes[i];
+          loadStageSceneGeometry();
+          allPhotos = computeAllAllowedPhotos();
+          uniqueValid = getUniqueValidPhotos(allPhotos);
+          if (uniqueValid.length >= 3) break;
+        }
+      }
+
+      const impossiblePhoto = generateVerifiedImpossiblePhoto(allPhotos);
+      if (uniqueValid.length < 3 || !impossiblePhoto) {
+        // Safe fallback to Mission Type 1 if no valid 4-choice problem possible
+        state.missionType = 'match';
+        initMission('match');
+        return;
+      }
+
+      // Pick 3 distinct valid views + 1 verified impossible view, shuffle into 2x2 grid
+      const shuffledValid = uniqueValid.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+      const rawChoices = [
+        ...shuffledValid.map((v) => ({
+          dataUrl: v.dataUrl,
+          signature: v.signature,
+          isImpossible: false,
+          validPositionId: v.positionId
+        })),
+        {
+          dataUrl: impossiblePhoto.dataUrl,
+          signature: impossiblePhoto.signature,
+          isImpossible: true,
+          validPositionId: null
+        }
+      ];
+
+      for (let i = rawChoices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [rawChoices[i], rawChoices[j]] = [rawChoices[j], rawChoices[i]];
+      }
+
+      const labels = ['사진 ①', '사진 ②', '사진 ③', '사진 ④'];
+      const choices = rawChoices.map((c, idx) => ({
+        index: idx,
+        label: labels[idx],
+        ...c
+      }));
+
+      state.mission = {
+        type: 'impossible',
+        sceneId: state.currentScene.id,
+        choices,
+        impossibleIndex: choices.findIndex((c) => c.isImpossible),
+        selectedChoiceIndex: null,
+        attempts: 0,
+        solved: false,
+        lastExplorePhoto: null,
+        feedback: null
+      };
+      renderStudioUI();
+    }
+
+    function revalidateMissionAfterCameraSetChange() {
+      if (state.mode !== 'mission' || !state.mission) return;
+
+      const allPhotos = computeAllAllowedPhotos();
+
+      if (state.mission.type === 'match') {
+        const matchingIds = findMatchingAllowedPositionIds(state.mission.targetSignature, allPhotos);
+        if (matchingIds.length === 0) {
+          initMission('match');
+        } else {
+          state.mission.matchingPositionIds = matchingIds;
+        }
+        return;
+      }
+
+      if (state.mission.type === 'impossible') {
+        const impChoice = state.mission.choices[state.mission.impossibleIndex];
+        const stillImpossible =
+          impChoice &&
+          allPhotos.every((valid) => compareSignatures(impChoice.signature, valid.signature).clearlyDistinct);
+
+        if (!stillImpossible) {
+          // Previously impossible photo (e.g. Stage 1 top face) became possible when E was enabled -> regenerate!
+          initMission('impossible');
+          if (state.mission && state.mission.type === 'impossible') {
+            state.mission.feedback = {
+              kind: 'info',
+              lines: ['촬영 위치가 바뀌어 새로운 문제를 준비했어요!']
+            };
+          }
+        }
+      }
+    }
+
+    function checkImpossibleMissionAnswer() {
+      if (!state.mission || state.mission.type !== 'impossible') return;
+      if (state.mission.selectedChoiceIndex === null) return;
+
+      state.mission.attempts += 1;
+      const chosen = state.mission.choices[state.mission.selectedChoiceIndex];
+      const isCorrect = chosen && chosen.isImpossible;
+      state.mission.solved = isCorrect;
+
+      if (isCorrect) {
+        state.mission.feedback = {
+          kind: 'success',
+          lines: ['정답이야! 이 사진은 표시된 위치들에서는 찍을 수 없는 사진이야!', '다른 세 사진은 심이가 실제로 찍을 수 있는 모습이었어.']
+        };
+      } else {
+        state.mission.feedback = {
+          kind: 'retry',
+          lines: ['이 사진은 표시된 위치 중 한 곳에서 실제로 찍을 수 있어!', '심이를 여러 위치로 옮겨 사진을 찍어 보며 다시 찾아볼까?']
+        };
+      }
+
+      logActivity({
+        type: 'missionImpossibleCheck',
+        selectedIndex: state.mission.selectedChoiceIndex,
+        correct: isCorrect,
+        attempt: state.mission.attempts
+      });
+      renderMissionUI();
+    }
+
+    /* ============================================================
+       12. UI RENDERING
+       ============================================================ */
+    function renderViewVisibility() {
+      const isHome = state.view === 'home';
+      document.getElementById('home-view').classList.toggle('hidden', !isHome);
+      document.getElementById('studio-view').classList.toggle('hidden', isHome);
+      document.getElementById('btn-studio-home').classList.toggle('hidden', isHome);
+
+      const pill = document.getElementById('header-pill');
+      pill.classList.toggle('mission-pill', !isHome && state.mode === 'mission');
+      if (isHome) {
+        pill.textContent = '사진관 홈';
+      } else {
+        const modeTxt = state.mode === 'exploration' ? '탐색 모드' : '미션 모드';
+        pill.textContent = `${state.stage}단계 · ${modeTxt}`;
+      }
+    }
+
+    function renderStudioUI() {
+      renderViewVisibility();
+      if (state.view !== 'studio') return;
+
+      // Stage & mode switcher buttons
+      document.querySelectorAll('[data-switch-stage]').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.getAttribute('data-switch-stage')) === state.stage);
+      });
+      document.getElementById('btn-mode-exploration').classList.toggle('active', state.mode === 'exploration');
+      document.getElementById('btn-mode-mission').classList.toggle('active-mission', state.mode === 'mission');
+      document.getElementById('current-scene-chip').textContent = state.currentScene.name;
+
+      document.getElementById('btn-change-scene').textContent =
+        state.stage === 1 ? '새로운 물체 탐색하기' : '새로운 배치 탐색하기';
+
+      // Position badge
+      const posDef = getPositionDef(state.selectedPositionId);
+      document.getElementById('viewport-pos-badge').textContent = `현재 위치: ${posDef.label}`;
+
+      // Orbit controls
+      document.getElementById('orbit-controls-row').classList.toggle('hidden', !state.settings.enableOrbitRotate);
+
+      // Photographer position buttons
+      const posGrid = document.getElementById('position-buttons-grid');
+      const allowed = getAllowedPositions();
+      posGrid.innerHTML = '';
+      allowed.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `btn-pos-${p.id}`;
+        btn.className = `pos-btn ${p.kind === 'top' ? 'top-pos' : ''} ${state.selectedPositionId === p.id ? 'active' : ''}`;
+        btn.textContent = p.label;
+        btn.addEventListener('click', () => selectPosition(p.id));
+        posGrid.appendChild(btn);
+      });
+
+      // Free 360 movement bar (Exploration Mode only)
+      const showFree = state.mode === 'exploration' && state.settings.enableFreeMove;
+      document.getElementById('free-move-bar').classList.toggle('hidden', !showFree);
+      if (showFree) {
+        document.getElementById('free-angle-label').textContent = `${state.freeAngleDeg}°`;
+        document.getElementById('slider-free-angle').value = String(state.freeAngleDeg);
+      }
+
+      // Live preview
+      refreshLivePreviewIfEnabled();
+
+      // Right panel: Exploration vs Mission
+      const isExplore = state.mode === 'exploration';
+      document.getElementById('exploration-photo-panel').classList.toggle('hidden', !isExplore);
+      document.getElementById('mission-panel').classList.toggle('hidden', isExplore);
+
+      if (isExplore) {
+        renderExplorationPhoto();
+      } else {
+        renderMissionUI();
+      }
+
+      // Photo Album (Exploration Mode + setting)
+      const showAlbum = isExplore && state.settings.showAlbum;
+      document.getElementById('album-section').classList.toggle('hidden', !showAlbum);
+      if (showAlbum) renderAlbum();
+
+      // Reflection Prompts (OFF by default)
+      const reflSec = document.getElementById('reflection-section');
+      reflSec.classList.toggle('hidden', !state.settings.showReflectionPrompts);
+      if (state.settings.showReflectionPrompts) {
+        document.getElementById('reflection-list').innerHTML = REFLECTION_PROMPTS[state.stage]
+          .map((q) => `<li>${q}</li>`)
+          .join('');
+      }
+
+      renderActivityLog();
+    }
+
+    function renderExplorationPhoto() {
+      const img = document.getElementById('captured-photo-img');
+      const placeholder = document.getElementById('captured-photo-placeholder');
+      const caption = document.getElementById('captured-photo-caption');
+
+      if (state.currentPhoto) {
+        img.src = state.currentPhoto.dataUrl;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        caption.textContent = `${state.currentPhoto.positionLabel}에서 찍은 사진`;
+      } else {
+        img.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        caption.textContent = '아직 찍은 사진이 없어요';
+      }
+    }
+
+    function renderMissionUI() {
+      if (!state.mission) return;
+      const isMatch = state.mission.type === 'match';
+
+      document.getElementById('btn-mission-type-match').classList.toggle('active-mission', isMatch);
+      document.getElementById('btn-mission-type-impossible').classList.toggle('active-mission', !isMatch);
+      document.getElementById('mission-match-area').classList.toggle('hidden', !isMatch);
+      document.getElementById('mission-impossible-area').classList.toggle('hidden', isMatch);
+
+      if (isMatch) {
+        document.getElementById('mission-target-img').src = state.mission.targetDataUrl;
+
+        const capImg = document.getElementById('mission-captured-img');
+        const capPlaceholder = document.getElementById('mission-captured-placeholder');
+        const capCaption = document.getElementById('mission-captured-caption');
+        if (state.mission.lastCaptured) {
+          capImg.src = state.mission.lastCaptured.dataUrl;
+          capImg.classList.remove('hidden');
+          capPlaceholder.classList.add('hidden');
+          capCaption.textContent = `${state.mission.lastCaptured.positionLabel}에서 찍은 사진`;
+        } else {
+          capImg.classList.add('hidden');
+          capPlaceholder.classList.remove('hidden');
+          capCaption.textContent = '심이가 찍은 사진';
+        }
+
+        // Prediction-First Gate
+        const gate = document.getElementById('match-prediction-gate');
+        const needGate = state.settings.predictionFirst && !state.mission.predictedPositionId;
+        gate.classList.toggle('hidden', !needGate);
+        if (needGate) {
+          const btns = document.getElementById('match-prediction-btns');
+          btns.innerHTML = '';
+          getAllowedPositions().forEach((p) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn btn-soft btn-sm';
+            b.textContent = `${p.label} 예상`;
+            b.addEventListener('click', () => {
+              state.mission.predictedPositionId = p.id;
+              state.mission.feedback = {
+                kind: 'info',
+                lines: [`${p.label}로 예상했어요! 이제 심이를 움직여 [사진 찍어보기]로 확인해 봐요.`]
+              };
+              logActivity({ type: 'missionPrediction', position: p.id });
+              renderMissionUI();
+            });
+            btns.appendChild(b);
+          });
+        }
+
+        const fb = document.getElementById('mission-match-feedback');
+        if (state.mission.feedback) {
+          fb.className = `mission-feedback-banner ${state.mission.feedback.kind}`;
+          fb.innerHTML = state.mission.feedback.lines.map((l) => `<div>${l}</div>`).join('');
+          fb.classList.remove('hidden');
+        } else {
+          fb.classList.add('hidden');
+        }
+
+        document.getElementById('mission-match-success-actions').classList.toggle('hidden', !state.mission.solved);
+      } else {
+        // Impossible Photograph Mission
+        const expWrap = document.getElementById('mission2-explore-photo-wrap');
+        if (state.mission.lastExplorePhoto) {
+          expWrap.classList.remove('hidden');
+          document.getElementById('mission2-explore-img').src = state.mission.lastExplorePhoto.dataUrl;
+          document.getElementById('mission2-explore-caption').textContent =
+            `${state.mission.lastExplorePhoto.positionLabel}에서 찍은 사진`;
+        } else {
+          expWrap.classList.add('hidden');
+        }
+
+        const grid = document.getElementById('impossible-choices-grid');
+        grid.innerHTML = '';
+        state.mission.choices.forEach((choice) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.id = `btn-imp-choice-${choice.index}`;
+          const isSel = state.mission.selectedChoiceIndex === choice.index;
+          const isCor = state.mission.solved && choice.isImpossible;
+          card.className = `choice-photo-card ${isSel ? 'selected' : ''} ${isCor ? 'correct-choice' : ''}`;
+          card.innerHTML = `
+            <img src="${choice.dataUrl}" alt="${choice.label}" />
+            <span class="choice-photo-label">${choice.label}</span>
+          `;
+          card.addEventListener('click', () => {
+            state.mission.selectedChoiceIndex = choice.index;
+            renderMissionUI();
+          });
+          grid.appendChild(card);
+        });
+
+        document.getElementById('btn-check-impossible').disabled = state.mission.selectedChoiceIndex === null;
+
+        const fb = document.getElementById('mission-impossible-feedback');
+        if (state.mission.feedback) {
+          fb.className = `mission-feedback-banner ${state.mission.feedback.kind}`;
+          fb.innerHTML = state.mission.feedback.lines.map((l) => `<div>${l}</div>`).join('');
+          fb.classList.remove('hidden');
+        } else {
+          fb.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderAlbum() {
+      document.getElementById('album-count-badge').textContent = `${state.album.length}장`;
+      const compareBtn = document.getElementById('btn-toggle-compare');
+      compareBtn.textContent = state.compareMode ? '비교 선택 중...' : '두 사진 비교하기';
+
+      const compareBox = document.getElementById('compare-stage-box');
+      compareBox.classList.toggle('hidden', !state.compareMode);
+      if (state.compareMode) {
+        const slotsGrid = document.getElementById('compare-slots-grid');
+        const chosen = state.compareIds
+          .map((id) => state.album.find((p) => p.id === id))
+          .filter(Boolean);
+        slotsGrid.innerHTML = [0, 1]
+          .map((idx) => {
+            const p = chosen[idx];
+            if (!p) {
+              return `<div class="compare-slot-card"><div class="polaroid-placeholder">사진첩에서 비교할 ${idx + 1}번째 사진을 눌러 골라 주세요.</div></div>`;
+            }
+            return `
+              <div class="compare-slot-card">
+                <img src="${p.dataUrl}" alt="${p.positionLabel}에서 찍은 사진" />
+                <div class="polaroid-caption">${p.positionLabel}에서 찍은 사진 (#${p.seq})</div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      const grid = document.getElementById('album-grid');
+      if (state.album.length === 0) {
+        grid.innerHTML = '<div class="album-empty" style="grid-column:1/-1;">사진을 찍으면 여기에 차곡차곡 모여요!</div>';
+        return;
+      }
+
+      grid.innerHTML = '';
+      state.album.forEach((photo) => {
+        const card = document.createElement('div');
+        card.className = `album-item ${state.compareIds.includes(photo.id) ? 'compare-selected' : ''}`;
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.innerHTML = `
+          <button type="button" class="album-delete-btn" aria-label="사진 삭제">×</button>
+          <img src="${photo.dataUrl}" alt="${photo.positionLabel}에서 찍은 사진" />
+          <div class="album-item-meta">${photo.positionLabel}</div>
+          <div class="album-item-seq">${photo.seq}번째 사진</div>
+        `;
+
+        card.querySelector('.album-delete-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.album = state.album.filter((p) => p.id !== photo.id);
+          state.compareIds = state.compareIds.filter((id) => id !== photo.id);
+          renderAlbum();
+        });
+
+        const handleOpenOrCompare = () => {
+          if (state.compareMode) {
+            if (state.compareIds.includes(photo.id)) {
+              state.compareIds = state.compareIds.filter((id) => id !== photo.id);
+            } else {
+              if (state.compareIds.length >= 2) state.compareIds.shift();
+              state.compareIds.push(photo.id);
+            }
+            renderAlbum();
+          } else {
+            document.getElementById('lightbox-title').textContent = `${photo.positionLabel}에서 찍은 사진 (#${photo.seq})`;
+            document.getElementById('lightbox-img').src = photo.dataUrl;
+            document.getElementById('photo-lightbox').classList.remove('hidden');
+          }
+        };
+
+        card.addEventListener('click', handleOpenOrCompare);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleOpenOrCompare();
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderActivityLog() {
+      document.getElementById('log-count-badge').textContent = `${state.activityLog.length}개 활동`;
+      const list = document.getElementById('log-list');
+      if (!list) return;
+      if (state.activityLog.length === 0) {
+        list.innerHTML = '<div class="album-empty">아직 기록된 활동이 없어요.</div>';
+        return;
+      }
+      const labels = {
+        enterStage: '단계 시작',
+        switchMode: '모드 전환',
+        changeScene: '물체/배치 변경',
+        selectPosition: '위치 선택',
+        capturePhoto: '사진 촬영',
+        missionMatchCapture: '미션1 촬영',
+        missionPrediction: '예상 선택',
+        missionImpossibleExplorePhoto: '미션2 탐색 촬영',
+        missionImpossibleCheck: '미션2 확인'
+      };
+      list.innerHTML = state.activityLog
+        .slice(-30)
+        .reverse()
+        .map((item) => {
+          const detail = item.position ? `위치: ${item.position}` : item.sceneId;
+          return `
+            <div class="log-row">
+              <span><strong>[${item.stage}단계 · ${item.mode === 'exploration' ? '탐색' : '미션'}]</strong> ${labels[item.type] || item.type} (${detail})</span>
+              <span style="color:var(--ink-muted);font-size:0.78rem;">${item.timestamp.slice(11, 19)}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function buildSessionExportPayload() {
+      return {
+        appTitle: '심이의 사진관',
+        englishName: "Simmy's Photo Studio",
+        sessionStartedAt: state.sessionStartedAt,
+        exportedAt: new Date().toISOString(),
+        currentStage: state.stage,
+        currentMode: state.mode,
+        currentSceneId: state.currentScene.id,
+        settings: { ...state.settings },
+        totalAlbumPhotos: state.album.length,
+        actions: state.activityLog.map((a) => ({ ...a }))
+      };
+    }
+
+    function exportSessionJson() {
+      const payload = buildSessionExportPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      a.download = `simmy-photo-studio-session-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* ============================================================
+       13. EVENT WIRING & INITIALIZATION
+       ============================================================ */
+    function initApp() {
+      initThreeEngine();
+      prepareSimmyCharacterAsset();
+
+      // Home launch buttons
+      document.querySelectorAll('[data-launch-stage]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          launchStageAndMode(btn.getAttribute('data-launch-stage'), btn.getAttribute('data-launch-mode'));
+        });
+      });
+
+      // Header home button
+      document.getElementById('btn-studio-home').addEventListener('click', goToStudioHome);
+
+      // Stage & mode switcher
+      document.querySelectorAll('[data-switch-stage]').forEach((btn) => {
+        btn.addEventListener('click', () => switchStage(Number(btn.getAttribute('data-switch-stage'))));
+      });
+      document.getElementById('btn-mode-exploration').addEventListener('click', () => switchMode('exploration'));
+      document.getElementById('btn-mode-mission').addEventListener('click', () => switchMode('mission'));
+
+      // Scene change & photography button
+      document.getElementById('btn-change-scene').addEventListener('click', changeSceneInStage);
+      document.getElementById('btn-take-photo').addEventListener('click', capturePhotograph);
+
+      // Studio Look-Around buttons (moves observation camera only; objects & photos unchanged)
+      document.getElementById('btn-orbit-left').addEventListener('click', () => {
+        setObservationTarget(obsAzimuthTarget - Math.PI / 4, obsPolarTarget);
+      });
+      document.getElementById('btn-orbit-right').addEventListener('click', () => {
+        setObservationTarget(obsAzimuthTarget + Math.PI / 4, obsPolarTarget);
+      });
+      document.getElementById('btn-orbit-reset').addEventListener('click', () => {
+        setObservationTarget(DEFAULT_OBS_AZIMUTH, DEFAULT_OBS_POLAR);
+      });
+      document.getElementById('btn-orbit-back').addEventListener('click', () => {
+        setObservationTarget(DEFAULT_OBS_AZIMUTH + Math.PI, DEFAULT_OBS_POLAR);
+      });
+
+      // Free 360 movement controls
+      const updateFreeAngle = (deg) => {
+        state.freeAngleDeg = ((deg % 360) + 360) % 360;
+        selectPosition('FREE');
+      };
+      document.getElementById('slider-free-angle').addEventListener('input', (e) => {
+        updateFreeAngle(Number(e.target.value));
+      });
+      document.getElementById('btn-free-ccw').addEventListener('click', () => updateFreeAngle(state.freeAngleDeg - 15));
+      document.getElementById('btn-free-cw').addEventListener('click', () => updateFreeAngle(state.freeAngleDeg + 15));
+
+      // Mission controls
+      document.getElementById('btn-mission-type-match').addEventListener('click', () => initMission('match'));
+      document.getElementById('btn-mission-type-impossible').addEventListener('click', () => initMission('impossible'));
+      document.getElementById('btn-match-explore-same').addEventListener('click', () => switchMode('exploration'));
+      document.getElementById('btn-match-new-mission').addEventListener('click', () => {
+        const prevOrigin = state.mission ? state.mission.targetOriginPositionId : null;
+        initMission('match', prevOrigin);
+      });
+      document.getElementById('btn-match-to-explore').addEventListener('click', () => switchMode('exploration'));
+
+      document.getElementById('btn-check-impossible').addEventListener('click', checkImpossibleMissionAnswer);
+      document.getElementById('btn-new-impossible').addEventListener('click', () => initMission('impossible'));
+
+      // Album & compare controls
+      document.getElementById('btn-toggle-compare').addEventListener('click', () => {
+        state.compareMode = !state.compareMode;
+        if (!state.compareMode) state.compareIds = [];
+        renderAlbum();
+      });
+      document.getElementById('btn-clear-compare').addEventListener('click', () => {
+        state.compareMode = false;
+        state.compareIds = [];
+        renderAlbum();
+      });
+      document.getElementById('btn-clear-album').addEventListener('click', () => {
+        state.album = [];
+        state.compareIds = [];
+        renderAlbum();
+      });
+
+      // Lightbox close
+      document.getElementById('btn-close-lightbox').addEventListener('click', () => {
+        document.getElementById('photo-lightbox').classList.add('hidden');
+      });
+      document.getElementById('photo-lightbox').addEventListener('click', (e) => {
+        if (e.target.id === 'photo-lightbox') e.currentTarget.classList.add('hidden');
+      });
+
+      // Collapsible Settings & Log
+      document.getElementById('btn-toggle-settings').addEventListener('click', () => {
+        state.settingsOpen = !state.settingsOpen;
+        document.getElementById('settings-body').classList.toggle('hidden', !state.settingsOpen);
+        document.getElementById('btn-toggle-settings').setAttribute('aria-expanded', String(state.settingsOpen));
+        document.getElementById('settings-toggle-label').textContent = state.settingsOpen ? '접기 ▲' : '펼치기 ▼';
+      });
+      document.getElementById('btn-toggle-log').addEventListener('click', () => {
+        state.logOpen = !state.logOpen;
+        document.getElementById('log-body').classList.toggle('hidden', !state.logOpen);
+        document.getElementById('btn-toggle-log').setAttribute('aria-expanded', String(state.logOpen));
+        document.getElementById('log-toggle-label').textContent = state.logOpen ? '접기 ▲' : '펼치기 ▼';
+      });
+      document.getElementById('btn-export-json').addEventListener('click', exportSessionJson);
+
+      // Facilitator Setting Toggles (strictly preserve scene & album!)
+      const bindToggle = (id, key, onChange) => {
+        const el = document.getElementById(id);
+        el.checked = Boolean(state.settings[key]);
+        el.addEventListener('change', () => {
+          state.settings[key] = el.checked;
+          if (onChange) onChange(el.checked);
+          renderStudioUI();
+        });
+      };
+
+      bindToggle('opt-live-preview', 'livePreview', () => refreshLivePreviewIfEnabled());
+      bindToggle('opt-show-album', 'showAlbum');
+      bindToggle('opt-show-gaze', 'showGazeDirection', () => applySimmyGroupTransform());
+      bindToggle('opt-show-labels', 'showPositionLabels', () => rebuildMarkers());
+      bindToggle('opt-diagonals', 'enableDiagonals', () => {
+        if (!state.settings.enableDiagonals && !getAllowedPositions().some((p) => p.id === state.selectedPositionId)) {
+          state.selectedPositionId = 'A';
+        }
+        rebuildMarkers();
+        revalidateMissionAfterCameraSetChange();
+      });
+      bindToggle('opt-top-view', 'enableTopView', () => {
+        if (!state.settings.enableTopView && state.selectedPositionId === 'E') {
+          state.selectedPositionId = 'A';
+        }
+        rebuildMarkers();
+        revalidateMissionAfterCameraSetChange();
+      });
+      bindToggle('opt-free-move', 'enableFreeMove', (on) => {
+        if (!on && state.selectedPositionId === 'FREE') {
+          state.selectedPositionId = 'A';
+          rebuildMarkers();
+        }
+      });
+      bindToggle('opt-orbit-rotate', 'enableOrbitRotate');
+      bindToggle('opt-color-symbols', 'showColorBlindSymbols', () => {
+        // Re-apply symbols to 3D geometry WITHOUT rearranging objects or clearing album!
+        loadStageSceneGeometry();
+        if (state.mode === 'mission') initMission(state.missionType);
+      });
+      bindToggle('opt-prediction-first', 'predictionFirst');
+      bindToggle('opt-reflection-prompts', 'showReflectionPrompts');
+      bindToggle('opt-sound', 'soundEnabled');
+
+      renderViewVisibility();
+    }
+
+    window.SimmyPhotoStudio = {
+      STAGE_SCENES,
+      FACE_PALETTE,
+      state,
+      getAllowedPositions,
+      launchStageAndMode,
+      switchStage,
+      switchMode,
+      changeSceneInStage,
+      selectPosition,
+      capturePhotograph,
+      initMission,
+      checkImpossibleMissionAnswer,
+      renderCurrentScenePhotograph,
+      computeAllAllowedPhotos,
+      compareSignatures,
+      revalidateMissionAfterCameraSetChange,
+      buildSessionExportPayload,
+      getObservationRotation: () => ({ obsAzimuth, obsPolar }),
+      setObservationRotation: (az, pol) => {
+        setObservationTarget(az, pol, true);
+      },
+      getObjectsRootMatrix: () => objectsGroup ? objectsGroup.matrixWorld.toArray() : null
+    };
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
