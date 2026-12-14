@@ -132,9 +132,22 @@
               <button type="button" class="rte-btn" data-cmd="formatBlock" data-val="H2" title="큰 제목 (H2)">H2</button>
               <button type="button" class="rte-btn" data-cmd="formatBlock" data-val="H3" title="소제목 (H3)">H3</button>
               <span class="rte-sep"></span>
+              <select id="rte-font-size" class="rte-select" title="글자 크기 조정" aria-label="글자 크기">
+                <option value="">글자 크기 (보통)</option>
+                <option value="fs-xs">작게 (14px)</option>
+                <option value="fs-sm">조금 작게 (15px)</option>
+                <option value="fs-md">보통 (17px)</option>
+                <option value="fs-lg">크게 (20px)</option>
+                <option value="fs-xl">아주 크게 (24px)</option>
+                <option value="fs-2xl">특대 (28px)</option>
+              </select>
+              <span class="rte-sep"></span>
               <button type="button" class="rte-btn" data-cmd="bold" title="굵게 (Ctrl+B)"><strong>B</strong></button>
               <button type="button" class="rte-btn" data-cmd="italic" title="기울임 (Ctrl+I)"><em>I</em></button>
               <button type="button" class="rte-btn" data-cmd="underline" title="밑줄 (Ctrl+U)"><u>U</u></button>
+              <span class="rte-sep"></span>
+              <button type="button" class="rte-btn" data-action="outdent" title="내어쓰기 (Shift+Tab)">⇤ 내어쓰기</button>
+              <button type="button" class="rte-btn" data-action="indent" title="들여쓰기 (Tab)">⇥ 들여쓰기</button>
               <span class="rte-sep"></span>
               <button type="button" class="rte-btn" data-cmd="insertUnorderedList" title="글머리 기호 목록">• 목록</button>
               <button type="button" class="rte-btn" data-cmd="insertOrderedList" title="번호 목록">1. 목록</button>

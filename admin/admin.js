@@ -139,6 +139,7 @@
   function showAdminApp() {
     $('login-view').classList.add('hidden');
     $('admin-app').classList.remove('hidden');
+    requestAnimationFrame(syncStickyTopbarOffset);
   }
 
   async function initAuth() {
@@ -453,6 +454,8 @@
     state.historyIndex = 0;
 
     updateEditorMetaUI();
+    if ($('rte-font-size')) $('rte-font-size').value = '';
+    requestAnimationFrame(syncStickyTopbarOffset);
     setSaveIndicator(post.id ? '불러옴' : '새 글 작성 중', '');
   }
 
@@ -685,14 +688,212 @@
     markDirtyAndScheduleAutosave();
   }
 
+  const FONT_SIZE_CLASSES = ['fs-xs', 'fs-sm', 'fs-md', 'fs-lg', 'fs-xl', 'fs-2xl'];
+  const INDENT_CLASSES = ['indent-1', 'indent-2', 'indent-3', 'indent-4'];
+  const BLOCK_TAGS = new Set(['P', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'LI', 'DIV']);
+
+  function syncStickyTopbarOffset() {
+    const topbar = document.querySelector('.admin-topbar');
+    if (topbar) {
+      const h = Math.round(topbar.getBoundingClientRect().height) || 66;
+      document.documentElement.style.setProperty('--admin-topbar-h', `${h}px`);
+    }
+  }
+  window.addEventListener('resize', syncStickyTopbarOffset);
+
+  function findClosestEditorBlock(node) {
+    const body = $('ed-body');
+    let cur = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (cur && cur !== body) {
+      if (BLOCK_TAGS.has(cur.tagName)) return cur;
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function ensureBlockAtCursor(range) {
+    const body = $('ed-body');
+    let block = findClosestEditorBlock(range.startContainer);
+    if (block) return block;
+
+    // Bare text or empty editor directly under #ed-body -> wrap in <p>
+    if (range.startContainer === body && body.childNodes.length === 0) {
+      const p = document.createElement('p');
+      p.innerHTML = '<br>';
+      body.appendChild(p);
+      const r = document.createRange();
+      r.selectNodeContents(p);
+      r.collapse(true);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+      return p;
+    }
+
+    if (range.startContainer.nodeType === Node.TEXT_NODE && range.startContainer.parentElement === body) {
+      const textNode = range.startContainer;
+      const offset = range.startOffset;
+      const p = document.createElement('p');
+      body.insertBefore(p, textNode);
+      p.appendChild(textNode);
+      const r = document.createRange();
+      r.setStart(textNode, offset);
+      r.collapse(true);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+      return p;
+    }
+    return null;
+  }
+
+  function getSelectedBlocks(range) {
+    const body = $('ed-body');
+    const blocks = [];
+    const seen = new Set();
+
+    const addBlock = (el) => {
+      if (el && !seen.has(el)) {
+        seen.add(el);
+        blocks.push(el);
+      }
+    };
+
+    if (range.collapsed) {
+      addBlock(ensureBlockAtCursor(range));
+      return blocks;
+    }
+
+    const candidates = body.querySelectorAll('p, h2, h3, h4, blockquote, li, div');
+    candidates.forEach((el) => {
+      try {
+        if (range.intersectsNode(el)) {
+          // Prefer inner <li> over wrapping <div>
+          const hasInnerBlock = Array.from(el.children).some((ch) => BLOCK_TAGS.has(ch.tagName));
+          if (!hasInnerBlock || el.tagName === 'LI' || el.tagName === 'BLOCKQUOTE') {
+            addBlock(el);
+          }
+        }
+      } catch (_) {}
+    });
+
+    if (blocks.length === 0) {
+      addBlock(ensureBlockAtCursor(range));
+    }
+    return blocks;
+  }
+
+  function syncFontSizeDropdown() {
+    const selEl = $('rte-font-size');
+    if (!selEl) return;
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || !$('ed-body').contains(sel.anchorNode)) return;
+
+    let cur = sel.anchorNode.nodeType === Node.TEXT_NODE ? sel.anchorNode.parentElement : sel.anchorNode;
+    let found = '';
+    while (cur && cur !== $('ed-body')) {
+      const matched = FONT_SIZE_CLASSES.find((c) => cur.classList && cur.classList.contains(c));
+      if (matched) {
+        found = matched;
+        break;
+      }
+      cur = cur.parentElement;
+    }
+    selEl.value = found;
+  }
+
+  function applyFontSize(sizeClass) {
+    restoreSelection();
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    if (!$('ed-body').contains(range.commonAncestorContainer)) return;
+
+    if (range.collapsed) {
+      const block = ensureBlockAtCursor(range);
+      if (!block) return;
+      FONT_SIZE_CLASSES.forEach((c) => block.classList.remove(c));
+      if (sizeClass && FONT_SIZE_CLASSES.includes(sizeClass)) {
+        block.classList.add(sizeClass);
+      }
+    } else {
+      // Inline range selection: wrap cleanly in <span class="fs-..."> (strip nested fs-* spans)
+      const fragment = range.extractContents();
+      fragment.querySelectorAll('span').forEach((sp) => {
+        FONT_SIZE_CLASSES.forEach((c) => sp.classList.remove(c));
+        if (sp.classList.length === 0) {
+          sp.removeAttribute('class');
+        }
+      });
+
+      if (sizeClass && FONT_SIZE_CLASSES.includes(sizeClass)) {
+        const span = document.createElement('span');
+        span.className = sizeClass;
+        span.appendChild(fragment);
+        range.insertNode(span);
+        const newRange = document.createRange();
+        newRange.selectNodeContents(span);
+        sel.removeAllRanges();
+        sel.addRange(newRange);
+        state.savedSelectionRange = newRange.cloneRange();
+      } else {
+        range.insertNode(fragment);
+      }
+    }
+
+    syncFontSizeDropdown();
+    pushHistorySnapshot();
+    markDirtyAndScheduleAutosave();
+  }
+
+  function adjustIndent(delta) {
+    restoreSelection();
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    if (!$('ed-body').contains(range.commonAncestorContainer)) return;
+
+    const blocks = getSelectedBlocks(range);
+    if (blocks.length === 0) return;
+
+    blocks.forEach((block) => {
+      let currentLevel = 0;
+      for (let i = 0; i < INDENT_CLASSES.length; i++) {
+        if (block.classList.contains(INDENT_CLASSES[i])) {
+          currentLevel = i + 1;
+          block.classList.remove(INDENT_CLASSES[i]);
+        }
+      }
+      const nextLevel = Math.max(0, Math.min(INDENT_CLASSES.length, currentLevel + delta));
+      if (nextLevel > 0) {
+        block.classList.add(INDENT_CLASSES[nextLevel - 1]);
+      }
+    });
+
+    pushHistorySnapshot();
+    markDirtyAndScheduleAutosave();
+  }
+
   $('ed-body').addEventListener('input', () => {
     pushHistorySnapshot();
     markDirtyAndScheduleAutosave();
   });
-  $('ed-body').addEventListener('keyup', saveCurrentSelection);
-  $('ed-body').addEventListener('mouseup', saveCurrentSelection);
+  $('ed-body').addEventListener('keyup', () => {
+    saveCurrentSelection();
+    syncFontSizeDropdown();
+  });
+  $('ed-body').addEventListener('mouseup', () => {
+    saveCurrentSelection();
+    syncFontSizeDropdown();
+  });
 
   $('ed-body').addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      saveCurrentSelection();
+      adjustIndent(e.shiftKey ? -1 : 1);
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault();
       if (e.shiftKey) performRedo();
@@ -704,11 +905,17 @@
   });
 
   $('rte-toolbar').addEventListener('mousedown', (e) => {
-    // Keep editor focus & selection intact when clicking toolbar buttons
+    // Keep editor focus & selection intact when clicking toolbar buttons or opening select
     if (e.target.closest('button')) {
       saveCurrentSelection();
       e.preventDefault();
+    } else if (e.target.closest('select')) {
+      saveCurrentSelection();
     }
+  });
+
+  $('rte-font-size').addEventListener('change', (e) => {
+    applyFontSize(e.target.value);
   });
 
   $('rte-toolbar').addEventListener('click', (e) => {
@@ -721,11 +928,16 @@
     if (cmd) {
       restoreSelection();
       document.execCommand(cmd, false, val || null);
+      syncFontSizeDropdown();
       pushHistorySnapshot();
       markDirtyAndScheduleAutosave();
       return;
     }
-    if (action === 'hr') {
+    if (action === 'indent') {
+      adjustIndent(1);
+    } else if (action === 'outdent') {
+      adjustIndent(-1);
+    } else if (action === 'hr') {
       insertHtmlAtCursor('<hr /><p><br></p>');
     } else if (action === 'undo') {
       performUndo();

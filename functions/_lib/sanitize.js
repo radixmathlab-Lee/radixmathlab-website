@@ -65,6 +65,17 @@ const ALLOWED_TAGS = new Set([
 ]);
 
 const VOID_TAGS = new Set(['br', 'hr', 'img']);
+const SAFE_CLASS_RE = /^(post-figure|fs-(?:xs|sm|md|lg|xl|2xl)|indent-[1-4])$/;
+
+function filterSafeClasses(rawClass, requiredClasses = []) {
+  const tokens = new Set(requiredClasses);
+  if (rawClass) {
+    for (const cls of String(rawClass).trim().split(/\s+/)) {
+      if (SAFE_CLASS_RE.test(cls)) tokens.add(cls);
+    }
+  }
+  return Array.from(tokens).join(' ');
+}
 
 /**
  * Strict server-side HTML sanitizer for rich-text blog posts.
@@ -140,7 +151,13 @@ export function sanitizeRichHtml(dirtyHtml) {
       safeAttrs.push(`alt="${escapeHtml(attrs.alt || '')}"`);
       safeAttrs.push('loading="lazy"');
     } else if (tagName === 'figure') {
-      safeAttrs.push('class="post-figure"');
+      const cls = filterSafeClasses(attrs.class, ['post-figure']);
+      safeAttrs.push(`class="${cls}"`);
+    } else if (attrs.class) {
+      const cls = filterSafeClasses(attrs.class);
+      if (cls) {
+        safeAttrs.push(`class="${cls}"`);
+      }
     }
 
     const attrStr = safeAttrs.length ? ' ' + safeAttrs.join(' ') : '';

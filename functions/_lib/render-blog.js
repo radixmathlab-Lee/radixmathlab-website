@@ -595,6 +595,16 @@ export function renderBlogPostPage({ post, relatedPosts, isPreview = false, requ
       color: var(--muted);
       line-height: 1.55;
     }
+    .article-content .fs-xs { font-size: 0.875rem; line-height: 1.8; }
+    .article-content .fs-sm { font-size: 0.95rem; line-height: 1.85; }
+    .article-content .fs-md { font-size: 1.07rem; line-height: 1.94; }
+    .article-content .fs-lg { font-size: 1.25rem; line-height: 1.76; }
+    .article-content .fs-xl { font-size: 1.5rem; line-height: 1.62; }
+    .article-content .fs-2xl { font-size: 1.75rem; line-height: 1.5; }
+    .article-content .indent-1 { margin-left: 2em; }
+    .article-content .indent-2 { margin-left: 4em; }
+    .article-content .indent-3 { margin-left: 6em; }
+    .article-content .indent-4 { margin-left: 8em; }
     .article-share-bar {
       margin-top: 44px;
       padding-top: 26px;
@@ -711,6 +721,10 @@ export function renderBlogPostPage({ post, relatedPosts, isPreview = false, requ
       .article-shell { width: min(780px, calc(100% - 24px)); margin-top: 22px; }
       .article-paper { padding: 24px 20px 28px; border-radius: 20px; }
       .article-content { font-size: 1.02rem; line-height: 1.88; }
+      .article-content .indent-1 { margin-left: 1.25em; }
+      .article-content .indent-2 { margin-left: 2.5em; }
+      .article-content .indent-3 { margin-left: 3.75em; }
+      .article-content .indent-4 { margin-left: 5em; }
       .related-grid { grid-template-columns: 1fr; }
     }
   </style>

@@ -417,11 +417,13 @@ button { cursor: pointer; }
   border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: var(--shadow);
-  overflow: hidden;
+  overflow: visible;
 }
 .editor-title-wrap {
   padding: 24px 28px 14px;
   border-bottom: 1px solid #eef1f3;
+  border-radius: 20px 20px 0 0;
+  background: var(--white);
 }
 .editor-title-input {
   width: 100%;
@@ -436,18 +438,36 @@ button { cursor: pointer; }
 }
 .editor-title-input::placeholder { color: #a0aebc; }
 
-/* RICH TEXT TOOLBAR */
+/* RICH TEXT TOOLBAR (Sticky pinned directly below admin-topbar when scrolling) */
 .rte-toolbar {
   position: sticky;
-  top: 66px;
-  z-index: 40;
-  background: #fafbfc;
+  top: var(--admin-topbar-h, 66px);
+  z-index: 60;
+  background: rgba(250, 251, 252, 0.97);
+  backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
+  box-shadow: 0 4px 12px rgba(24, 50, 74, 0.06);
   padding: 8px 16px;
   display: flex;
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
+}
+.rte-select {
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid #cfd8e3;
+  background: var(--white);
+  color: #33485c;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rte-select:hover, .rte-select:focus {
+  outline: none;
+  border-color: var(--blue);
+  color: var(--ink);
 }
 .rte-btn {
   height: 34px;
@@ -535,11 +555,22 @@ button { cursor: pointer; }
   background: #ffffff;
   outline: 1.5px solid #93c5fd;
 }
+.rte-body .fs-xs { font-size: 0.875rem; line-height: 1.8; }
+.rte-body .fs-sm { font-size: 0.95rem; line-height: 1.85; }
+.rte-body .fs-md { font-size: 1.07rem; line-height: 1.9; }
+.rte-body .fs-lg { font-size: 1.25rem; line-height: 1.76; }
+.rte-body .fs-xl { font-size: 1.5rem; line-height: 1.62; }
+.rte-body .fs-2xl { font-size: 1.75rem; line-height: 1.5; }
+.rte-body .indent-1 { margin-left: 2em; }
+.rte-body .indent-2 { margin-left: 4em; }
+.rte-body .indent-3 { margin-left: 6em; }
+.rte-body .indent-4 { margin-left: 8em; }
 
 .paste-tip-bar {
   padding: 10px 22px;
   background: #f6faf8;
   border-top: 1px solid #e4ece8;
+  border-radius: 0 0 20px 20px;
   font-size: 0.8rem;
   color: #3a5b54;
   font-weight: 650;
